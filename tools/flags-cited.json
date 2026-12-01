@@ -406,6 +406,55 @@
       "default": "off (must be exactly `true`)",
       "what": "project the instance registry into the embedded graph; also needs a token file with a write grant",
       "source": "server v3.161.2 src/instances/graph.rs:28-33, 42"
+    },
+    {
+      "var": "NOETL_EHGRAPH_CONFIG",
+      "read_by": "server",
+      "default": "unset",
+      "what": "path to the ehgraph TOML. Required once the embedded graph is armed",
+      "source": "server v3.161.2 src/ehgraph_embedded.rs:81"
+    },
+    {
+      "var": "NOETL_EHGRAPH_HOST_REPLICAS",
+      "read_by": "server",
+      "default": "unset (unset refuses)",
+      "what": "how many server replicas run this configuration. Must be 1 or the embedded graph refuses to open",
+      "source": "server v3.161.2 src/ehgraph_embedded.rs:83, 170-174"
+    },
+    {
+      "var": "NOETL_EHGRAPH_HOST_ORDINAL",
+      "read_by": "server",
+      "default": "derived from HOSTNAME when unset",
+      "what": "this pod's StatefulSet ordinal. Only 0 may write the embedded graph",
+      "source": "server v3.161.2 src/ehgraph_embedded.rs:85, 139-143"
+    },
+    {
+      "var": "NOETL_EHGRAPH_TOPOLOGY_TOKEN_FILE",
+      "read_by": "server",
+      "default": "unset",
+      "what": "file holding the bearer token the topology writer uses. The writer does not start without a readable, non-empty file",
+      "source": "server v3.161.2 src/instances/graph.rs:43, 227-233"
+    },
+    {
+      "var": "NOETL_EHGRAPH_TOPOLOGY_NAMESPACE",
+      "read_by": "server",
+      "default": "topology",
+      "what": "namespace the instance-registry projection writes",
+      "source": "server v3.161.2 src/instances/graph.rs:44-45"
+    },
+    {
+      "var": "NOETL_SHARD_COUNT",
+      "read_by": "server",
+      "default": "unset (treated as 1)",
+      "what": "total server shard count. The embedded ehgraph refuses to open when it is greater than 1",
+      "source": "server v3.161.2 src/config/app.rs:177-185; src/ehgraph_embedded.rs:159-163"
+    },
+    {
+      "var": "NOETL_EXECUTION_AFFINITY",
+      "read_by": "server",
+      "default": "false",
+      "what": "route each execution's events to the replica that owns it. The embedded ehgraph refuses to open when this is true",
+      "source": "server v3.161.2 src/config/app.rs:569-574; src/ehgraph_embedded.rs:165-168"
     }
   ]
 }

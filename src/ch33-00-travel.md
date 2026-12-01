@@ -14,4 +14,4 @@ Planned sections:
 - **33.2 The Profile Flow: Read, Save, Read Back** — [written](ch33-02-profile-flow.md).
 - **33.3 Provider Calls: Inline or Child Playbook** — HotelBeds, Duffel and Places through MCP playbooks; when a child playbook's hop cost is worth paying and when the planner inlines the call; how two copies of one provider drifted.
 - **33.4 The Itinerary Planner: State Across Turns** — a conversational planner: threads, per-turn state, guards and routers in a long playbook.
-- **33.5 Regression-Testing a Playbook Family** — `qa/regression`: cases, a suite, and a self-test that proves the harness can fail.
+- **33.5 Regression-Testing a Playbook Family** — [written](ch33-05-regression.md).

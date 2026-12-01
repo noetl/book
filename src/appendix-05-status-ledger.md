@@ -19,7 +19,7 @@ this table is stale.
 
 <!-- ledger:start -->
 
-**90 pages written, 89 not yet written** (of 179 in `SUMMARY.md`).
+**91 pages written, 88 not yet written** (of 179 in `SUMMARY.md`).
 
 | Page | Badge | Status | Verified against | Landed |
 |---|---|---|---|---|
@@ -166,7 +166,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[The Profile Flow: Read, Save, Read Back](ch33-02-profile-flow.md) | **REAL** | written | noetl/travel `cd210d7` playbooks/profile.yaml; server v3.161.2 orchestrate-core (state.rs, orchestrator.rs, commands.rs); tools v4.6.0 python.rs; gateway v3.22.1 authorization.rs | 2026-11-17 (#99) |
 | &nbsp;&nbsp;&nbsp;&nbsp;Provider Calls: Inline or Child Playbook | REAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;The Itinerary Planner: State Across Turns | REAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Regression-Testing a Playbook Family | REAL | not written | | |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Regression-Testing a Playbook Family](ch33-05-regression.md) | **REAL** | written | noetl/travel `cd210d7` qa/regression (suite.yaml, qa_report.py, vanishing-case.yaml, hotel-cards-smoke.yaml). CLI v5.3.2 src/playbook_runner.rs Tool::Unsupported. CLI v6.4.1 refusal is Ch. 8.2, not re-run here. suggest_pois stays unverified (33.2). | 2026-12-01 (#95) |
 | Case Study: Authentication and Authorization | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Sign-In Is a Playbook | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Deny by Default: Two Roles and an Allowlist | PARTIAL | not written | | |

@@ -339,7 +339,7 @@ diagrams (D) and runnable examples (▶).
 
 | Ch. | Goal | Status | Key content | Interactive |
 |---|---|---|---|---|
-| 33 Travel playbooks | read a real playbook family and see why each step is shaped as it is | REAL (33.2 written) | `noetl/travel` at `cd210d7`: contract shape; profile flow (validate → read \| save → read back → best-effort suggestions; `merge: true`; arc order; skip semantics; python bindings); providers inline vs child (cite 7.2); itinerary planner state; `qa/regression` | Q; T (a recorded profile run, once T-05 exists) |
+| 33 Travel playbooks | read a real playbook family and see why each step is shaped as it is | REAL (33.2 and 33.5 written) | `noetl/travel` at `cd210d7`: contract shape; profile flow (validate → read \| save → read back → best-effort suggestions; `merge: true`; arc order; skip semantics; python bindings); providers inline vs child (cite 7.2); itinerary planner state; `qa/regression` (33.5: subprocess cases, computed verdicts, a self-test that must fail; `suggest_pois` stays unverified in 33.2) | Q; T (a recorded profile run, once T-05 exists) |
 | 34 Auth | see access control enforced by the gateway and by playbooks | PARTIAL | gateway v3.22.1 `authorization.rs`: two roles, deny by default, `GATEWAY_USER_PLAYBOOKS`, ownership, guest; Auth0 validation playbook vs `NOETL_AUTH_SYNC`. In flight, labelled: `grant_role`, verified-email role inheritance | Q |
 | 35 Platform | stand the platform up and know which parts of the recipe are current | PARTIAL | `noetl/ops`: fresh-stack playbook (a NoETL playbook provisioning NoETL), Cloud Build, KEDA ScaledObjects, CSI secrets, EHDB platform playbook; stale vs current; committed ≠ live (#267) | Q |
 

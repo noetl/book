@@ -99,13 +99,14 @@
 
 # Part V — Distribution: Catalog and Instances
 
-- [The Distributed Playbook Catalog](ch16-00-distributed-catalog.md)
-    - [Content Addressing and Digest Identity](ch16-01-content-addressing.md)
-    - [Resolvers: `noetl://`, `s3://`, `gs://`, `db://`, `ehdb://`…](ch16-02-resolvers.md)
-    - [Execution Pinning](ch16-03-pinning.md)
-    - [Discovery with Bloom Adverts](ch16-04-discovery.md)
-    - [Hot Reload](ch16-05-hot-reload.md)
-    - [`kind: wasm`](ch16-06-kind-wasm.md)
+- [The Catalog](ch16-00-distributed-catalog.md)
+    - [Two Catalogs](ch16-01-two-catalogs.md)
+    - [The Model](ch16-02-model.md)
+    - [Four Datasets](ch16-03-datasets.md)
+    - [The HTTP API](ch16-04-api.md)
+    - [Ingest and a New Type](ch16-05-ingest.md)
+    - [What the EHDB Pin Requires](ch16-06-ehdb-pin.md)
+    - [Not in These Sources](ch16-07-not-in-these-sources.md)
 - [Cross-Instance Execution: "Run It on B"](ch17-00-cross-instance.md)
     - [Instance Identity and the Registry](ch17-01-instance-registry.md)
     - [`remote: import` vs `remote: delegate`](ch17-02-import-vs-delegate.md)

@@ -19,7 +19,7 @@ this table is stale.
 
 <!-- ledger:start -->
 
-**92 pages written, 87 not yet written** (of 179 in `SUMMARY.md`).
+**95 pages written, 85 not yet written** (of 180 in `SUMMARY.md`).
 
 | Page | Badge | Status | Verified against | Landed |
 |---|---|---|---|---|
@@ -100,13 +100,14 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[ehgraph Inside the Server](ch15-05-embedded.md) | **PARTIAL** | written | server v3.161.2 src/ehgraph_embedded.rs, src/instances/graph.rs, Cargo.toml:241-250; ehgraph `f200516` Embedding.md (names older pin 760f572), crates/ehgraph/src/config.rs EmbeddedConfig, crates/ehgraph-store/src/format.rs:49 | 2026-12-01 |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Operations: Backup, Compaction and Budgets](ch15-06-operations.md) | **PARTIAL** | written | ehgraph `f200516` docs/wiki/Operations.md; crates/ehgraph/src/config.rs:145,207; crates/ehgraph/src/budgets.rs; crates/ehgraph-backup/src/lib.rs:5,119,132-136; crates/ehgraph-backup/src/gcs.rs:7,45. Roadmap.md and Architecture.md backup text are stale against that code. resident_bytes.rs summary not re-run | 2026-12-01 |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Where It Is Heading: a Read Model for Runtime Topology](ch15-07-where-next.md) | **TARGET** | written | ai-meta RFCs interstate-runtime-bus.md (draft 2026-11-16), firecracker-cells-worker-pool.md, distributed-playbook-catalog.md; ehgraph `f200516` Roadmap.md and ensure_primary; server v3.161.2 src/instances/graph.rs. RFC #586 'written on prod' kept beside the 2026-11-22 graph_written=0 reading | 2026-12-01 |
-| The Distributed Playbook Catalog | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Content Addressing and Digest Identity | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Resolvers: `noetl://`, `s3://`, `gs://`, `db://`, `ehdb://`… | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Execution Pinning | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Discovery with Bloom Adverts | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Hot Reload | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;`kind: wasm` | PARTIAL | not written | | |
+| [The Catalog](ch16-00-distributed-catalog.md) | **PARTIAL** | written | noetl/catalog 473b2d5 README, Cargo.toml, docs/wiki/Home.md, design/catalog-model.md, catalog-api router; no git tags | 2026-12-01 (Ch. 16 outline) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Two Catalogs](ch16-01-two-catalogs.md) | **PARTIAL** | written | noetl/catalog 473b2d5 README; noetl_types.rs seed; catalog-extract credential comment; design spec sections 1.1, 2.10, 4.1, 12; attribute.rs and store.rs lang fold | 2026-12-01 (Ch. 16 outline) |
+| &nbsp;&nbsp;&nbsp;&nbsp;The Model | PARTIAL | not written | | |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Four Datasets](ch16-03-datasets.md) | **PARTIAL** | written | catalog-store datasets.rs and AC3 tests at 473b2d5; ehdb v0.4.5 (688924f) lib.rs, registry.rs, engine.rs:1445 and :1454; ehdb v0.15.1 registry.rs still defines d7_catalog | 2026-12-01 (Ch. 16 outline) |
+| &nbsp;&nbsp;&nbsp;&nbsp;The HTTP API | PARTIAL | not written | | |
+| &nbsp;&nbsp;&nbsp;&nbsp;Ingest and a New Type | PARTIAL | not written | | |
+| &nbsp;&nbsp;&nbsp;&nbsp;What the EHDB Pin Requires | PARTIAL | not written | | |
+| &nbsp;&nbsp;&nbsp;&nbsp;Not in These Sources | — | not written | | |
 | Cross-Instance Execution: "Run It on B" | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Instance Identity and the Registry | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;`remote: import` vs `remote: delegate` | PARTIAL | not written | | |

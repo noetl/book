@@ -14,7 +14,10 @@ not written yet have not added their terms.
 | back-edge | An arc to a step that has already run; forms a loop bounded only by its `when` | [6.4](ch06-04-back-edges.md) |
 | bloom filter | A per-part summary that can say a key is definitely absent (no false negatives) or maybe present | [13.3](ch13-03-bloom-and-floor.md) |
 | blueprint | What a playbook is: control flow and policy, with no resident state between invocations | [3.3](ch03-03-blueprints-and-workers.md) |
+| business catalog | Domain data read by a playbook step from an external store. The `noetl/catalog` repository says it does not hold that data | [16.1](ch16-01-two-catalogs.md) |
 | business data | Domain data in your own stores, touched only by playbook steps | [3.4](ch03-04-two-catalogs.md) |
+| catalog dataset | One of `c1`–`c4`, the four EHDB logs `noetl/catalog` appends to, beside ehdb's `d7_catalog` | [16.3](ch16-03-datasets.md) |
+| catalog repository | `noetl/catalog` at git `473b2d5`: internal-object model and API over EHDB, workspace 0.1.0, no release tag, pinned to ehdb v0.4.5 | [16](ch16-00-distributed-catalog.md) |
 | chain store | Each execution's events linked by `prev_event_id`, read by following links | [13.7](ch13-07-chain-store.md) |
 | change-log compaction | Folding shipped, sealed ehgraph parts into a snapshot after a backup. Off by default. A compacted manifest is on-disk format 2 | [15.6](ch15-06-operations.md) |
 | child execution | The separate execution a `kind: playbook` step starts, linked by `parent_execution_id` | [7.1](ch07-01-child-executions.md) |
@@ -52,6 +55,7 @@ not written yet have not added their terms.
 | resource model | `noetl.ai/dsl/resource-model.json`: NoETL's labelled, dated figures for time, slots, limits and fuel | [Ch. 21](ch21-00-resource-model.md) |
 | resource-model label | MEASURED, DEPLOYED, DEFAULT, GUIDANCE, TARGET or NOT_YET_MEASURED: what kind of number a figure is | [21.1](ch21-01-labels.md) |
 | result store | Where a step result above 100 KiB is spilled; the event then carries a reference | [5.3](ch05-03-results-and-references.md) |
+| reverse index | A second row kind inside a catalog dataset, keyed by a U+0001 sentinel, so a reverse query adds no dataset | [16.3](ch16-03-datasets.md) |
 | seal | Closing the active part into an immutable part (8 MiB, 1024 records, or an optional age) | [13.2](ch13-02-append-log.md) |
 | session graph | An ehgraph scope loaded once into memory and pinned at a graph version until refresh, close, or expiry | [15.2](ch15-02-model.md) |
 | `set:` | Server-side step mutations, persisted as a `ctx.updated` event | [4.2](ch04-02-workload-and-templating.md) |

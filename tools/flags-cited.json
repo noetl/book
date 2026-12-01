@@ -30,6 +30,13 @@
       "source": "server v3.161.2 src/config/app.rs:118-125, src/handlers/event_write.rs:304-318"
     },
     {
+      "var": "NOETL_CATALOG_MODEL",
+      "read_by": "no reader at catalog 473b2d5",
+      "default": "not implemented",
+      "what": "named in the catalog design as the later shadow read-path gate (value shadow). No Rust file at that commit reads it",
+      "source": "noetl/catalog 473b2d5 design/catalog-model.md plan table (P4); grep of crates for the name found the design spec only"
+    },
+    {
       "var": "NOETL_CATALOG_READ_SOURCE",
       "read_by": "server",
       "default": "postgres",
@@ -52,10 +59,10 @@
     },
     {
       "var": "NOETL_INTERNAL_API_TOKEN",
-      "read_by": "server, worker, gateway",
+      "read_by": "server, worker, gateway, catalog",
       "default": "unset",
-      "what": "bearer for internal routes; the gateway's push ingress is refused without it",
-      "source": "server v3.161.2 src/auth_gate.rs:47; gateway v3.22.1 src/main.rs:419-434"
+      "what": "bearer for internal routes; the gateway's push ingress is refused without it; catalog 473b2d5 returns 503 on a write when it is unset or blank",
+      "source": "server v3.161.2 src/auth_gate.rs:47; gateway v3.22.1 src/main.rs:419-434; noetl/catalog 473b2d5 crates/catalog-api/src/lib.rs:41-68, src/main.rs:16-21"
     },
     {
       "var": "NOETL_COMMAND_BUS",

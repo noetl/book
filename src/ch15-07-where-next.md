@@ -35,7 +35,7 @@ edges from the new interstate events, described as an extension of the
 (`src/instances/graph.rs:17` at v3.161.2). Those new edge types are
 TARGET. The events they would be drawn from are TARGET too.
 
-```admonish warning title="RFC #586 says the instance graph is written on prod"
+```admonish note title="RFC #586 says the instance graph is written on prod"
 §0 says "ehgraph has the instance graph, written on prod (DEPLOYED)".
 §5.1 labels the `noetl-cluster` writer "DEPLOYED". The dated reading of
 2026-11-22, recorded in [15.1](ch15-01-three-stores.md), is the

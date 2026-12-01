@@ -68,7 +68,7 @@ namespace, `tx_timeout` is honoured, and `tx_metadata.expect` is the
 conditional commit). `COMMIT` returns a bookmark. `ROLLBACK`, `RESET`,
 `GOODBYE`, and a dropped connection all discard it.
 
-```admonish warning title="The 6×15=90 figure was recounted, not re-run"
+```admonish note title="The 6×15=90 figure was recounted, not re-run"
 `docs/wiki/Transactions.md` records a check with the official Python
 driver 5.28.1: 6 threads, each doing 15 read-modify-write increments,
 finished at exactly 90, and the driver retried the conflicts. This

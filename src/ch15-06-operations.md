@@ -78,7 +78,7 @@ page, under "What the lag means", also says there is no numeric RTO in
 this release and that restore time is the copy plus the rebuild. Both
 sentences are in that file. This chapter does not pick one of them.
 
-```admonish warning title="Roadmap.md and Architecture.md still describe an older backup"
+```admonish note title="Roadmap.md and Architecture.md still describe an older backup"
 `docs/wiki/Architecture.md` says the backup directory "is a filesystem
 prefix. It stands in for an object store until an S3-compatible client
 is chosen." `docs/wiki/Roadmap.md`, under "Not in this release", still

@@ -140,7 +140,7 @@ pin comment says the `/ehgraph/noetl-cluster` routes then answer 503
 does not understand. The recovery is to roll the server forward, or to
 restore a backup the older build took.
 
-```admonish warning title="Embedding.md still names pin 760f572"
+```admonish note title="Embedding.md still names pin 760f572"
 `docs/wiki/Embedding.md` at `f200516` says noetl-server pins this repo
 at `760f572` (noetl/server#557, 2026-11-07). Server v3.161.2 pins
 **`f200516`** (`Cargo.toml:250`), the revision this chapter describes.

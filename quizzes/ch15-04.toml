@@ -31,7 +31,7 @@ prompt.distractors = [
   "Dropped it, because a wiki figure cannot be cited.",
 ]
 answer.answer = "Recounted 6×15=90 from the sentence. The driver was not re-run, so 90 is the wiki's recorded result."
-context = """The page says so in the warning under the Bolt paragraph."""
+context = """The page says so in the note under the Bolt paragraph."""
 id = "4b693562-2434-40fd-b9c6-6327deaf1c4a"
 
 [[questions]]

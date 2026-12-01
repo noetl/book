@@ -27,11 +27,35 @@ resource model's guidance turns it into an estimate: wall clock ≈ steps
 × per-step overhead + the sum of the work + hops × hop overhead
 ([7.2](ch07-02-what-a-hop-costs.md), [21.5](ch21-05-estimating.md)).
 
-The `rhai` row is not a typo. In this measurement, a `rhai` step that
-returns a constant cost about as much as a quarter of a second, while a
-`shell` step that spawns a process cost 3 ms. The book has not traced
-why. Treat it as a measured fact about CLI 6.4.1 on one machine, not as
-a property of Rhai.
+The `rhai` row is not a typo, and it is not a property of Rhai. In this
+measurement, on CLI 6.4.1, a `rhai` step that returns a constant cost
+about as much as a quarter of a second, while a `shell` step that
+spawns a process cost 3 ms.
+
+The cause was later traced, and a fix has shipped. [noetl-tools
+v4.7.2](https://github.com/noetl/tools/releases/tag/v4.7.2), published
+2026-11-28, is
+"[fix(rhai): stop building a reqwest Client on every rhai
+step](https://github.com/noetl/tools/pull/123)"
+([tools#123](https://github.com/noetl/tools/pull/123)).
+[CLI v6.4.3](https://github.com/noetl/cli/releases/tag/v6.4.3), published
+2026-11-29, takes that crate. Its release notes say "take noetl-tools
+4.7.2 so a rhai step stops costing ~250 ms"
+([cli#117](https://github.com/noetl/cli/pull/117), which those notes
+say closes tools#123 and ai-meta#594). `Cargo.lock` at tag `v6.4.3`
+resolves `noetl-tools` 4.7.2. The newest CLI release as of 2026-12-01
+is **v6.4.5** (published 2026-11-30). Its lockfile resolves
+`noetl-tools` 4.7.3. The v4.7.3 notes add only the parked-await timeout
+fix ([tools#125](https://github.com/noetl/tools/pull/125)), on top of
+v4.7.2.
+
+```admonish warning title="Re-measure pending: NOT_YET_MEASURED"
+The ~259 ms row stays. It is this book's measurement of CLI 6.4.1
+(2026-11-19, Apple M1 Max, n = 10). This book has not re-measured a
+trivial `rhai` step on an official CLI **≥ 6.4.3**. That cost is
+**NOT_YET_MEASURED**. The "~250 ms" phrase is the v6.4.3 release note's
+claim. The table keeps the 6.4.1 row.
+```
 
 ## Same work, two shapes
 

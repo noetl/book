@@ -255,9 +255,33 @@
     "landed": "2026-11-26",
     "verified": "server v3.161.2 (Cargo.toml:248-250, src/db/queries/event.rs, src/ehgraph_embedded.rs, src/instances/graph.rs); ehgraph `f200516` README; ai-meta RFC interstate-runtime-bus \u00a75; ai-meta wiki Sessions-Log 2026-11-22"
   },
+  "ch15-00-ehgraph.md": {
+    "landed": "2026-12-01",
+    "verified": "ehgraph `f200516` (2026-11-10); server v3.161.2 Cargo.toml:250 (no release tag; NOETL_EHGRAPH_EMBEDDED default off)"
+  },
+  "ch15-02-model.md": {
+    "landed": "2026-12-01",
+    "verified": "ehgraph `f200516` docs/wiki/Cypher.md, Architecture.md, Getting-Started.md, API-and-MCP.md; crates/ehgraph/src/config.rs; crates/ehgraph/src/lib.rs:188; crates/ehgraph-api/src/dispatch.rs:1272-1278"
+  },
   "ch15-03-query.md": {
     "landed": "2026-11-26",
     "verified": "ehgraph `f200516` docs/wiki/Cypher.md, crates/ehgraph-cypher/src/exec.rs, crates/ehgraph-server/src/lib.rs; tck-results.json recounted; server v3.161.2 (no Bolt code; src/ehgraph_embedded.rs:90)"
+  },
+  "ch15-04-transactions.md": {
+    "landed": "2026-12-01",
+    "verified": "ehgraph `f200516` docs/wiki/Transactions.md; crates/ehgraph-api/src/tx.rs:40-44; crates/ehgraph-api/src/dispatch.rs:965. Python driver 6×15=90 recounted from Transactions.md, not re-run"
+  },
+  "ch15-05-embedded.md": {
+    "landed": "2026-12-01",
+    "verified": "server v3.161.2 src/ehgraph_embedded.rs, src/instances/graph.rs, Cargo.toml:241-250; ehgraph `f200516` Embedding.md (names older pin 760f572), crates/ehgraph/src/config.rs EmbeddedConfig, crates/ehgraph-store/src/format.rs:49"
+  },
+  "ch15-06-operations.md": {
+    "landed": "2026-12-01",
+    "verified": "ehgraph `f200516` docs/wiki/Operations.md; crates/ehgraph/src/config.rs:145,207; crates/ehgraph/src/budgets.rs; crates/ehgraph-backup/src/lib.rs:5,119,132-136; crates/ehgraph-backup/src/gcs.rs:7,45. Roadmap.md and Architecture.md backup text are stale against that code. resident_bytes.rs summary not re-run"
+  },
+  "ch15-07-where-next.md": {
+    "landed": "2026-12-01",
+    "verified": "ai-meta RFCs interstate-runtime-bus.md (draft 2026-11-16), firecracker-cells-worker-pool.md, distributed-playbook-catalog.md; ehgraph `f200516` Roadmap.md and ensure_primary; server v3.161.2 src/instances/graph.rs. RFC #586 'written on prod' kept beside the 2026-11-22 graph_written=0 reading"
   },
   "ch21-00-resource-model.md": {
     "landed": "2026-11-15 (#79)",

@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """When does a multi-statement transaction write the change log?"""
+prompt.distractors = [
+  "At each graph.tx.run, as its own graph version.",
+  "At BEGIN, so the snapshot is durable.",
+  "When the idle timeout fires.",
+]
+answer.answer = "At COMMIT, as one change-log frame and one graph_version, or not at all."
+context = """ROLLBACK frees the overlay and does not touch the store. A failed statement refuses later statements and COMMIT."""
+id = "805d77ca-3971-4230-8848-999e155bc5b5"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """expect says versions {"gw:1": 9121} and the element's version_updated is now 9122. What is written?"""
+prompt.distractors = [
+  "The upsert, and the response includes a warning.",
+  "The upsert, at version 9122.",
+  "A new version that records the conflict.",
+]
+answer.answer = "Nothing. The commit returns VERSION_CONFLICT (409)."
+context = """The check runs under the write lock in the same critical section as the append. Re-read the version, then retry."""
+id = "f2c07feb-38c7-404f-bdc0-5f43807c31e0"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Transactions.md says 6 threads × 15 increments ended at 90. What did this chapter do with that number?"""
+prompt.distractors = [
+  "Re-ran the Python driver 5.28.1 against f200516.",
+  "Treated 90 as a measured throughput.",
+  "Dropped it, because a wiki figure cannot be cited.",
+]
+answer.answer = "Recounted 6×15=90 from the sentence. The driver was not re-run, so 90 is the wiki's recorded result."
+context = """The page says so in the warning under the Bolt paragraph."""
+id = "4b693562-2434-40fd-b9c6-6327deaf1c4a"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A transaction read node A, and another commit changed a different property of A before this COMMIT. What happens?"""
+prompt.distractors = [
+  "The commit succeeds. The check is per property.",
+  "The commit blocks until the other writer finishes.",
+  "The other writer's commit is rolled back.",
+]
+answer.answer = "VERSION_CONFLICT. The footprint records the element, not the property."
+context = """Writes to elements this transaction neither read nor scanned do not conflict. Nothing was written for the loser."""
+id = "adde6a45-cf0d-42ab-83e2-8b56059fe7c1"

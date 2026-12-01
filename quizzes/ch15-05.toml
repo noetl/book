@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which setting mounts the embedded graph?"""
+prompt.distractors = [
+  "Any non-empty NOETL_EHGRAPH_EMBEDDED.",
+  "NOETL_EHGRAPH_TOPOLOGY_WRITER=true on its own.",
+  "The presence of NOETL_EHGRAPH_CONFIG.",
+]
+answer.answer = "NOETL_EHGRAPH_EMBEDDED must be exactly true. The routes are then mounted at /ehgraph/noetl-cluster."
+context = """The topology writer also needs the embedded graph to be running and a readable token file."""
+id = "9891a4e3-e502-46e1-8475-71ad2f2e5b5c"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """The embedded graph refuses to open. What does the server do?"""
+prompt.distractors = [
+  "The process exits, so the control plane comes down with it.",
+  "It mounts nothing, and callers see 404.",
+  "It opens a second data directory and serves that.",
+]
+answer.answer = "The control plane keeps serving. Requests under /ehgraph/noetl-cluster answer 503 with the reason."
+context = """No partial instance is left running."""
+id = "e72b0a44-fdbc-46c3-8517-04252adf56b9"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Embedding.md names ehgraph pin 760f572. Which pin does this chapter describe?"""
+prompt.distractors = [
+  "760f572, because the ehgraph doc is the pin of record.",
+  "Whatever main of ehgraph is today.",
+  "The newest tag, v0.1.0.",
+]
+answer.answer = "f200516, the rev server v3.161.2 pins in Cargo.toml. The chapter says the Embedding page is stale."
+context = """This chapter did not diff 760f572 against f200516 commit by commit."""
+id = "d0ab9910-3f0f-444b-bf1f-7cc233423c46"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Compaction has not run. A server built before format 2 opens the data directory. What does it see?"""
+prompt.distractors = [
+  "A refusal, because STORE_FORMAT is already 2 on every file.",
+  "A silent drop of fields it does not know.",
+  "An automatic rewrite of the directory back to format 1.",
+]
+answer.answer = "Format 1. Files are written at the lowest format that describes them, and compaction (the format 2 manifest) is off by default."
+context = """Once compaction has run, an older build refuses to open and names the file. Roll forward, or restore an older backup."""
+id = "46810fe7-c400-4cfa-92f1-9006878371e7"

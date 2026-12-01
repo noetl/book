@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Is change-log compaction on at f200516?"""
+prompt.distractors = [
+  "Yes. Every successful backup compacts.",
+  "No. The code does not contain it yet.",
+  "Only on the embedded graph.",
+]
+answer.answer = "The code contains it, and it is off unless [store] compaction = true (default false)."
+context = """Roadmap.md still lists compaction as not in this release. The book follows the code."""
+id = "2d22e184-686c-46df-b574-8ad43d8ede9f"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """backup_prefix is s3://bucket/prefix. What does open_target do?"""
+prompt.distractors = [
+  "Opens it as an S3-compatible client.",
+  "Treats it as a directory named s3://bucket/prefix.",
+  "Ships to GCS with that bucket name.",
+]
+answer.answer = "Refuses it. gs:// is Google Cloud Storage; any other scheme:// is an error."
+context = """Architecture.md still says the prefix stands in for an object store until an S3-compatible client is chosen."""
+id = "3a188e3f-8aef-41d4-b7bb-d068072f0bfb"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Where does the 60-second RPO figure come from?"""
+prompt.distractors = [
+  "A measurement of the production backup loop on 2026-11-22.",
+  "A benchmark in resident_bytes.rs.",
+  "The age seal alone, which is 60 seconds.",
+]
+answer.answer = "GUIDANCE in Operations.md for the example config: backup_interval_s + seal_max_age_s."
+context = """The age-seal default is 30 seconds. The production reading of 2026-11-22 was that the loop had shipped nothing."""
+id = "48adf9c2-78ea-4c2c-bbf0-061b48991f04"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A write would grow the materialized graph past resident_graph_bytes. What is stored?"""
+prompt.distractors = [
+  "The write, and the oldest namespace is evicted.",
+  "The write, and an active session is dropped to make room.",
+  "The write, flagged MEMORY_BUDGET_EXCEEDED in the log.",
+]
+answer.answer = "Nothing. The write is refused with MEMORY_BUDGET_EXCEEDED before it is logged."
+context = """An active session is not evicted either. Ended sessions go first, and then a new session open fails."""
+id = "1f36aea9-b6b3-4f42-a14d-6910a1072df0"

@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """How many labels does an ehgraph node have?"""
+prompt.distractors = [
+  "As many as a Neo4j node.",
+  "None. The type lives in props.",
+  "One label per namespace, shared by every node.",
+]
+answer.answer = "Exactly one: the node's type. A node with no type, or with a second type, is refused."
+context = """This is the model behind the 391 unlabeled-node TCK failures in 15.3."""
+id = "7171b6fb-31a8-49e0-a6a0-3f8ed94a8ab7"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What remains after DELETE of a node?"""
+prompt.distractors = [
+  "Nothing. The id can be reused with an empty history.",
+  "The node, until the next compaction, which always drops it.",
+  "Only the edges that pointed at it.",
+]
+answer.answer = "The node, deactivated, with its history and versions. MATCH sees it only when the request asks for inactive elements."
+context = """A deactivation bumps version_updated. Compaction can drop log below a floor later; it is off by default (15.6)."""
+id = "ca88036a-00d0-46bb-a1af-d7af9699536e"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Two sessions load the same full namespace. How many resident graphs is that?"""
+prompt.distractors = [
+  "One. Sessions share a memory copy.",
+  "None. Sessions read the log on every query.",
+  "One per namespace on the machine, whatever the session count.",
+]
+answer.answer = "Two. Copies are not shared across sessions. Concurrent first loads for the same owner and scope share one load."
+context = """A session pins a graph_version. Writes show up only after refresh, and a write that names the session id returns READ_ONLY_SESSION."""
+id = "7405803b-c88d-42aa-baf0-a76cae254bc4"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A second process opens the same data_dir. What happens?"""
+prompt.distractors = [
+  "It becomes a read replica.",
+  "The two processes share the lock and both append.",
+  "It serves reads and rejects writes with UNAVAILABLE.",
+]
+answer.answer = "It is refused. One process holds data_dir/LOCK, and role replica or standby is refused at open."
+context = """Read replicas are Stage 1 and are not built (15.7)."""
+id = "0c3ccb3d-15f2-41b9-af57-357bf72e3efe"

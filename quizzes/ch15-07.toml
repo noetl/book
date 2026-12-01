@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What role do RFC #586, the cells RFC, and the catalog RFC give ehgraph?"""
+prompt.distractors = [
+  "The system of record for cross-runtime messages.",
+  "The registry the interstate bus reads to choose a destination.",
+  "A replica of EHDB for catalog bytes.",
+]
+answer.answer = "A read model of topology, never authoritative. The record stays in the registry, the event log, or the hosts."
+context = """The TARGET edges (handed_to, replied_to, held_by, cell topology) are not built."""
+id = "f2f70f2d-1bdc-4706-afeb-1ea0bbb16388"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """RFC #586 says the instance graph is written on prod. What should a reader put beside that sentence?"""
+prompt.distractors = [
+  "The 2026-11-22 counter confirms a steady stream of writes.",
+  "graph_written is not a real series.",
+  "The writer flag being on means rows were committed.",
+]
+answer.answer = "The 2026-11-22 reading: graph_written was 0 since the pod start on 2026-11-19. The page does not treat the RFC sentence as a fact."
+context = """A counter is a reading over a window. It does not show that the writer cannot write. See 15.1."""
+id = "b42dbd58-cb50-4ddb-a3ca-ae8b9786c602"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """You set role = "replica" at f200516. What starts?"""
+prompt.distractors = [
+  "A read replica that tails graph_version.",
+  "A warm standby, promoted by a Kubernetes Lease.",
+  "The primary, with a warning that the role was ignored.",
+]
+answer.answer = "Nothing. Open refuses: read replicas and standby are not enabled."
+context = """Stage 1 is described in Roadmap.md and is not built. No code subscribes to the log tail."""
+id = "351cf81f-521e-4fe3-9113-0a01c0127d1d"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Are peer catalog nodes (held_by) in the graph at f200516?"""
+prompt.distractors = [
+  "Yes. They shipped with catalog phase 2 (server v3.158.0).",
+  "Yes, behind NOETL_CATALOG_PEERS, on by default.",
+  "Yes. delegated_to is the same edge.",
+]
+answer.answer = "No. The catalog RFC still lists ehgraph held_by nodes, and an edge from A's call to B's execution, as TARGET."
+context = """The catalog phases themselves merged. The ehgraph projection of them did not."""
+id = "d824848c-7cbe-4f08-9d3e-f5312698e111"

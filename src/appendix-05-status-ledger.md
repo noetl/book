@@ -19,7 +19,7 @@ this table is stale.
 
 <!-- ledger:start -->
 
-**91 pages written, 88 not yet written** (of 179 in `SUMMARY.md`).
+**92 pages written, 87 not yet written** (of 179 in `SUMMARY.md`).
 
 | Page | Badge | Status | Verified against | Landed |
 |---|---|---|---|---|
@@ -151,7 +151,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;The Pipeline and Its Honest Defaults | REAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Validate Before You Run](ch26-02-validate.md) | **REAL** | written | noetl/quantum `9208fa2`; server v3.161.2 src/handlers/dsl.rs, src/services/catalog.rs (schema_drift also at v3.165.1); public endpoint read 2026-11-17 (server 3.165.1) | 2026-11-17 (#99) |
 | &nbsp;&nbsp;&nbsp;&nbsp;Long-Running Compute: Budgets and Deadlines | REAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Shell as the Escape Hatch | REAL | not written | | |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Shell as the Escape Hatch](ch26-04-shell.md) | **REAL** | written | noetl/quantum `9208fa2` playbooks (11/14/10 shell steps) and docs/tutorial/01-environment.md. noetl/cli v5.3.2 (`5ff491e`, published 2026-10-17) src/playbook_runner.rs. noetl/noetl tag pypi-v5.3.2 packaging/pypi Cargo.lock resolves crate noetl 5.3.2; root pyproject.toml is not a distribution. Playbook wall clock NOT_YET_MEASURED. | 2026-12-01 (#97) |
 | [Deployment Modes](ch27-00-deployment.md) | **REAL** | written | noetl/ops `6c55cbe`; ai-meta playbooks `0e835fd`; dated record (ai-meta#267, #323, wiki Sessions-Log 2026-09-08) | 2026-11-15 |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Local kind First](ch27-01-kind.md) | **REAL** | written | noetl/ops `6c55cbe`; ai-meta playbooks `0e835fd`; dated record (ai-meta#267, #323, wiki Sessions-Log 2026-09-08) | 2026-11-15 |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Production on GKE](ch27-02-gke.md) | **REAL** | written | noetl/ops `6c55cbe`; ai-meta playbooks `0e835fd`; dated record (ai-meta#267, #323, wiki Sessions-Log 2026-09-08) | 2026-11-15 |

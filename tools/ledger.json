@@ -311,6 +311,10 @@
     "landed": "2026-11-15 (#79)",
     "verified": "resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0"
   },
+  "ch26-04-shell.md": {
+    "landed": "2026-12-01 (#97)",
+    "verified": "noetl/quantum `9208fa2` playbooks (11/14/10 shell steps) and docs/tutorial/01-environment.md. noetl/cli v5.3.2 (`5ff491e`, published 2026-10-17) src/playbook_runner.rs. noetl/noetl tag pypi-v5.3.2 packaging/pypi Cargo.lock resolves crate noetl 5.3.2; root pyproject.toml is not a distribution. Playbook wall clock NOT_YET_MEASURED."
+  },
   "ch26-02-validate.md": {
     "landed": "2026-11-17 (#99)",
     "verified": "noetl/quantum `9208fa2`; server v3.161.2 src/handlers/dsl.rs, src/services/catalog.rs (schema_drift also at v3.165.1); public endpoint read 2026-11-17 (server 3.165.1)"

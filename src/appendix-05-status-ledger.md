@@ -19,7 +19,7 @@ this table is stale.
 
 <!-- ledger:start -->
 
-**95 pages written, 85 not yet written** (of 180 in `SUMMARY.md`).
+**98 pages written, 85 not yet written** (of 183 in `SUMMARY.md`).
 
 | Page | Badge | Status | Verified against | Landed |
 |---|---|---|---|---|
@@ -108,10 +108,13 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;Ingest and a New Type | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;What the EHDB Pin Requires | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Not in These Sources | — | not written | | |
-| Cross-Instance Execution: "Run It on B" | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Instance Identity and the Registry | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;`remote: import` vs `remote: delegate` | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Pins Across Instances | PARTIAL | not written | | |
+| [Cross-Instance Execution: "Run It on B"](ch17-00-cross-instance.md) | **PARTIAL** | written | server v3.165.5, tools v4.7.3, worker v6.19.2, CLI v6.4.5; first-release commits; noetl/ops as-built record `7695b1b`; kind result reported 2026-11-11 | pending (#27) |
+| &nbsp;&nbsp;&nbsp;&nbsp;Instance Identity and the Peer Registry | PARTIAL | not written | | |
+| &nbsp;&nbsp;&nbsp;&nbsp;[`remote: import` vs `remote: delegate`](ch17-02-import-vs-delegate.md) | **PARTIAL** | written | server v3.165.5 src/services/catalog_remote.rs, catalog_peer.rs, catalog_cas.rs and src/handlers/execute.rs; tools v4.7.3 src/tools/playbook.rs; worker v6.19.2 | pending (#27) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Pins Across Instances](ch17-03-pins-across-instances.md) | **PARTIAL** | written | server v3.165.5 src/services/catalog_remote.rs and catalog_cas.rs; noetl/ops kind test at `7695b1b` | pending (#27) |
+| &nbsp;&nbsp;&nbsp;&nbsp;Flags and the Fail-Closed Allowlist | PARTIAL | not written | | |
+| &nbsp;&nbsp;&nbsp;&nbsp;Which Runtimes Can Call Another Instance | PARTIAL | not written | | |
+| &nbsp;&nbsp;&nbsp;&nbsp;What Is Still TARGET | TARGET | not written | | |
 | MCP and Agents | REAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;`kind: mcp`: Calling MCP Servers | REAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;`kind: agent`: Agent Steps | REAL | not written | | |

@@ -1,0 +1,59 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Two steps race to pin different answers for the same remote reference in one root. Which digest do they run?"""
+prompt.distractors = [
+  "Each step runs the digest it resolved before the insert.",
+  "The later insert replaces the earlier digest.",
+  "Both calls fail because any concurrent resolution is a conflict.",
+]
+answer.answer = "Both run the digest stored by the first writer; the loser adopts that row."
+context = """`pin_put` inserts with `ON CONFLICT ... DO NOTHING` and then reads the stored row. The loser may have imported an unused body, but the tree runs only the winning digest."""
+id = "4490a46f-4947-402e-9894-31ebe5cebca4"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A tree already pinned one digest, and a later step explicitly asks for another. What happens?"""
+prompt.distractors = [
+  "The explicit digest replaces the tree's pin.",
+  "The server runs the cached body and logs a warning.",
+  "The server starts a new root automatically for the requested digest.",
+]
+answer.answer = "The call fails with 422; the pin is not swapped and the step does not run."
+context = """A pinned tree has one answer for that canonical reference. A conflicting requested digest is an error, not permission to re-pin or hide the mismatch with a cached copy."""
+id = "484a697e-afff-4f6f-a3f2-cb75951e5900"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A has an older cached import, and a fresh root calls the same reference while B can answer. Which copy is authoritative?"""
+prompt.distractors = [
+  "A's cached import, because local catalog rows always outrank peers.",
+  "Whichever copy has the larger local `catalog_id`.",
+  "The cached copy first, followed by a background refresh from B.",
+]
+answer.answer = "B's answer; the cached import is fallback only when B cannot answer."
+context = """With no existing root pin, A asks the owner first. Only owner unavailability permits A to pin the cached copy, and that fallback is logged. Validation errors do not trigger it."""
+id = "c2a13617-f531-43de-9299-5b3549b63b69"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """An imported playbook from B calls bare path `xc/leaf`. Where is that child resolved?"""
+prompt.distractors = [
+  "Against A's latest `xc/leaf`, because the imported body now belongs to A.",
+  "Against whichever instance responds first to discovery.",
+  "Against both A and B, with the higher version winning.",
+]
+answer.answer = "Against B, after A rewrites it to `peer/<B>/xc/leaf`."
+context = """Home-instance resolution preserves what the imported playbook meant when authored. `home_rewrite` recognizes its `peer/<B>/...` parent and turns the bare child into another remote reference to B."""
+id = "620af3a8-5dff-4f84-973a-e43dbf000dac"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """When does B choose the owner-side watermark for calls from one A root?"""
+prompt.distractors = [
+  "At the instant A's root starts, using A's catalog watermark.",
+  "Separately for every delegated execution, so later calls can see hot reloads.",
+  "When B receives A's completion poll.",
+]
+answer.answer = "At B's first delegated call for `(A, origin_root)`, and later calls reuse it."
+context = """`noetl.catalog_remote_origin` is keyed by the signed origin instance and origin root. Its first writer stores B's watermark, and the default policy prevents hot reload from widening that pin."""
+id = "01f18db5-f101-43bd-982c-174a06bc3f1a"

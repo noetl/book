@@ -73,7 +73,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;Following One Execution End to End | REAL | not written | | |
 | [Choosing a Runtime, and When Not to Use NoETL](ch11-00-choosing-a-runtime.md) | **REAL** | written | Ch. 3–9 (as cited per cell); resource model @ server v3.161.2 | 2026-11-14 (#20) |
 | &nbsp;&nbsp;&nbsp;&nbsp;What NoETL Is Good At | REAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;[When a Program Is Better](ch11-02-program.md) | **REAL** | written | resource model at server v3.161.2; ai-meta wiki Sessions-Log 2026-11-14/15/16 (dated measurements); book measurement 2026-11-19 (CLI 6.4.1, n=10) | 2026-11-19 (#106) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[When a Program Is Better](ch11-02-program.md) | **REAL** | written | resource model at server v3.161.2; ai-meta wiki Sessions-Log 2026-11-14/15/16; book measurement 2026-11-19 (CLI 6.4.1, n=10, unchanged). Cause and shipment: noetl/tools v4.7.2 (2026-11-28, tools#123) and noetl/cli v6.4.3 Cargo.lock (noetl-tools 4.7.2); newest CLI checked 2026-12-01 is v6.4.5 (lock: noetl-tools 4.7.3). Re-measure on CLI >= 6.4.3 is NOT_YET_MEASURED. | 2026-11-19 (#106); rhai-cause note 2026-12-01 (#102) |
 | &nbsp;&nbsp;&nbsp;&nbsp;When an Existing Tool Is Better | REAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;NoETL and AI Agents | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;NoETL and MCP Servers | PARTIAL | not written | | |

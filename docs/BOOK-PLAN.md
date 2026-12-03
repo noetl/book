@@ -173,7 +173,7 @@ target section is written, so nothing points at a stub:
 | 31 credentials | 34.1 sign-in as a playbook | planned |
 | 4.0 validation · 8 local runtime | 26.2 validate before you run | 26.2 written |
 | 6.5 timeouts · 21 resource model | 26.3 wall-clock and transform budgets | planned |
-| 8.2 local kinds | 26.4 `kind: shell` as the escape hatch | planned |
+| 8.2 local kinds | 26.4 `kind: shell` as the escape hatch | 26.4 written |
 | 10.4 slots and KEDA · 27 deployment | 35.3 worker pools and KEDA | planned |
 | 27–31 operations · 32 drift | 35.5 what the playbook declares vs what runs | planned |
 
@@ -322,7 +322,7 @@ diagrams (D) and runnable examples (▶).
 | Ch. | Goal | Status | Key content | Interactive |
 |---|---|---|---|---|
 | 25 Bot fleets | compare running agent/bot fleets on NoETL against one shared VM per account, honestly | PARTIAL (RFC #556 open) | Isolation: **NoETL cannot claim a per-bot security boundary today.** Shared worker processes; subprocesses inherit the worker environment; named credentials resolve for any caller; the auth gate runs in shadow. What it can claim: execution-scoped declared credentials, a WASM sandbox for pure logic, a pod boundary for `container`, and a better audit trail. Cost: idle cost scales with work, not accounts (a 0.5 vCPU pool floor vs ~8 vCPU per account VM, GIVEN). Concurrency: fan-out spreads across pods, but there is no throttle, waiting parents can deadlock a small pool, and new nodes take 60–90 s. Proposed stages: an env allowlist + auth enforce first, then sandbox tiers, overhead collapse, scale-to-zero, session sandboxes. | Q: trade-off scenarios |
-| 26 Quantum pipeline (replaced the private quantum-readiness study, 2026-11-17) | run long compute on the local runtime, validated against the live grammar | REAL (26.2 written) | `noetl/quantum` at `9208fa2`, project level only: honest defaults (no data, no score); validate with a pinned digest, fallback never counts as acceptance; seven-hour wall clock split per task, transform budget, hard deadline; `kind: shell` cmds | Q |
+| 26 Quantum pipeline (replaced the private quantum-readiness study, 2026-11-17) | run long compute on the local runtime, validated against the live grammar | REAL (26.2 and 26.4 written) | `noetl/quantum` at `9208fa2`, project level only: honest defaults (no data, no score); validate with a pinned digest, fallback never counts as acceptance; seven-hour wall clock split per task, transform budget, hard deadline; `kind: shell` on CLI v5.3.2 (26.4: the PyPI wheel of that CLI release; python is not executed locally) | Q |
 
 ### Part IX — Operations
 

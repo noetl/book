@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """The quantum repo says its playbooks were checked on "NoETL 5.3.2". Which binary is that?"""
+prompt.distractors = [
+  "The root `pyproject.toml` on noetl/noetl tag `pypi-v5.3.2`, installed with `pip install .`.",
+  "Whatever `noetl` is newest on PATH. The version string is only a label.",
+  "CLI v6.4.1, the CLI this book uses for its own examples.",
+]
+answer.answer = "The PyPI wheel `noetl==5.3.2`, built from the recipe that locks crates.io crate `noetl` 5.3.2: the noetl/cli release v5.3.2 published 2026-10-17."
+context = """At quantum `9208fa2` the name means that wheel. `packaging/pypi/Cargo.lock` on tag `pypi-v5.3.2` resolves `noetl` 5.3.2. The CLI tag `v5.3.2` is commit `5ff491e` and its `Cargo.toml` version is 5.3.2. The root `pyproject.toml` on that tag says it is not a distribution."""
+id = "a54905b9-280c-4995-813a-290046a4b68f"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why is every step in the quantum playbooks `kind: shell`?"""
+prompt.distractors = [
+  "`kind: shell` is faster than `kind: python` on the server.",
+  "The server grammar rejects `kind: python`.",
+  "Shell steps stream their logs, and Python steps do not.",
+]
+answer.answer = "CLI v5.3.2 does not execute `kind: python`. An unsupported kind is skipped and the run can still finish ok, so the Python work is a command inside `kind: shell`."
+context = """`Tool::Unsupported` at CLI v5.3.2 prints "Tool not supported in local execution mode" and returns `Ok(None)`. The server grammar does accept `kind: python`. By CLI v6.4.1 the same kind is refused before the first step (8.2)."""
+id = "a9652c4e-2236-45ec-ae66-48c7ee131c52"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A quantum shell step sets `PYTHONUNBUFFERED=1` and `python3 -u`. When does CLI v5.3.2 return that step's output?"""
+prompt.distractors = [
+  "Line by line, as Python prints it.",
+  "Only if the step is `kind: python`.",
+  "Never. Shell steps discard stdout.",
+]
+answer.answer = "When the command finishes. Those flags unbuffer Python. The CLI's shell bridge returns stdout and stderr at completion."
+context = """The comment on the shell arm in `src/playbook_runner.rs` at tag v5.3.2 says the bridge collects both streams and returns them when the command finishes, and that long-running shell steps no longer show output line by line."""
+id = "0f64042d-2a15-4b2a-84bc-7eae8f6e644b"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What has this book measured about the cost of these quantum shell steps?"""
+prompt.distractors = [
+  "The pipeline's wall clock on CLI 5.3.2, n = 10.",
+  "That each of the eleven baseline steps costs ~3.3 ms.",
+  "The ~250 ms figure from the CLI v6.4.3 release notes.",
+]
+answer.answer = "Nothing about these playbooks. The ~3.3 ms figure is a trivial shell step on CLI 6.4.1. The playbooks' wall clock is NOT_YET_MEASURED."
+context = """Chapter 11.2's shell row is a one-line command on a later CLI. This section does not reuse it as the cost of `vqcc_pipeline.yaml` or `vqcc_optimize.yaml`, and it does not import a competition timing."""
+id = "abda6c02-d4dd-4b03-8293-3b338f329282"

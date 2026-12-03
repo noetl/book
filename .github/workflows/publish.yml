@@ -1,0 +1,90 @@
+name: publish
+
+# Publishes the rendered book to Cloudflare Pages (project `noetl-book`), which
+# serves book.noetl.dev (canonical), book.noetl.ai and book.noetl.io.
+#
+# SAFE BY DEFAULT: nothing deploys until the repository variable
+# PUBLISH_ENABLED is set to "true" (Settings -> Secrets and variables ->
+# Actions -> Variables) AND the secrets CLOUDFLARE_API_TOKEN and
+# CLOUDFLARE_ACCOUNT_ID exist. Merging this file alone deploys nothing.
+#
+# `book.yml` still gates every PR (build + linkcheck + examples). This workflow
+# only runs on main / by hand and does its own full `mdbook build`, so a book
+# that does not build is never published. It uploads the already-rendered HTML;
+# it needs no secrets at build time and is not run for pull requests.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "src/**"
+      - "theme/**"
+      - "quizzes/**"
+      - "traces/**"
+      - "examples/**"
+      - "book.toml"
+      - "mdbook-admonish.css"
+      - "tools/add-canonical.py"
+      - ".github/workflows/publish.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: publish-book
+  cancel-in-progress: true
+
+env:
+  MDBOOK_VERSION: "0.4.40"
+  LINKCHECK_VERSION: "0.7.7"
+  QUIZ_VERSION: "0.3.12"
+  ADMONISH_VERSION: "1.20.0"
+  CANONICAL_BASE: "https://book.noetl.dev"
+  PAGES_PROJECT: "noetl-book"
+
+jobs:
+  publish:
+    name: build and deploy to Cloudflare Pages
+    if: ${{ vars.PUBLISH_ENABLED == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install pinned mdbook + preprocessors (same pins as book.yml)
+        run: |
+          set -euo pipefail
+          mkdir -p "$HOME/.local/bin"
+          curl -sSfL "https://github.com/rust-lang/mdBook/releases/download/v${MDBOOK_VERSION}/mdbook-v${MDBOOK_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
+            | tar -xz -C "$HOME/.local/bin"
+          curl -sSfL -o /tmp/linkcheck.zip \
+            "https://github.com/Michael-F-Bryan/mdbook-linkcheck/releases/download/v${LINKCHECK_VERSION}/mdbook-linkcheck.x86_64-unknown-linux-gnu.zip"
+          unzip -o -q /tmp/linkcheck.zip -d "$HOME/.local/bin"
+          curl -sSfL "https://github.com/cognitive-engineering-lab/mdbook-quiz/releases/download/v${QUIZ_VERSION}/mdbook-quiz_x86_64-unknown-linux-gnu_bare.tar.gz" \
+            | tar -xz -C "$HOME/.local/bin"
+          curl -sSfL "https://github.com/tommilligan/mdbook-admonish/releases/download/v${ADMONISH_VERSION}/mdbook-admonish-v${ADMONISH_VERSION}-x86_64-unknown-linux-gnu.tar.gz" \
+            | tar -xz -C "$HOME/.local/bin"
+          chmod +x "$HOME/.local/bin/"mdbook*
+          echo "$HOME/.local/bin" >> "$GITHUB_PATH"
+
+      - name: mdbook build (html + linkcheck; fails the publish on any error)
+        run: mdbook build
+
+      - name: Add canonical links
+        run: python3 tools/add-canonical.py book/html "${CANONICAL_BASE}"
+
+      - name: Ensure the Pages project exists (no-op when it does)
+        uses: cloudflare/wrangler-action@v3
+        continue-on-error: true
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages project create ${{ env.PAGES_PROJECT }} --production-branch main
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy book/html --project-name ${{ env.PAGES_PROJECT }} --branch main --commit-dirty=true

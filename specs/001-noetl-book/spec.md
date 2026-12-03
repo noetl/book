@@ -189,6 +189,16 @@ The owner asked for the Ch. 16 outline in the shape of the ehgraph outline (issu
 - Q: Is `credential` catalogued? → A: The seed `noetl_resource_types()` sets `catalogued: true` for all six types, and its test asserts that. Design spec §1.1, §4.1 and §12, the wiki invariant list, and `catalog-extract` say `credential` is deliberately not catalogued. 16.1 states both and follows the seed.
 - Q: Is the wiki current? → A: No. `docs/wiki/Home.md` says it is staged, not published, refreshed 2026-10-06, lists only `catalog-model`, and says the dataset count is 0 until a later phase. The store's AC3 test expects 4. The model crate's AC3 test expects 0 inside that crate only. The README agrees with the store test.
 
+### Session 2026-12-01 (Ch. 17)
+
+Issue #27 asked for the Ch. 17 outline in the shape of the Ch. 15 and Ch. 16 outline PRs: a reality check against the code first, then the spec, then an outline with sample sections. Answers by the authoring agent, each checked as cited. The ai-meta RFC `distributed-playbook-catalog.md` §12 is the design claim; where it and the code disagree, the chapter follows the code.
+
+- Q: Which versions? → A: Code facts at `noetl/server` v3.165.5, `noetl/tools` v4.7.3, `noetl/worker` v6.19.2, `noetl/cli` v6.4.5 (tags current on 2026-12-01), each feature tied to its first release: identity and the registry server v3.156.0 (`src/instances/identity.rs` added in `2ba249cb`); import and delegate server v3.161.0 (`64a2fa73`), the cached-import fix in the same release (`8c25af52`), noetl-tools v4.6.0 (`6d36ebd`), worker v6.15.0 (pins `noetl-tools =4.6.0`); CLI refusal cli v6.4.0 (`388dd4b`); held delegate wait server v3.163.0 (`765147ff`) and noetl-tools v4.7.0 (`ad03a84`).
+- Q: What is the badge? → A: **PARTIAL**. Released, every remote flag off by default, proven only on a two-runtime kind cluster (`noetl/ops` `ci/kind/e2e_catalog_remote_exec.sh`; the RFC reports 50/50 on 2026-11-11, not re-run by the book). The CLI refusal is on by default; it is a refusal, not a capability.
+- Q: What does prod run? → A: Per the as-built manifest `ci/manifests/noetl/server-rust-embedded-sts-prod.yaml` in `noetl/ops` at `7695b1b` (2026-12-01): `NOETL_INSTANCE_REGISTRY=true`, no `NOETL_INSTANCE_TRUSTED_IDS`, no `NOETL_INSTANCE_TRUST`, so the gate's default empty allowlist admits nobody; no `NOETL_CATALOG_CAS`, `_PINNING`, `_DISCOVERY` or `_REMOTE_*`. This is a repository record, not a live read; the ops `latency-prod/README.md` (2026-11-15) says the manifest had drifted from the live env before then.
+- Q: Is A still polling every 2 s? → A: By default, yes (noetl-tools `poll_interval` default 2 s; one signed request A→B per poll). Since server v3.163.0 / noetl-tools v4.7.0 a held long-poll exists behind `NOETL_EXECUTION_WAIT` (worker) and `NOETL_CATALOG_REMOTE_PUSH` (both servers), at most 10 s per held request. That is PARTIAL and not a push from B, so "push completion" stays TARGET. The RFC §12.5 predates it.
+- Q: Enrollment tokens and push delivery for the instance registry? → A: The interop build plan lists them "REAL in PR" (server #568, #569). At server v3.165.5 `src/instances/gate.rs` knows only `open` and the allowlist; the chapter does not describe enrollment.
+
 ## Book-wide chapter criteria
 
 ### CH-ALL
@@ -604,16 +614,21 @@ Sources: `noetl/catalog` `473b2d5` (README, `docs/wiki/Home.md`, `design/catalog
 
 ### CH-17
 
-**Cross-Instance Execution: Run It on B** · Badge **PARTIAL** · Phase **P5** · Issue [#27](https://github.com/noetl/book/issues/27) · Draft (stub; refine with /speckit-clarify before starting)
+**Cross-Instance Execution: Run It on B** · Badge **PARTIAL** · Phase **P5** · Issue [#27](https://github.com/noetl/book/issues/27) · Specified 2026-12-01 (outline + samples); 17.0, 17.2 and 17.3 written
 
-Files: `src/ch17-*.md`
+Files: `src/ch17-*.md`. Sections: 17.0 opener; 17.1 instance identity and the peer registry; 17.2 `remote: import` vs `remote: delegate`; 17.3 pins across instances; 17.4 flags and the fail-closed allowlist; 17.5 which runtimes can call another instance; 17.6 what is still TARGET (badge TARGET).
 
 Acceptance criteria:
 
-1. import vs delegate with versions; registry admits nobody on prod; TARGET gaps (push completion, cancel) listed.
-2. Meets [CH-ALL](#ch-all).
+1. Code facts at `noetl/server` v3.165.5, `noetl/tools` v4.7.3, `noetl/worker` v6.19.2, `noetl/cli` v6.4.5, and each feature tied to its first release: identity and signed register/discover server v3.156.0; `remote: import|delegate` server v3.161.0, noetl-tools v4.6.0, worker v6.15.0; CLI refusal cli v6.4.0; held delegate wait server v3.163.0, noetl-tools v4.7.0. Where the RFC and the code disagree, the page follows the code and the spec records the conflict.
+2. Prod: the registry is on and admits nobody, and no `NOETL_CATALOG_*` remote, CAS, pinning or discovery flag is set, stated from the dated `noetl/ops` as-built record, not as a live read.
+3. 17.2 import vs delegate: who resolves, who runs, where events go, the delegate sequence (signed `catalog.resolve`, `catalog.execute`, `catalog.execution`; `/api/catalog/peer/execute`, `/api/catalog/peer/execution`, `/api/catalog/remote/calls/{id}`), what A records (`noetl.catalog_remote_call`, the parent step's `call.done` with the call id; none of B's events), refusals by status code, the polling cost (DEFAULT 2 s, one signed request per poll, a non-parked worker slot) and the flag-gated held wait.
+4. 17.3 pins across instances: why the Phase 1 watermark cannot hold a remote reference; the caller pin `noetl.execution_remote_pin` (canonical key, both modes, direct sources); races (first writer wins); conflicting digests (422, never swapped); a cached import is not the authority (fallback only when B cannot answer, then recorded); home-instance resolution; the owner pin `noetl.catalog_remote_origin` (B's watermark at the first delegated call, no hot reload); a timeline of the kind test.
+5. TARGET gaps listed in 17.6: push completion from B, cross-instance cancel (B keeps running), clock alignment, the ehgraph A-call → B-execution edge, batch delegation (422); the CLI and `serve` refuse remote references by name (17.5).
+6. Every env var, YAML key and endpoint is grep-verifiable in the sibling repos at the versions above; YAML uses only `PlaybookConfig` fields from noetl-tools and the DSL manifest's `remote_execution` `step_keys`.
+7. Meets [CH-ALL](#ch-all) for the written sections. Quizzes (`quizzes/ch17-NN.toml`), the Appendix E row and the flag citations follow in their own tasks; the full chapter stays on #27.
 
-Sources: ai-meta docs/rfc/distributed-playbook-catalog.md §12; ai-meta docs/rfc/interop-missing-tools-build-plan.md
+Sources: `noetl/server` v3.165.5 `src/services/catalog_remote.rs`, `src/services/catalog_cas.rs`, `src/services/catalog_peer.rs`, `src/handlers/execute.rs`, `src/instances/{identity,gate,mod}.rs`, `orchestrate-core/schema/dsl-manifest.json`; `noetl/tools` v4.7.3 `src/tools/playbook.rs`; `noetl/worker` v6.15.0 and v6.19.2 `Cargo.toml`; `noetl/cli` v6.4.5 `src/playbook_runner.rs`; `noetl/ops` `7695b1b` `ci/kind/e2e_catalog_remote_exec.sh`, `ci/kind/catalog/remote/`, `ci/manifests/noetl/server-rust-embedded-sts-prod.yaml`, `ci/manifests/noetl/latency-prod/README.md`; ai-meta `docs/rfc/distributed-playbook-catalog.md` §4–§5, §11, §12 (design claim); ai-meta `docs/rfc/interop-missing-tools-build-plan.md` (item 9)
 
 ## Part VI — Interop and Concurrency
 

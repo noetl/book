@@ -222,10 +222,20 @@ v0.15.1. Content addressing, resolvers, pinning, bloom discovery, hot
 reload and `kind: wasm` are not in this repository's README, wiki
 staging pages or design spec, so they are listed and not written.
 
-**Ch. 17 Cross-Instance Execution** · PARTIAL · P5. Instance identity
-and the registry; `remote: import` vs `remote: delegate`; pins held
-across instances; what is still missing (push completion,
-cross-instance cancel). Pinning across instances is this chapter's subject; the Ch. 16 outline does not document it.
+**Ch. 17 Cross-Instance Execution** · PARTIAL · P5 · outlined
+2026-12-01; 17.0, 17.2 and 17.3 written. Checked at server v3.165.5,
+tools v4.7.3, worker v6.19.2 and cli v6.4.5. Instance identity and the
+peer registry (server v3.156.0; on prod it is on and admits nobody);
+`remote: import` vs `remote: delegate` (server v3.161.0, tools v4.6.0,
+worker v6.15.0; released, flags off, proven on two kind runtimes); pins
+held across instances (caller pin, owner pin, first writer wins, a
+cached import is not the authority); flags and the fail-closed
+allowlist; the CLI and `serve` refuse remote references by name (cli
+v6.4.0); what is still TARGET (push completion from B, cross-instance
+cancel, clock alignment, the ehgraph call edge, batch delegation). The
+per-execution pin it extends is server code behind
+`NOETL_CATALOG_PINNING`. Pinning across instances is this chapter's subject; the Ch. 16
+outline does not document it.
 
 ## Part VI — Interop and Concurrency
 

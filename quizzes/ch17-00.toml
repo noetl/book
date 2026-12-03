@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Who resolves and runs a remote playbook in the two modes?"""
+prompt.distractors = [
+  "A resolves both modes; B runs both modes.",
+  "B resolves both modes; B runs import and A runs delegate.",
+  "A resolves import; B resolves delegate; each runs on A.",
+]
+answer.answer = "B's catalog resolves both modes; A runs an import and B runs a delegate."
+context = """The reference names B as the owner, so B supplies the body and digest. Import copies that body to A and uses A's workers; delegate asks B to use B's workers (server v3.161.0)."""
+id = "90130c67-981f-486b-8861-9c0660e9428c"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why is Chapter 17 badged PARTIAL rather than REAL?"""
+prompt.distractors = [
+  "Only the RFC exists; no implementation has shipped.",
+  "The feature is enabled in the documented production deployment but lacks a quiz.",
+  "The local CLI can delegate, but the distributed server cannot.",
+]
+answer.answer = "The code is released, but its remote flags are off by default and the end-to-end proof is a two-runtime kind test."
+context = """Released code behind off-by-default flags, or proven only on a test cluster, is PARTIAL under the book's badge rules. The CLI's refusal is real, but it is a refusal rather than cross-instance capability."""
+id = "3652574b-33b1-4cce-8694-d57565a07ac4"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What does the dated production as-built record say about the instance registry?"""
+prompt.distractors = [
+  "The registry is off, so trust settings do not matter.",
+  "The registry is on and accepts every correctly signed peer.",
+  "The registry is on and trusts the two peers used by the kind test.",
+]
+answer.answer = "The registry is on, but its empty allowlist admits nobody."
+context = """The record sets `NOETL_INSTANCE_REGISTRY=true` and sets neither trust variable. `gate.rs` defaults to an allowlist with no ids, so signed register, discover, and peer calls are refused. This is a repository record, not a live cluster read."""
+id = "c3b54c3c-f4eb-48cd-a3fa-a8e42b2a05a6"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which behavior is still TARGET at the versions checked by this chapter?"""
+prompt.distractors = [
+  "A flag-gated held wait that A initiates.",
+  "The local CLI refusing a `noetl://` child path by name.",
+  "Importing B's body and running it on A's workers.",
+]
+answer.answer = "B pushing completion to A without A polling or holding a request."
+context = """Server v3.163.0 has a held long-poll behind flags, but A still initiates each request. A true completion push from B, cross-instance cancellation, clock alignment, the ehgraph edge, and batch delegation remain TARGET."""
+id = "368645fb-21c1-4f11-a299-de0ef7c73ba7"

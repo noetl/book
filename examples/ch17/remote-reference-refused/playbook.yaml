@@ -1,0 +1,11 @@
+# Chapter 17.5: the local runtime refuses cross-instance playbook references by name.
+apiVersion: noetl.io/v2
+kind: Playbook
+metadata:
+  name: remote_reference_refused
+workflow:
+  - step: call_remote
+    tool:
+      kind: playbook
+      path: "noetl://ni-0123456789abcdef0123456789abcdef/demo/target"
+      remote: delegate

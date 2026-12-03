@@ -108,9 +108,12 @@
     - [What the EHDB Pin Requires](ch16-06-ehdb-pin.md)
     - [Not in These Sources](ch16-07-not-in-these-sources.md)
 - [Cross-Instance Execution: "Run It on B"](ch17-00-cross-instance.md)
-    - [Instance Identity and the Registry](ch17-01-instance-registry.md)
+    - [Instance Identity and the Peer Registry](ch17-01-instance-registry.md)
     - [`remote: import` vs `remote: delegate`](ch17-02-import-vs-delegate.md)
     - [Pins Across Instances](ch17-03-pins-across-instances.md)
+    - [Flags and the Fail-Closed Allowlist](ch17-04-flags-and-allowlist.md)
+    - [Which Runtimes Can Call Another Instance](ch17-05-runtimes.md)
+    - [What Is Still TARGET](ch17-06-still-target.md)
 
 # Part VI — Interop and Concurrency
 

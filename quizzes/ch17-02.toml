@@ -1,0 +1,71 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Where do the child execution and its events live in each mode?"""
+prompt.distractors = [
+  "Both modes run on A, but delegate copies its events to B.",
+  "Both modes run on B, and A mirrors all of B's events.",
+  "Import runs on B; delegate runs on A; events follow the caller.",
+]
+answer.answer = "Import runs on A and records the child on A; delegate runs on B and keeps B's child events on B."
+context = """Import turns B's verified body into a normal child on A. Delegate starts an execution on B. A records its parent step and a remote-call row, not B's event stream."""
+id = "735a4c47-3017-45e1-8423-5d8312b76847"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A step requests `remote: delegate`, but `NOETL_CATALOG_REMOTE_CALLS` is off on A. What happens?"""
+prompt.distractors = [
+  "A silently imports and runs the playbook locally.",
+  "A queues the request until the flag is enabled.",
+  "A sends the request to B, which decides whether to accept it.",
+]
+answer.answer = "A refuses the request by name with 403."
+context = """The refusal prevents a location-sensitive playbook from quietly running somewhere other than requested. Other `remote:` handling is inactive when the caller flag is off, but delegate fails closed."""
+id = "c5fb0d3d-6e5c-444e-abeb-1d688c1360a2"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Can a delegated call use `dedup` or the batch execute route?"""
+prompt.distractors = [
+  "Yes; both are supported when B's allowlist matches.",
+  "Only `dedup` is supported; the batch route returns 404.",
+  "Only the batch route is supported; `dedup` is ignored.",
+]
+answer.answer = "No. Either form is refused with 422."
+context = """At server v3.165.5 remote delegation is not batchable. The server refuses `remote: delegate` with `dedup`, and it refuses delegation through the batch execute route."""
+id = "c9cb4477-c7c8-4ea6-aa61-60a4e3514130"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What does the default wait for a delegated child cost on A?"""
+prompt.distractors = [
+  "B pushes one completion message, and A releases the worker slot immediately.",
+  "A polls B once a minute while the step is parked without a slot.",
+  "A polls only A's database; no signed cross-instance request is made.",
+]
+answer.answer = "A holds the worker slot and, by default, turns each 2-second poll into one signed request to B."
+context = """Noetl-tools defaults `poll_interval` to 2 s. A delegated await is not a fresh local child, so the server does not park it; the slot stays held for B's run."""
+id = "215babe3-0066-4f95-a7d9-06c77f95a720"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What changes when the flag-gated held wait is enabled on the worker and both servers?"""
+prompt.distractors = [
+  "B opens a connection to A and pushes completion.",
+  "The delegated call becomes batchable and releases A's slot.",
+  "A no longer needs B to stay available for the call.",
+]
+answer.answer = "A initiates a request that B may hold for up to 10 seconds, then A reissues it if needed."
+context = """`NOETL_EXECUTION_WAIT` selects the wait path in the tool, while `NOETL_CATALOG_REMOTE_PUSH` enables it on A and B. It reduces request frequency but remains an A-initiated long poll, not a push from B."""
+id = "a7ec05fb-17e8-44e7-9031-5236327420a2"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """If A retries a delegated call after B may already have started it, what guarantee applies?"""
+prompt.distractors = [
+  "Exactly once: B deduplicates every retry by the origin call id.",
+  "At most once: a failed response makes B cancel the run before A retries.",
+  "A retry may select a newer digest because the new call id discards the root's pins.",
+]
+answer.answer = "The retry is at-least-once: B may run the same pinned digest again."
+context = """Each attempt gets a fresh call id, and B does not deduplicate by origin call id. The caller and owner pins keep the digest stable within the root, but they do not make execution exactly once."""
+id = "26b191dc-8b62-4d39-a175-d85e94bf09a8"

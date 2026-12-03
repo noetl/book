@@ -462,6 +462,90 @@
       "default": "false",
       "what": "route each execution's events to the replica that owns it. The embedded ehgraph refuses to open when this is true",
       "source": "server v3.161.2 src/config/app.rs:569-574; src/ehgraph_embedded.rs:165-168"
+    },
+    {
+      "var": "NOETL_CATALOG_PEERS",
+      "read_by": "server",
+      "default": "empty",
+      "what": "comma-separated control-plane URLs, optionally with `#audience`, to which this instance advertises",
+      "source": "server v3.165.5 src/services/catalog_peer.rs:66, 104-117, 231-241"
+    },
+    {
+      "var": "NOETL_CATALOG_PEER_KEY_FILE",
+      "read_by": "server",
+      "default": "unset",
+      "what": "path to the instance key used to sign catalog peer requests; discovery stays off without it",
+      "source": "server v3.165.5 src/services/catalog_peer.rs:67, 116-117, 198-213"
+    },
+    {
+      "var": "NOETL_CATALOG_REMOTE_MODE",
+      "read_by": "server",
+      "default": "import",
+      "what": "default remote-reference mode when a step does not set `remote`; invalid values log and fall back to import",
+      "source": "server v3.165.5 src/services/catalog_remote.rs:72, 82-101, 118-137"
+    },
+    {
+      "var": "NOETL_CATALOG_REMOTE_PUSH",
+      "read_by": "server",
+      "default": "false (only strict `true` enables it)",
+      "what": "mount the caller's delegated wait route and let an owner hold a signed execution-status request for up to 10 seconds",
+      "source": "server v3.165.5 src/services/catalog_remote.rs:919-931, 1148-1165, 1215-1225"
+    },
+    {
+      "var": "NOETL_CATALOG_REMOTE_SERVE",
+      "read_by": "server",
+      "default": "false (only strict `true` enables it)",
+      "what": "enable the owner-side signed peer execute and execution routes when pinning and discovery are ready",
+      "source": "server v3.165.5 src/services/catalog_remote.rs:73-74, 107-145, 1203-1232"
+    },
+    {
+      "var": "NOETL_CATALOG_REMOTE_SERVE_ALLOW",
+      "read_by": "server",
+      "default": "empty (refuse every peer execute)",
+      "what": "comma-separated path globs the owner is allowed to execute for peers",
+      "source": "server v3.165.5 src/services/catalog_remote.rs:74, 139-155, 1025-1035, 1226-1230"
+    },
+    {
+      "var": "NOETL_CATALOG_SELF_URL",
+      "read_by": "server",
+      "default": "`NOETL_PUBLIC_SERVER_URL`, otherwise unset",
+      "what": "public server URL placed in this instance's peer advertisement",
+      "source": "server v3.165.5 src/services/catalog_peer.rs:68, 118-123"
+    },
+    {
+      "var": "NOETL_EXECUTION_WAIT",
+      "read_by": "server, worker (playbook tool)",
+      "default": "false",
+      "what": "mount and use the execution completion long-poll instead of sleeping before each status poll",
+      "source": "server v3.165.5 src/config/app.rs:198-206, src/main.rs:428-440; tools v4.7.3 src/tools/playbook.rs:265-271"
+    },
+    {
+      "var": "NOETL_INSTANCE_REGISTRY",
+      "read_by": "server",
+      "default": "false (only exact `true` enables it)",
+      "what": "mount the signed instance registry and operator listing and expose its state to catalog discovery",
+      "source": "server v3.165.5 src/instances/mod.rs:34-38, 73-81, 682-704"
+    },
+    {
+      "var": "NOETL_INSTANCE_TRUST",
+      "read_by": "server",
+      "default": "allowlist",
+      "what": "instance admission mode; only `open` accepts every valid signer, otherwise the trusted-id allowlist applies",
+      "source": "server v3.165.5 src/instances/gate.rs:16-20, 32-59"
+    },
+    {
+      "var": "NOETL_INSTANCE_TRUSTED_IDS",
+      "read_by": "server",
+      "default": "empty (admit nobody in allowlist mode)",
+      "what": "comma-separated instance ids admitted by the default trust mode",
+      "source": "server v3.165.5 src/instances/gate.rs:16-20, 40-55"
+    },
+    {
+      "var": "NOETL_PLAYBOOK_AWAIT_PARK",
+      "read_by": "server, worker (playbook tool)",
+      "default": "false",
+      "what": "let an awaited local child park its parent step and free the worker slot; delegated calls are not eligible",
+      "source": "server v3.165.5 src/config/app.rs:208-218, src/services/await_park.rs:14-29; tools v4.7.3 src/tools/playbook.rs:257-262"
     }
   ]
 }

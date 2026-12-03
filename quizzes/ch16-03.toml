@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """How many `Dataset` implementations does `catalog-store` at `473b2d5` assert?"""
+prompt.distractors = [
+  "0, because the wiki says P2 has not landed.",
+  "10, one per ehdb `d` slot.",
+  "One, `d7_catalog`.",
+]
+answer.answer = "4: `c1_catalog_entity`, `c2_catalog_relation`, `c3_catalog_attribute`, `c4_catalog_type`."
+context = """The model crate's own test still expects 0 inside `catalog-model` only. The wiki repeats that wording for the whole project."""
+id = "0d19c323-eb45-4df0-a31d-0ffef9dabd26"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why does the catalog crate use a `c` prefix instead of `d7_catalog`?"""
+prompt.distractors = [
+  "ehdb v0.4.5 has no catalog dataset.",
+  "`d7_catalog` was removed before v0.15.1.",
+  "Chapter 13 assigns `d7` to the command bus.",
+]
+answer.answer = "ehdb already implements `d7_catalog` (v0.4.5 and v0.15.1 `registry.rs`). The catalog adds four logs beside it."
+context = """ehdb v0.4.5's `lib.rs` header still says D3–D10 are not in yet. The same file exports them. Chapter 13 does not describe `d7_catalog`."""
+id = "30b8cba2-acee-44bc-861f-9c7b1707c20a"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A reverse attribute lookup under one synthetic key used `.last()`. The README's planted result after one unset was 0 of 48. What was wrong with that answer?"""
+prompt.distractors = [
+  "The query should have returned an error string.",
+  "48 is larger than a page, so the API truncated it.",
+  "The sentinel key collided with a real path.",
+]
+answer.answer = "It was a plausible empty set. The README says 48 objects still carried the attribute."
+context = """Those ratios are the README's account of a defect. This chapter did not re-run the fold."""
+id = "004a7033-b214-41bc-b98f-da70d1703b75"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """The catalog comment cites ehdb `engine.rs:1489` for exact `index_key` equality. What is at ehdb v0.4.5?"""
+prompt.distractors = [
+  "Line 1489 is the comparison. The comment is current.",
+  "Index matching was removed at v0.4.5.",
+  "Equality is by prefix, so a path can answer a reverse query.",
+]
+answer.answer = "The comparison `index_key == index_value` is at `engine.rs:1445` and `:1454`. The cited line number is stale."
+context = """The reverse keys depend on that exact match. The behaviour is in the file; the line number in the catalog comment is not."""
+id = "3bdb23fb-6ec8-4ba2-adb5-f74adb36d92f"

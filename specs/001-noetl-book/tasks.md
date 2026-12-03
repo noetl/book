@@ -57,7 +57,7 @@ Each task is one GitHub issue, and the issue tracks its status. A box here is ti
 ## Phase P5
 
 - [ ] CH-15 [P] ehgraph: A Graph Database for Topology — [#25](https://github.com/noetl/book/issues/25) · `src/ch15-*.md` (outlined 2026-11-26; 15.1–15.7 written 2026-12-01, not merged)
-- [ ] CH-16 [P] The Distributed Playbook Catalog — [#26](https://github.com/noetl/book/issues/26) · `src/ch16-*.md`
+- [ ] CH-16 [P] The Catalog — [#26](https://github.com/noetl/book/issues/26) · `src/ch16-*.md` (outlined 2026-12-01; 16.1, 16.3 written)
 - [ ] CH-17 [P] Cross-Instance Execution: Run It on B — [#27](https://github.com/noetl/book/issues/27) · `src/ch17-*.md`
 - [ ] CH-18 [P] MCP and Agents — [#28](https://github.com/noetl/book/issues/28) · `src/ch18-*.md`
 - [ ] CH-19 [P] Project: Expose a Playbook as an MCP Tool and Call It from an Agent — [#29](https://github.com/noetl/book/issues/29) · `src/ch19-00-project-mcp-agent.md`

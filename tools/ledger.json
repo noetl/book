@@ -283,6 +283,18 @@
     "landed": "2026-12-01",
     "verified": "ai-meta RFCs interstate-runtime-bus.md (draft 2026-11-16), firecracker-cells-worker-pool.md, distributed-playbook-catalog.md; ehgraph `f200516` Roadmap.md and ensure_primary; server v3.161.2 src/instances/graph.rs. RFC #586 'written on prod' kept beside the 2026-11-22 graph_written=0 reading"
   },
+  "ch16-00-distributed-catalog.md": {
+    "landed": "2026-12-01 (Ch. 16 outline)",
+    "verified": "noetl/catalog 473b2d5 README, Cargo.toml, docs/wiki/Home.md, design/catalog-model.md, catalog-api router; no git tags"
+  },
+  "ch16-01-two-catalogs.md": {
+    "landed": "2026-12-01 (Ch. 16 outline)",
+    "verified": "noetl/catalog 473b2d5 README; noetl_types.rs seed; catalog-extract credential comment; design spec sections 1.1, 2.10, 4.1, 12; attribute.rs and store.rs lang fold"
+  },
+  "ch16-03-datasets.md": {
+    "landed": "2026-12-01 (Ch. 16 outline)",
+    "verified": "catalog-store datasets.rs and AC3 tests at 473b2d5; ehdb v0.4.5 (688924f) lib.rs, registry.rs, engine.rs:1445 and :1454; ehdb v0.15.1 registry.rs still defines d7_catalog"
+  },
   "ch21-00-resource-model.md": {
     "landed": "2026-11-15 (#79)",
     "verified": "resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0"

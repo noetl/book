@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """In the catalog README, which store holds `adiona.items`?"""
+prompt.distractors = [
+  "The internal catalog, as a resource type.",
+  "EHDB, as an attribute on the playbook.",
+  "ehgraph, as a node.",
+]
+answer.answer = "External Postgres. A playbook step reads it. The internal catalog holds the playbook, not the rows."
+context = """The README's line is that the internal catalog never holds the business data. The count of 53 playbook files is the README's figure."""
+id = "db43579b-9c28-4b22-909a-048d2f26ffd8"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What does `noetl_resource_types()` at `473b2d5` set for `credential`?"""
+prompt.distractors = [
+  "`catalogued: false`, matching design spec §1.1.",
+  "It omits `credential`. The seed has five types.",
+  "It refuses the name, because credentials are not objects.",
+]
+answer.answer = "`catalogued: true`, along with the other five seeds. The test asserts that flag for every seed."
+context = """Design spec §1.1, §4.1 and §12, and the extract comment, say credential is deliberately not catalogued. The page reports both and follows the seed."""
+id = "575c1153-e61b-4c17-9827-d976ead1ed0b"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """`ResourceType::new(\"Playbook\", ...)` stores which name?"""
+prompt.distractors = [
+  "`Playbook`, preserving the caller's spelling.",
+  "Whichever spelling `noetl.catalog` used most often.",
+  "It rejects mixed case.",
+]
+answer.answer = "`playbook`. The constructor lowercases the name."
+context = """The wiki states mixed-case production counts. This chapter did not re-count them. The constructor is what the code does."""
+id = "2f7b91e8-addb-4ebd-83f0-5043c1e92021"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What does `Attribute::new` put in `lang`, and what does the neutral read return?"""
+prompt.distractors = [
+  "`Some(\"en\")`, and the neutral read returns every language.",
+  "`None`, and the neutral read returns every translation.",
+  "The language is encoded into the attribute name.",
+]
+answer.answer = "`None`. The neutral fold keeps language-neutral values."
+context = """`Attribute::localized` exists for translations. The README says NoETL's own objects use the neutral constructor."""
+id = "22a6e295-5b4a-4f01-9591-ba76de9ca669"

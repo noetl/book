@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which commit does this chapter describe for `noetl/catalog`?"""
+prompt.distractors = [
+  "The latest catalog release tag.",
+  "ehdb v0.15.1, because Chapter 13 uses that tag.",
+  "Whatever `main` is on the day you read the page.",
+]
+answer.answer = "Git `473b2d5` (2026-10-07), workspace version 0.1.0. The repository had no git tags."
+context = """Chapter 13's ehdb is v0.15.1. The catalog Cargo.toml pins ehdb v0.4.5. The page names both pins."""
+id = "e109230c-79bc-4eab-9b72-b12851f89c02"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """The README says the model lands behind flags. What does the API crate at `473b2d5` actually read?"""
+prompt.distractors = [
+  "`NOETL_CATALOG_MODEL`, default `shadow`.",
+  "A flag per crate, all defaulting to off.",
+  "No environment variables.",
+]
+answer.answer = "`NOETL_INTERNAL_API_TOKEN` for writes, plus `CATALOG_STORE_ROOT` and `CATALOG_BIND`. Nothing reads `NOETL_CATALOG_MODEL`."
+context = """That name appears in the design spec's plan table and in no Rust file at this commit."""
+id = "52afb813-a880-487c-8f10-c8ff75786453"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """`docs/wiki/Home.md` lists only `catalog-model` as landed. What is in the workspace at the same commit?"""
+prompt.distractors = [
+  "Only `catalog-model`, matching the wiki.",
+  "The model and a SQL database driver.",
+  "A published GitHub wiki that supersedes the file.",
+]
+answer.answer = "Five crates: model, store, extract, ingest and API. The wiki file says it is a staging copy, refreshed 2026-10-06."
+context = """The wiki page also says the GitHub wiki repository had not been created."""
+id = "eb3b0ad4-b143-4360-a95f-41c335bf8cf6"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Where does this chapter put content addressing, resolvers and hot reload?"""
+prompt.distractors = [
+  "In 16.1, as shipped catalog behaviour.",
+  "In 16.3, as the four datasets.",
+  "It copies them from the old acceptance criteria.",
+]
+answer.answer = "In 16.7, as topics absent from the catalog README, wiki staging pages and design spec."
+context = """4.1 still links to this chapter for hot reload. The opener points at 16.7 instead of describing a mechanism the sources do not contain."""
+id = "5c14ce08-d1dd-466c-99b0-be2f5ff4696b"

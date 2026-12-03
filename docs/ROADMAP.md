@@ -207,19 +207,25 @@ reading. Read replicas are not built.
 
 ## Part V — Distribution: Catalog and Instances
 
-*How playbooks are named, found, pinned and run across instances.
-Released, with flags mostly off: each page states the flag defaults.*
+*How playbooks are stored and how a run crosses instances. Ch. 16 is
+the `noetl/catalog` repository, outlined 2026-12-01. Ch. 17 remains
+the cross-instance chapter.*
 
-**Ch. 16 The Distributed Playbook Catalog** · PARTIAL · P5. Content
-addressing and digest identity; resolvers (`noetl://`, `s3://`,
-`gs://`, `db://`, `ehdb://`…); per-execution pinning; discovery with
-bloom adverts; hot reload; `kind: wasm`. It answers "which version did
-this execution run, and where did it come from?"
+**Ch. 16 The Catalog** · PARTIAL · P5 · outlined 2026-12-01; 16.1 and
+16.3 written. The repository `noetl/catalog` at git `473b2d5`
+(workspace 0.1.0, no release tag; README still says design phase).
+16.1 is the internal catalog versus business data, including the
+disagreement over whether `credential` is catalogued. 16.3 is the four
+EHDB datasets `c1`–`c4` and the reverse indexes, beside ehdb's
+existing `d7_catalog`. The crate pins ehdb v0.4.5; Chapter 13 describes
+v0.15.1. Content addressing, resolvers, pinning, bloom discovery, hot
+reload and `kind: wasm` are not in this repository's README, wiki
+staging pages or design spec, so they are listed and not written.
 
 **Ch. 17 Cross-Instance Execution** · PARTIAL · P5. Instance identity
 and the registry; `remote: import` vs `remote: delegate`; pins held
 across instances; what is still missing (push completion,
-cross-instance cancel). It builds directly on Ch. 16's pinning.
+cross-instance cancel). Pinning across instances is this chapter's subject; the Ch. 16 outline does not document it.
 
 ## Part VI — Interop and Concurrency
 

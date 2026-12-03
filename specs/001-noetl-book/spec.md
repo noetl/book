@@ -15,7 +15,7 @@ Tasks and issues: [tasks.md](tasks.md).
 
 **In scope**: the playbook DSL; the local, daemon and distributed
 runtimes; EHDB and its move toward the state substrate; ehgraph; the
-distributed catalog; cross-instance execution; MCP/agent interop;
+catalog (`noetl/catalog`); cross-instance execution; MCP/agent interop;
 coroutines; the resource and performance model, orchestration overhead
 and its fixes; WASM at the edge; bot fleets; a security case study; and
 operations. There are four project chapters forming a tutorial track
@@ -177,6 +177,17 @@ The owner asked for ehgraph coverage (outline issue in this PR). Answers by the 
 - Q: How is the conformance number stated? → A: openCypher TCK 2024.3, 2026-11-10: 2,292 pass / 434 fail / 1,170 out of model of 3,896, i.e. 58.8% of all and 84.1% of in-model scenarios. The book recounted these, and the 391 unlabeled-node failures, from `docs/wiki/tck-results.json`.
 - Q: The ehgraph Roadmap lists compaction and "an S3 or GCS client" as not in this release. → A: The code at `f200516` has both: GCS backup (`crates/ehgraph-backup/src/gcs.rs`, ehgraph#12) and crash-safe compaction (off by default, ehgraph#15). `docs/wiki/Architecture.md` is stale on the same point: it still says the backup prefix is a directory standing in for an object store. The book follows the code and `docs/wiki/Operations.md`, and reports both stale pages. `docs/wiki/Embedding.md` still names server pin `760f572`; server v3.161.2 pins `f200516`, and the chapter says so. The Python-driver result in `Transactions.md` (6 threads × 15 increments = 90) is recounted from that sentence, not re-run.
 - Q: Is Bolt available on the embedded graph? → A: No. The server has no Bolt code at v3.161.2. Bolt is a standalone-server listener, off unless configured, without TLS (TARGET).
+
+### Session 2026-12-01
+
+The owner asked for the Ch. 16 outline in the shape of the ehgraph outline (issue #108, PR #109): refine the spec first, from `noetl/catalog`, `noetl/ehdb`, and the book's EHDB chapter. Answers by the authoring agent, each checked as cited. The ai-meta distributed-playbook-catalog RFC was not a source for this pass.
+
+- Q: Which catalog is Ch. 16? → A: The repository `noetl/catalog` at git `473b2d5` (2026-10-07), workspace version 0.1.0, no git tags. The README still says design phase. The tree has five crates, a Dockerfile and release workflows. The old stub (content addressing, resolvers, pinning, bloom discovery, hot reload, `kind: wasm`) is not in that repository's README, `docs/wiki` or `design/catalog-model.md`. Those topics move to section 16.7 and stay unwritten. The chapter file `ch16-00-distributed-catalog.md` keeps its name so links from 3.4 and 4.1 still resolve.
+- Q: What is the badge? → A: **PARTIAL**. The code is on `main` and there is no release tag. Design-spec AC10 is recorded open: `catalog-api` serves `/api/catalog/*`, and the catalog's own traceability test says nothing in `noetl/server` links `catalog-store`. This pass did not re-read the server.
+- Q: Which EHDB does the crate pin? → A: Tag **v0.4.5** (commit `688924f`) for `ehdb-l0` and `ehdb-core`. Chapter 13 describes **ehdb v0.15.1**. At v0.4.5, `registry.rs` implements `d7_catalog` and `lib.rs` exports D1–D10, while that file's header still says D3–D10 are "still out". The same `registry.rs` is present at v0.15.1. Chapter 13 does not describe `d7_catalog`. `noetl/catalog` adds `c1`–`c4` beside `d7_catalog`.
+- Q: Does the README's "behind flags" match the code? → A: The API reads `NOETL_INTERNAL_API_TOKEN` (503 on writes when unset or blank), `CATALOG_STORE_ROOT` and `CATALOG_BIND`. `NOETL_CATALOG_MODEL` is named in the design plan and has no Rust reader at `473b2d5`. The plan's "off by default" gates for the store and the extractor have no flag in the crates.
+- Q: Is `credential` catalogued? → A: The seed `noetl_resource_types()` sets `catalogued: true` for all six types, and its test asserts that. Design spec §1.1, §4.1 and §12, the wiki invariant list, and `catalog-extract` say `credential` is deliberately not catalogued. 16.1 states both and follows the seed.
+- Q: Is the wiki current? → A: No. `docs/wiki/Home.md` says it is staged, not published, refreshed 2026-10-06, lists only `catalog-model`, and says the dataset count is 0 until a later phase. The store's AC3 test expects 4. The model crate's AC3 test expects 0 inside that crate only. The README agrees with the store test.
 
 ## Book-wide chapter criteria
 
@@ -576,16 +587,20 @@ Sources: `noetl/ehgraph` `f200516` (README, `docs/wiki/Cypher.md`, `Transactions
 
 ### CH-16
 
-**The Distributed Playbook Catalog** · Badge **PARTIAL** · Phase **P5** · Issue [#26](https://github.com/noetl/book/issues/26) · Draft (stub; refine with /speckit-clarify before starting)
+**The Catalog** · Badge **PARTIAL** · Phase **P5** · Issue [#26](https://github.com/noetl/book/issues/26) · Specified 2026-12-01 (outline); 16.1 and 16.3 written. The issue title is still "The Distributed Playbook Catalog"; this pass could not edit the issue.
 
-Files: `src/ch16-*.md`
+Files: `src/ch16-*.md` (the opener stays `ch16-00-distributed-catalog.md` so existing links keep resolving)
 
 Acceptance criteria:
 
-1. Phases 1–3 + resolvers with release versions; every flag and its default (all off on the reference prod) named; gs/az untested stated.
-2. Meets [CH-ALL](#ch-all).
+1. Facts at `noetl/catalog` git `473b2d5` (2026-10-07, workspace 0.1.0, no git tags) and at the ehdb tag that commit pins (`v0.4.5`, commit `688924f`). The book's EHDB chapter is v0.15.1; the chapter says the pins differ. Where the catalog's README, `docs/wiki` or design spec disagree with the tree, the page follows the code and says so.
+2. 16.1 the two catalogs, as the README states them, including the `credential` / `catalogued` disagreement (seed `true`; design spec §1.1, §12 and `catalog-extract` say not catalogued).
+3. 16.3 the four datasets `c1`–`c4`, the reverse-index sentinels, the wiki's stale "count is 0", and `d7_catalog` already implemented in ehdb at v0.4.5 and still present at v0.15.1. The planted fold ratios are quoted as the README's account, not re-measured.
+4. 16.2, 16.4, 16.5 and 16.6 stay stubs scoped to the model, the router, ingest, and the design spec's EHDB operational requirements. 16.7 records that content addressing, resolvers, pinning, bloom discovery, hot reload and `kind: wasm` are absent from the permitted catalog sources and are not described.
+5. `NOETL_CATALOG_MODEL` is cited only as a design-spec name with no reader. `NOETL_INTERNAL_API_TOKEN` is cited for the catalog binary's 503-on-unset write guard.
+6. Meets [CH-ALL](#ch-all) for the written sections. The full chapter stays on #26.
 
-Sources: ai-meta docs/rfc/distributed-playbook-catalog.md; ai-meta wiki Umbrella-Distributed-Playbook-Catalog
+Sources: `noetl/catalog` `473b2d5` (README, `docs/wiki/Home.md`, `design/catalog-model.md`, `Cargo.toml`, `crates/catalog-model`, `crates/catalog-store`, `crates/catalog-api`, `crates/catalog-extract`); `noetl/ehdb` v0.4.5 `crates/ehdb-l0/src/lib.rs`, `registry.rs`, `engine.rs`; the same `registry.rs` at ehdb v0.15.1; the book's [Chapter 13](../../src/ch13-00-ehdb.md)
 
 ### CH-17
 

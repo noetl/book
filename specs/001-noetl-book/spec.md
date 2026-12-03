@@ -175,7 +175,7 @@ The owner asked for ehgraph coverage (outline issue in this PR). Answers by the 
 - Q: What are the three stores' roles? → A: Postgres is the system of record (event log, catalog, credentials, commands); EHDB carries the buses and mirrors the event log but is not yet the state store (Ch. 14, TARGET); ehgraph is a read model of topology, "never authoritative" (RFC #586 §5). ehgraph does not link or store data in EHDB (README; server `Cargo.toml:248`).
 - Q: Does ehgraph write and serve topology on prod? → A: It is embedded with the topology writer switched on, but on 2026-11-22 `noetl_instance_total{outcome="graph_written"}` read 0 since the pod start of 2026-11-19 and the backup loop had shipped nothing: "wired, idle" (ai-meta wiki Sessions-Log). No server code reads the graph. RFC #586's "written on prod" is therefore stated with that reading beside it.
 - Q: How is the conformance number stated? → A: openCypher TCK 2024.3, 2026-11-10: 2,292 pass / 434 fail / 1,170 out of model of 3,896, i.e. 58.8% of all and 84.1% of in-model scenarios. The book recounted these, and the 391 unlabeled-node failures, from `docs/wiki/tck-results.json`.
-- Q: The ehgraph Roadmap lists compaction and "an S3 or GCS client" as not in this release. → A: The code at `f200516` has both: GCS backup (`crates/ehgraph-backup/src/gcs.rs`, ehgraph#12) and crash-safe compaction (off by default, ehgraph#15). The book follows the code and `docs/wiki/Operations.md`, and reports the stale Roadmap lines.
+- Q: The ehgraph Roadmap lists compaction and "an S3 or GCS client" as not in this release. → A: The code at `f200516` has both: GCS backup (`crates/ehgraph-backup/src/gcs.rs`, ehgraph#12) and crash-safe compaction (off by default, ehgraph#15). `docs/wiki/Architecture.md` is stale on the same point: it still says the backup prefix is a directory standing in for an object store. The book follows the code and `docs/wiki/Operations.md`, and reports both stale pages. `docs/wiki/Embedding.md` still names server pin `760f572`; server v3.161.2 pins `f200516`, and the chapter says so. The Python-driver result in `Transactions.md` (6 threads × 15 increments = 90) is recounted from that sentence, not re-run.
 - Q: Is Bolt available on the embedded graph? → A: No. The server has no Bolt code at v3.161.2. Bolt is a standalone-server listener, off unless configured, without TLS (TARGET).
 
 ## Book-wide chapter criteria
@@ -557,7 +557,7 @@ Sources: ai-meta docs/rfc/ehdb-embedded-state.md; ai-meta PR #355
 
 ### CH-15
 
-**ehgraph: A Graph Database for Topology** · Badge **PARTIAL** · Phase **P5** · Issue [#25](https://github.com/noetl/book/issues/25) · Specified 2026-11-26 (outline); 15.1 and 15.3 written
+**ehgraph: A Graph Database for Topology** · Badge **PARTIAL** · Phase **P5** · Issue [#25](https://github.com/noetl/book/issues/25) · Specified 2026-11-26 (outline); 15.1–15.7 written 2026-12-01 (15.1 REAL, 15.2–15.6 PARTIAL, 15.7 TARGET)
 
 Files: `src/ch15-*.md`
 

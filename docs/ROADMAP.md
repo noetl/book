@@ -190,16 +190,20 @@ event store (RFC #355) that would retire reconcile/re-drive. It is
 written last because it is design-only today. It links to the
 overhead fixes in Ch. 22.
 
-**Ch. 15 ehgraph** · PARTIAL · P5 · outlined 2026-11-26; 15.1 and 15.3
-written. The ecosystem's labeled-property graph database for topology,
+**Ch. 15 ehgraph** · PARTIAL · P5 · outlined 2026-11-26; sections
+15.1–15.7 written 2026-12-01 (15.1 REAL, 15.2–15.6 PARTIAL, 15.7
+TARGET). The ecosystem's labeled-property graph database for topology,
 at git `f200516` (no release tag; embedded in the server behind a
 default-off switch). 15.1 sets out the three stores' roles: Postgres the
 system of record, EHDB the buses, ehgraph a read model that stores
 nothing in EHDB. Then the model, the openCypher subset (TCK 2024.3: 84.1%
 of in-model scenarios, the main gap being unlabeled nodes), Query API v2,
 standalone opt-in Bolt, transactions, the embedded instance (on prod:
-embedded and idle, 2026-11-22; nothing reads it), backup and compaction,
+embedded and idle, 2026-11-22; nothing reads it), backup and compaction
+(the Roadmap and Architecture backup text are stale against the code),
 and the designs that would make it the runtime-topology read model.
+RFC #586's "written on prod" stays beside the 2026-11-22 `graph_written=0`
+reading. Read replicas are not built.
 
 ## Part V — Distribution: Catalog and Instances
 

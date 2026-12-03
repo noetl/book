@@ -1,0 +1,35 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why is Chapter 15 PARTIAL?"""
+prompt.distractors = [
+  "ehgraph is only a design, with no code.",
+  "The server has dropped the ehgraph pin.",
+  "The openCypher subset was removed at f200516.",
+]
+answer.answer = "ehgraph has no release tag (server v3.161.2 pins git f200516), and the embedded graph is off unless NOETL_EHGRAPH_EMBEDDED is exactly true."
+context = """15.1 and the code facts are real at that pin. 15.7 is TARGET. The chapter badge follows the untagged, default-off subject."""
+id = "e09b24f6-e97a-4bdc-9994-5e68675e9f04"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """ehgraph's Roadmap page says compaction and a GCS client are not in this release. What does the chapter do?"""
+prompt.distractors = [
+  "Repeats the Roadmap, because the wiki is the spec.",
+  "Marks backup and compaction TARGET.",
+  "Omits both, to avoid the disagreement.",
+]
+answer.answer = "Follows the code at f200516, where both exist and compaction is off by default, and quotes the stale Roadmap and Architecture sentences."
+context = """Operations.md matches the code. The disagreement is spelled out in 15.6."""
+id = "df71ddbd-2728-4f0f-bcf5-8b769575fb45"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which section is TARGET?"""
+prompt.distractors = [
+  "15.1, the three stores.",
+  "15.4, transactions.",
+  "15.6, backup and compaction.",
+]
+answer.answer = "15.7, the designs that would use ehgraph as a read model of runtime topology."
+context = """Read replicas are part of that page: named, and refused at open."""
+id = "04278f35-7050-4838-815e-99c9763478fe"

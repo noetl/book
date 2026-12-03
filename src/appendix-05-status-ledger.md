@@ -19,7 +19,7 @@ this table is stale.
 
 <!-- ledger:start -->
 
-**84 pages written, 95 not yet written** (of 179 in `SUMMARY.md`).
+**90 pages written, 89 not yet written** (of 179 in `SUMMARY.md`).
 
 | Page | Badge | Status | Verified against | Landed |
 |---|---|---|---|---|
@@ -92,14 +92,14 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;Embedded State: One EHDB per Shard | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;The Execution-Partitioned Event Store (RFC #355) | TARGET | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;What Retiring Reconcile and Re-Drive Buys | TARGET | not written | | |
-| ehgraph: A Graph Database for Topology | PARTIAL | not written | | |
+| [ehgraph: A Graph Database for Topology](ch15-00-ehgraph.md) | **PARTIAL** | written | ehgraph `f200516` (2026-11-10); server v3.161.2 Cargo.toml:250 (no release tag; NOETL_EHGRAPH_EMBEDDED default off) | 2026-12-01 |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Three Stores, Three Jobs](ch15-01-three-stores.md) | **REAL** | written | server v3.161.2 (Cargo.toml:248-250, src/db/queries/event.rs, src/ehgraph_embedded.rs, src/instances/graph.rs); ehgraph `f200516` README; ai-meta RFC interstate-runtime-bus §5; ai-meta wiki Sessions-Log 2026-11-22 | 2026-11-26 |
-| &nbsp;&nbsp;&nbsp;&nbsp;The Model: a Labeled Property Graph with History | PARTIAL | not written | | |
+| &nbsp;&nbsp;&nbsp;&nbsp;[The Model: a Labeled Property Graph with History](ch15-02-model.md) | **PARTIAL** | written | ehgraph `f200516` docs/wiki/Cypher.md, Architecture.md, Getting-Started.md, API-and-MCP.md; crates/ehgraph/src/config.rs; crates/ehgraph/src/lib.rs:188; crates/ehgraph-api/src/dispatch.rs:1272-1278 | 2026-12-01 |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Querying: openCypher, Query API v2 and Bolt](ch15-03-query.md) | **PARTIAL** | written | ehgraph `f200516` docs/wiki/Cypher.md, crates/ehgraph-cypher/src/exec.rs, crates/ehgraph-server/src/lib.rs; tck-results.json recounted; server v3.161.2 (no Bolt code; src/ehgraph_embedded.rs:90) | 2026-11-26 |
-| &nbsp;&nbsp;&nbsp;&nbsp;Transactions | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;ehgraph Inside the Server | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Operations: Backup, Compaction and Budgets | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Where It Is Heading: a Read Model for Runtime Topology | TARGET | not written | | |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Transactions](ch15-04-transactions.md) | **PARTIAL** | written | ehgraph `f200516` docs/wiki/Transactions.md; crates/ehgraph-api/src/tx.rs:40-44; crates/ehgraph-api/src/dispatch.rs:965. Python driver 6×15=90 recounted from Transactions.md, not re-run | 2026-12-01 |
+| &nbsp;&nbsp;&nbsp;&nbsp;[ehgraph Inside the Server](ch15-05-embedded.md) | **PARTIAL** | written | server v3.161.2 src/ehgraph_embedded.rs, src/instances/graph.rs, Cargo.toml:241-250; ehgraph `f200516` Embedding.md (names older pin 760f572), crates/ehgraph/src/config.rs EmbeddedConfig, crates/ehgraph-store/src/format.rs:49 | 2026-12-01 |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Operations: Backup, Compaction and Budgets](ch15-06-operations.md) | **PARTIAL** | written | ehgraph `f200516` docs/wiki/Operations.md; crates/ehgraph/src/config.rs:145,207; crates/ehgraph/src/budgets.rs; crates/ehgraph-backup/src/lib.rs:5,119,132-136; crates/ehgraph-backup/src/gcs.rs:7,45. Roadmap.md and Architecture.md backup text are stale against that code. resident_bytes.rs summary not re-run | 2026-12-01 |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Where It Is Heading: a Read Model for Runtime Topology](ch15-07-where-next.md) | **TARGET** | written | ai-meta RFCs interstate-runtime-bus.md (draft 2026-11-16), firecracker-cells-worker-pool.md, distributed-playbook-catalog.md; ehgraph `f200516` Roadmap.md and ensure_primary; server v3.161.2 src/instances/graph.rs. RFC #586 'written on prod' kept beside the 2026-11-22 graph_written=0 reading | 2026-12-01 |
 | The Distributed Playbook Catalog | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Content Addressing and Digest Identity | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Resolvers: `noetl://`, `s3://`, `gs://`, `db://`, `ehdb://`… | PARTIAL | not written | | |

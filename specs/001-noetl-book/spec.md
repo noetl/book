@@ -836,7 +836,7 @@ Real projects from the NoETL ecosystem, read at a named commit (a fourth, the qu
 
 ### CH-33
 
-**Case Study: The Travel Playbooks** · Badge **REAL** · Phase **P5** · Issue [#95](https://github.com/noetl/book/issues/95) · Outlined 2026-11-17 (book#99); 33.2 written
+**Case Study: The Travel Playbooks** · Badge **REAL** · Phase **P5** · Issue [#95](https://github.com/noetl/book/issues/95) · Outlined 2026-11-17 (book#99); 33.2 and 33.5 written
 
 Files: `src/ch33-*.md`
 

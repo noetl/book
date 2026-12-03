@@ -347,6 +347,10 @@
     "landed": "2026-11-15",
     "verified": "server v3.161.2, worker v6.15.0; noetl/ops `6c55cbe` manifests; dated record (ai-meta wiki Umbrella-Secrets-Wallet, 2026-08-28)"
   },
+  "ch33-05-regression.md": {
+    "landed": "2026-12-01 (#95)",
+    "verified": "noetl/travel `cd210d7` qa/regression (suite.yaml, qa_report.py, vanishing-case.yaml, hotel-cards-smoke.yaml). CLI v5.3.2 src/playbook_runner.rs Tool::Unsupported. CLI v6.4.1 refusal is Ch. 8.2, not re-run here. suggest_pois stays unverified (33.2)."
+  },
   "ch33-02-profile-flow.md": {
     "landed": "2026-11-17 (#99)",
     "verified": "noetl/travel `cd210d7` playbooks/profile.yaml; server v3.161.2 orchestrate-core (state.rs, orchestrator.rs, commands.rs); tools v4.6.0 python.rs; gateway v3.22.1 authorization.rs"

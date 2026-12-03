@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why does the travel regression suite dispatch each case with `noetl exec` instead of as a `kind: playbook` child?"""
+prompt.distractors = [
+  "Child playbooks cannot read files.",
+  "The local runtime refuses `kind: playbook`.",
+  "A child playbook always reports `blocked`.",
+]
+answer.answer = "A failed step fails the run, so the first red child would hide every later case."
+context = """The suite header at travel `cd210d7` says a child that fails aborts its parent. Chapter 6.5: a failed step fails. The suite records each process exit code and still runs the rest."""
+id = "7fbb05c8-c7c6-4b89-9812-02cde5481b88"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A case records no assertions and does not call `block`. What verdict does `qa_report.py` give it?"""
+prompt.distractors = [
+  "`pass`: nothing failed.",
+  "`blocked`: it had nothing to check.",
+  "`fail`: an empty list is a failed assertion.",
+]
+answer.answer = "`error`: a case that asserted nothing did not test anything."
+context = """`verdict()` returns `error` when the assertion list is empty, and `pass` only when every recorded assertion has `ok`. The caller cannot supply the verdict."""
+id = "b886d9a7-27aa-4fda-9fd2-c0bd566c5d15"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """The gateway URL is empty, so a live case calls `block`. What is that result?"""
+prompt.distractors = [
+  "A pass: the case had nothing to contradict.",
+  "A skip that the report omits.",
+  "A fail of every assertion the case would have made.",
+]
+answer.answer = "`blocked`: missing coverage, not a pass. `finish()` still exits 1."
+context = """`blocked` means the case did not run. `fail_on_blocked` only decides whether that missing coverage fails the build. It never turns `blocked` into `pass`."""
+id = "2ec4c025-ff77-4b0d-bead-4658ee5de1db"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """`selftest/vanishing-case.yaml` exits 3 before writing a result document, and the suite reports `pass`. What do you have?"""
+prompt.distractors = [
+  "A successful self-test: the bad case was ignored, which is what a filter should do.",
+  "A blocked suite: exit 3 means a precondition was absent.",
+  "Proof that every other case passed.",
+]
+answer.answer = "A runner that loses cases. That self-test must come back `error` and fail the suite."
+context = """The suite turns a dispatch with no result file into `error` and exits 1 when any case is `error`. A green result means that check is gone."""
+id = "e1e90de4-5535-4a18-98a1-23a43f1d132f"

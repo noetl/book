@@ -371,7 +371,7 @@ how to record a trace.
 | "`max_in_flight` throttles a parallel loop." | It is parsed and not read. |
 | "Edge playbooks are compiled to Rust." | Stage 1 embeds the playbook JSON in a generic runner module; codegen is TARGET. |
 | "ehgraph stores graphs in EHDB." | It does not; domain data stays out of EHDB. |
-| "Postgres is the orchestration bottleneck." | Raw Postgres is ~10–15 % of per-step overhead; handoffs dominate. |
+| "Postgres is the orchestration bottleneck." | Handoffs dominate, but "raw Postgres is ~10–15 %" is GUIDANCE arithmetic, not a measured share: the missing `noetl.command(event_id)` claim index alone was ~44 % of prod `seq10_noop` per-step overhead until 2026-11-15 (Ch. 22.2). |
 
 ## 6. Authoring order
 
@@ -419,7 +419,7 @@ against the code when versions move.
 | Cross-instance | `noetl/server` `src/services/catalog_remote.rs`, `catalog_cas.rs`, `catalog_peer.rs`, `src/instances/`; `noetl/tools` `src/tools/playbook.rs`; `noetl/cli` `src/playbook_runner.rs`; `noetl/ops` `ci/kind/e2e_catalog_remote_exec.sh` and the prod as-built manifests; ai-meta `docs/rfc/distributed-playbook-catalog.md` §12 (design claim), `interop-missing-tools-build-plan.md` (item 9) |
 | MCP and agents | ai-meta `docs/rfc/interop-topology-and-ai-mcp-playbooks.md`, `interop-missing-tools-build-plan.md` |
 | Coroutines | ai-meta `docs/rfc/coroutines.md` (PR #554) |
-| Overhead and ranked fixes | ai-meta PR #556: `docs/rfc/latency-reduction-plan.md`; issues #283, #557–#562 |
+| Overhead and ranked fixes | ai-meta PR #556 (merged 2026-11-17): `docs/rfc/latency-reduction-plan.md` and `docs/rfc/bot-fleets-vs-shared-account-vm.md` §7.0; issues #283, #557–#562, #589; noetl/ops `ci/manifests/noetl/latency-prod/README.md` |
 | Bot fleets, edge proof | ai-meta PR #556: `docs/rfc/bot-fleets-vs-shared-account-vm.md` (§2.5 is the edge proof) |
 | Operations | ai-meta `agents/rules/{deployment-validation, ops-deploy, apply-safety, release-versioning, observability, no-default-connection, representation-drift}.md` |
 | Release history | ai-meta wiki `Releases.md`, `Sessions-Log.md` |

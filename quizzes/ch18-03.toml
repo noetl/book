@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Where does an exposed MCP tool's `input_schema` come from, and what else does it do?"""
+prompt.distractors = [
+  "The server derives it from `workload`, and it is documentation only.",
+  "The first MCP client supplies it, and later clients reuse it.",
+  "The gateway derives it from the user's permissions and stores it in the catalog.",
+]
+answer.answer = "The playbook author writes it by hand, and it is also the allowlist for call arguments."
+context = """The released code never derives the schema from `workload`. Keys absent from `properties` are refused unless `additionalProperties: true`, although the playbook remains responsible for full input validation."""
+id = "3e8e8074-f44f-4c4a-a1ca-091c28d782bb"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Two playbooks both expose an MCP tool named `lookup`. What does the server do?"""
+prompt.distractors = [
+  "It serves the newest playbook version as `lookup`.",
+  "It serves the first catalog row and logs a warning for the other.",
+  "It renames the second declaration to `lookup_2`.",
+]
+answer.answer = "It serves neither declaration and reports the duplicate reason in `_meta[\"noetl/not_served\"]`."
+context = """Duplicate names fail closed rather than using catalog order as an implicit tie-breaker. Invalid or conflicting declarations are omitted from the served list with an explanation in metadata."""
+id = "ad38f523-9cdd-4b9c-8906-91313a641677"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A sync MCP tool has `timeout: 120`, but its execution is still running after 120 seconds. What does the client receive?"""
+prompt.distractors = [
+  "An MCP error that cancels the execution.",
+  "No response until the execution reaches a terminal state.",
+  "A completed result containing the latest partial step payload.",
+]
+answer.answer = "A non-error response with the execution id and its still-running status, which the client can follow with helper tools."
+context = """The timeout limits the server's synchronous wait, not the execution. After polling every 250 ms up to the limit, the server returns the id and status; status and result helpers support later polling."""
+id = "e245b97e-ec3f-420b-bb4f-6896c031773f"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which component filters the MCP tool list per user in the released design?"""
+prompt.distractors = [
+  "The base server's `/api/mcp` route, using the normal server auth gate.",
+  "Each worker, after it has already started the exposed playbook.",
+  "The MCP client, by hiding tools it decides not to display.",
+]
+answer.answer = "The gateway's `/noetl/mcp` proxy when `GATEWAY_MCP_PROXY=true`."
+context = """The server route is `PUBLIC_BY_DESIGN`, in the same reachability class as `/api/execute`. Per-user listing, identity binding, and guest limits belong to the optional gateway proxy."""
+id = "1172c26e-894a-4b44-992c-1eb13e1ec2ed"

@@ -1,0 +1,12 @@
+# Chapter 18.1: local mode cannot resolve an MCP catalog resource by path.
+apiVersion: noetl.io/v2
+kind: Playbook
+metadata:
+  name: mcp_catalog_server_refused
+workflow:
+  - step: call_catalog_mcp
+    tool:
+      kind: mcp
+      server: mcp/team
+      tool: site.lookup
+      arguments: { site: ranch }

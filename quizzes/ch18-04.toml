@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What is the task id returned by `POST /api/agents/send`?"""
+prompt.distractors = [
+  "A separate agent-session id that maps to several executions.",
+  "The callback watcher's in-process task id.",
+  "The exposed playbook's catalog id.",
+]
+answer.answer = "The playbook execution id."
+context = """One sent task is one ordinary execution. Reusing the execution id lets callers inspect the event log and execution routes as well as the agent task route."""
+id = "bbdcfe3f-3752-45ab-8c45-741d70811599"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why can a refused `callback_url` never leave an orphan execution behind?"""
+prompt.distractors = [
+  "The server starts the execution and cancels it if origin validation later fails.",
+  "The callback receiver is responsible for deleting rejected executions.",
+  "The gateway periodically finds and cancels tasks with no callback watcher.",
+]
+answer.answer = "The server validates the callback destination before it starts the execution."
+context = """`POST /api/agents/send` checks the agent, input, deadline, callback policy, and watcher capacity before starting anything. A callback-policy refusal therefore creates no run to clean up."""
+id = "d9b21f66-d39e-4d4a-a217-a549befc919a"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """The server restarts while an in-process callback watcher is waiting. What should the caller expect?"""
+prompt.distractors = [
+  "The watcher resumes from the event log and delivers exactly once.",
+  "The execution is canceled because its callback state was lost.",
+  "The gateway reconstructs the callback from the agent card.",
+]
+answer.answer = "The callback is lost; the execution remains durable, so the caller must poll."
+context = """The execution is recorded in the event log, but the callback watcher lives only in the server process. Delivery is best effort and does not survive a restart."""
+id = "21d5d5d3-7fb3-47e6-a7db-58fcd4849463"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """How does a callback receiver authenticate the delivery?"""
+prompt.distractors = [
+  "It verifies a shared HMAC key configured on both services.",
+  "It checks the user's normal NoETL gateway session cookie.",
+  "It trusts any request whose `x-noetl-task-id` names a real task.",
+]
+answer.answer = "It compares the bearer token with the random per-task `callback_token` returned in the 202 response."
+context = """The server mints a 256-bit URL-safe token for that task, returns it only to the sender, and uses it as the callback's `Authorization: Bearer` value. The released design does not use the RFC's proposed shared HMAC."""
+id = "ed7f2c5e-656b-444e-b16e-9e150c90be4e"

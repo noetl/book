@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which MCP paths do the local listener and the distributed server expose?"""
+prompt.distractors = [
+  "Both expose `POST /api/mcp`.",
+  "Both expose `POST /mcp`.",
+  "The local listener exposes `POST /api/mcp`; the server exposes `POST /mcp`.",
+]
+answer.answer = "`noetl serve` and `subscribe --serve` expose `POST /mcp`; the server exposes `POST /api/mcp`."
+context = """The local and daemon listeners use the CLI serving surface. The distributed surface is mounted in the NoETL server and also supports `/api/mcp/{path}` for a serving `kind: Mcp` resource."""
+id = "9e0b0e5b-3f0a-4c17-94e6-20e893bfa567"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which interop-matrix cell is released but still PARTIAL?"""
+prompt.distractors = [
+  "A local `kind: mcp` step calling an external MCP server.",
+  "A distributed `kind: agent` step using only MCP and remote-agent tools.",
+  "A local playbook exposed through `noetl serve` at `/mcp`.",
+]
+answer.answer = "Playbook-bound agent tools on the distributed runtime."
+context = """Worker v6.14.0 shipped the hosted loop, but `NOETL_WORKER_AGENT_PLAYBOOK_TOOLS` is off by default and off in the reference production record. The worker refuses that form when the flag is off."""
+id = "9e7fc75a-fd83-4de2-a1f4-e99502b3a126"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which serving mode can retain owed callbacks across a restart?"""
+prompt.distractors = [
+  "The distributed server, because every callback watcher is in the event log.",
+  "Both modes, because callback delivery is exactly once.",
+  "Neither mode; all callback state is always in memory.",
+]
+answer.answer = "`noetl serve --task-db FILE`; the distributed server's callback watcher does not survive."
+context = """The CLI's SQLite task store persists tasks and owed callbacks. The distributed execution is durable, but its callback watcher is an in-process server task and is lost on restart."""
+id = "30ff3bc9-d85a-4f8e-9723-f670f53dfa81"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Can a cluster playbook call an MCP tool served by `noetl serve` on a laptop by default?"""
+prompt.distractors = [
+  "Yes; the server discovers every local listener automatically.",
+  "Yes; `kind: mcp` tunnels through the instance registry.",
+  "Yes, if both sides use the same MCP protocol version; reachability is irrelevant.",
+]
+answer.answer = "No. The listener binds to loopback by default, and a pull-based cluster-to-local route is still TARGET."
+context = """The HTTP surfaces compose only when the caller can reach the listener. A laptop's default `127.0.0.1:8765` is not reachable from a cluster worker, and NoETL has no MCP inbox route that bridges the gap."""
+id = "421fc3a6-933e-4d47-b701-907ba2b39540"

@@ -56,7 +56,7 @@ Each task is one GitHub issue, and the issue tracks its status. A box here is ti
 
 ## Phase P5
 
-- [ ] CH-15 [P] ehgraph: A Graph Database for Topology — [#25](https://github.com/noetl/book/issues/25) · `src/ch15-*.md` (outlined 2026-11-26; 15.1–15.7 written 2026-12-01, not merged)
+- [ ] CH-15 [P] ehgraph: A Graph Database for Topology — [#25](https://github.com/noetl/book/issues/25) · `src/ch15-*.md` (outlined 2026-11-26; 15.1–15.7 written 2026-12-01, merged in #109 and #112)
 - [ ] CH-16 [P] The Catalog — [#26](https://github.com/noetl/book/issues/26) · `src/ch16-*.md` (outlined 2026-12-01; 16.1, 16.3 written)
 - [ ] CH-17 [P] Cross-Instance Execution: Run It on B — [#27](https://github.com/noetl/book/issues/27) · `src/ch17-*.md` (outlined 2026-12-01; 17.0, 17.2, 17.3 written)
 - [ ] CH-18 [P] MCP and Agents — [#28](https://github.com/noetl/book/issues/28) · `src/ch18-*.md` (specified 2026-12-04; 18.0–18.5 written; quizzes pending)

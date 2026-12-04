@@ -3,15 +3,15 @@
 <span class="status status-partial">PARTIAL</span>
 
 The latency plan (ai-meta `docs/rfc/latency-reduction-plan.md`,
-2026-11-13) ranks six stages. It set four rules for every stage: one
+2026-11-13) ranks Stages 0 to 5, with a benchmark harness as Stage 0b. It set four rules for every stage: one
 feature per PR; off by default behind a flag; kind first; and accepted
 only on a before/after measurement with n ≥ 10 per arm, p50 and p95.
 This page gives each stage its own status, checked against the code and
 the dated prod record, not the plan.
 
-The page is PARTIAL because the stages are. Four are real and enabled
-on the documented production deployment. One is partly built. One is
-still a design.
+The page is PARTIAL because the stages are. Three (0, 0b and 1) are
+real and enabled on the documented production deployment. Three (2, 4
+and 5) are partly built or partly enabled. One (3) is still a design.
 
 ## Status by stage
 

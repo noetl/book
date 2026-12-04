@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which latency comparison does the page say the evidence supports?"""
+prompt.distractors = [
+  "The concierge turn fell from 0.95 s to 145 ms per step.",
+  "NoETL's universal per-step overhead fell from 4.5 s to 145 ms.",
+  "The concierge turn now completes in about 3.6 seconds.",
+]
+answer.answer = "On prod, `bench/seq10_noop` went from 712 to 145 ms of orchestration per step across 2026-11-15/16."
+context = """Those endpoints use the same trivial benchmark instrument. The concierge and travel-turn figures use different playbooks and builds, and the concierge was not re-measured."""
+id = "79b00439-8303-4953-a48e-f733f0786558"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why did the rollout interleave flags-on and flags-off arms?"""
+prompt.distractors = [
+  "To increase n by counting each execution in both arms.",
+  "To make p50 and p95 identical before comparing them.",
+  "To let every arm use a different playbook that favored its fix.",
+]
+answer.answer = "To control for changing prod conditions and test whether stalls also appeared without the flag."
+context = """The flags-off control had stalls too, and each coincided with a pod restart or scale event. Interleaving prevented that ambient behavior from being blamed on the tested fix."""
+id = "977472ee-bcea-4b1d-8afd-18fb3ff3c877"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """How can a measurement prove that worker-local drive actually took its fast path?"""
+prompt.distractors = [
+  "Check only that the end-to-end wall time decreased.",
+  "Assume the path ran whenever both environment variables were present.",
+  "Discard executions that report a fallback outcome.",
+]
+answer.answer = "Inspect the outcome-labelled `noetl_worker_local_drive_total` counter."
+context = """A flag-gated path can silently fall back, so timing alone is ambiguous. The counter distinguishes applied local drives from outcomes such as `fallback_in_flight`."""
+id = "3ecfa7a8-e43f-421f-8f0c-aca506d9ae39"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why did kind show no useful gain from the catalog-descriptor ingest fix?"""
+prompt.distractors = [
+  "Kind does not execute event ingest at all.",
+  "The flag can be enabled only on production servers.",
+  "Kind always reads catalog ids from EHDB rather than Postgres.",
+]
+answer.answer = "Kind's local catalog lookup was already sub-millisecond, so the fix was judged with prod per-event metrics."
+context = """An instrument must expose the cost a fix targets. The local database made the kind A/B flat, while prod's per-event phase metric could show the lookup removal."""
+id = "83243a2c-c8f4-4ce6-a080-b461432c3e76"

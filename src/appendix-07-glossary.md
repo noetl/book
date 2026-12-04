@@ -12,6 +12,7 @@ not written yet have not added their terms.
 | active part | The EHDB file being appended to; its records are the unsealed tail until it seals | [13.2](ch13-02-append-log.md) |
 | agent card | The JSON description of a playbook exposed as an agent (`metadata.expose.agent`), served at `/api/agents/cards/{path}`; A2A's fields, not A2A conformance | [18.4](ch18-04-playbook-as-agent.md) |
 | arc | One outgoing transition in `next`, optionally guarded by `when` | [6.1](ch06-01-next-and-routers.md) |
+| await park | An awaiting `kind: playbook` step giving up its worker slot; the server resumes it with the child's result (`NOETL_PLAYBOOK_AWAIT_PARK`, off by default, on in prod) | [22.3](ch22-03-ranked-fixes.md) |
 | back-edge | An arc to a step that has already run; forms a loop bounded only by its `when` | [6.4](ch06-04-back-edges.md) |
 | bloom filter | A per-part summary that can say a key is definitely absent (no false negatives) or maybe present | [13.3](ch13-03-bloom-and-floor.md) |
 | blueprint | What a playbook is: control flow and policy, with no resident state between invocations | [3.3](ch03-03-blueprints-and-workers.md) |
@@ -39,6 +40,7 @@ not written yet have not added their terms.
 | gated kind | A kind refused unless a server flag turns it on (`agent`, `mcp`) | [5.1](ch05-01-tool-kinds.md) |
 | gateway | The client-facing gatekeeper: authenticates, authorizes, proxies to the server and streams results back | [10.1](ch10-01-gateway.md) |
 | graph version | The monotonic per-namespace head of an ehgraph change log. One committing batch is one version | [15.2](ch15-02-model.md) |
+| hand-off | One dispatch-and-claim round trip between steps; the default path pays two per step (the drive, then the next command) | [22.1](ch22-01-where-time-goes.md) |
 | hop | One `kind: playbook` call; costs a whole child execution | [Ch. 7](ch07-02-what-a-hop-costs.md) |
 | hosted agent loop | The worker driving a `kind: agent` loop itself so playbook-bound tools run as child executions; behind `NOETL_WORKER_AGENT_PLAYBOOK_TOOLS`, off by default | [18.2](ch18-02-kind-agent.md) |
 | internal catalog | NoETL's own objects (playbooks, …) behind `/api/catalog/*` | [3.4](ch03-04-two-catalogs.md) |
@@ -50,6 +52,7 @@ not written yet have not added their terms.
 | MCP | Model Context Protocol: JSON-RPC 2.0 over HTTP for listing and calling tools. NoETL calls it (`kind: mcp`) and serves it (`/api/mcp`, `noetl serve`) | [Ch. 18](ch18-00-mcp-and-agents.md) |
 | node label | In ehgraph, a node's single type. A different term from a playbook tool-list label | [15.2](ch15-02-model.md) |
 | orchestration pass | The server's evaluation of arcs, triggered by a completion event | [Ch. 6](ch06-00-control-flow.md) |
+| orchestration per step | A step's wall time minus its tool time: the overhead figure the latency work measures | [22.1](ch22-01-where-time-goes.md) |
 | orchestrator | `orchestrate-core`'s engine: playbook + events in, next commands out; runs as WASM on a worker by default | [3.1](ch03-01-declarative-orchestration.md) |
 | playbook | A YAML document (`kind: Playbook`, `apiVersion: noetl.io/v2`) describing a workflow of steps | [Ch. 4](ch04-00-anatomy-of-a-playbook.md) |
 | policy rules | `spec.policy.rules` on a tool-list sub-task: continue, retry, jump, break, fail | [6.5](ch06-05-errors-timeouts-retries.md) |
@@ -78,6 +81,7 @@ not written yet have not added their terms.
 | tool source | Where a `kind: agent` model's tools come from: `mcp_servers:`, `agents:`, or `tools:` bound to playbooks | [18.2](ch18-02-kind-agent.md) |
 | unsealed tail | Records in the active part, on the local disk only until it seals | [13.6](ch13-06-durability.md) |
 | workbook | Named, reusable tool definitions a step references with `kind: workbook` | [4.5](ch04-05-workbook.md) |
+| worker-local drive | The worker that completes a step runs the drive pass itself and claims the next same-pool command; off by default, on in prod since 2026-11-15 | [22.1](ch22-01-where-time-goes.md) |
 | workload | A playbook's inputs, read as `{{ workload.<key> }}`, overridable per run | [4.2](ch04-02-workload-and-templating.md) |
 
 ## Check your understanding

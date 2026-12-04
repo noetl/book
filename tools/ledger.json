@@ -375,6 +375,26 @@
     "landed": "2026-11-15 (#79)",
     "verified": "resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0"
   },
+  "ch22-00-orchestration-overhead.md": {
+    "landed": "pending (#32)",
+    "verified": "server v3.165.5, worker v6.19.2, tools v4.7.3; noetl/ops as-built record `7695b1b` (prod manifests, image ledger, latency-prod/README.md); ai-meta `8430d80` latency plan + RFC \u00a77.0 and issues #283, #557\u2013#562, #589 read 2026-12-04"
+  },
+  "ch22-01-where-time-goes.md": {
+    "landed": "pending (#32)",
+    "verified": "server v3.165.5 src/handlers/events.rs (claim), src/handlers/advance.rs, src/config/app.rs; worker v6.19.2 src/local_drive.rs; tools v4.7.3 src/tools/playbook.rs; ops `7695b1b` ci/kind/latency/README.md and latency-prod/README.md; ai-meta #283, #557, #558, #589"
+  },
+  "ch22-02-postgres-vs-ehdb.md": {
+    "landed": "pending (#32)",
+    "verified": "server v3.165.5 src/event_bus.rs, src/handlers/event_write.rs, src/handlers/events.rs, src/handlers/ehdb_eventlog_mirror_queue.rs, db/ddl/postgres/schema_ddl.sql; prod server manifest at ops `7695b1b`; ai-meta #283, #319, #561"
+  },
+  "ch22-03-ranked-fixes.md": {
+    "landed": "pending (#32)",
+    "verified": "first releases by tag diff: server v3.162.0, v3.163.0, v3.163.1, v3.163.3, v3.164.0, v3.165.0; worker v6.16.0\u2013v6.19.0; tools v4.7.0; flag defaults at server v3.165.5 / worker v6.19.2 / tools v4.7.3; prod state per ops `7695b1b` manifests and ledger; ai-meta #283, #557\u2013#562 state read 2026-12-04"
+  },
+  "ch22-04-measuring-honestly.md": {
+    "landed": "pending (#32)",
+    "verified": "ops `7695b1b` ci/kind/latency/ (harness, segments) and latency-prod/README.md; worker v6.19.2 src/metrics.rs (local-drive counter); resource model at server v3.165.5 (as_of 2026-11-11); ai-meta #319, #557, #559, #561, #589"
+  },
   "ch26-04-shell.md": {
     "landed": "2026-12-01 (#97)",
     "verified": "noetl/quantum `9208fa2` playbooks (11/14/10 shell steps) and docs/tutorial/01-environment.md. noetl/cli v5.3.2 (`5ff491e`, published 2026-10-17) src/playbook_runner.rs. noetl/noetl tag pypi-v5.3.2 packaging/pypi Cargo.lock resolves crate noetl 5.3.2; root pyproject.toml is not a distribution. Playbook wall clock NOT_YET_MEASURED."

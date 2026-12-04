@@ -699,16 +699,26 @@ Sources: noetl.ai/dsl/resource-model.json (= server orchestrate-core/schema/reso
 
 ### CH-22
 
-**Orchestration Overhead** · Badge **PARTIAL** · Phase **P4** · Issue [#32](https://github.com/noetl/book/issues/32) · Draft (stub; refine with /speckit-clarify before starting)
+**Orchestration Overhead** · Badge **PARTIAL** · Phase **P4** · Issue [#32](https://github.com/noetl/book/issues/32) · Specified 2026-12-04; 22.0–22.4 written
 
-Files: `src/ch22-*.md`
+Files: `src/ch22-*.md`. Sections: 22.0 opener (dated figures table); 22.1 where a step's time goes (REAL); 22.2 Postgres vs EHDB on the hot path (REAL); 22.3 the ranked fixes (PARTIAL); 22.4 measuring honestly (REAL).
+
+Scope change (2026-12-04): the draft criteria said "22.3 ranked fixes TARGET (written in P7)". Verification found Stages 0, 0b, 1 and 2 (wait + park) shipped 2026-11-14/15 and enabled on prod 2026-11-15, plus Stage 4 ingest/lifecycle slices on prod 2026-11-15/17. 22.3 is therefore written now, per stage, and badged PARTIAL.
 
 Acceptance criteria:
 
-1. ~0.95 s/step decomposition MEASURED (prod 2026-11-02, n=4); Postgres ~10–15 %; 22.3 ranked fixes TARGET (written in P7).
-2. Meets [CH-ALL](#ch-all).
+1. Code facts at `noetl/server` v3.165.5, `noetl/worker` v6.19.2, `noetl/tools` v4.7.3, each fix tied to its first release by tag diff: worker-local drive server v3.162.0 / worker v6.16.0; wait + park server v3.163.0 / tools v4.7.0 / worker v6.17.0; claim sweeper server v3.163.1; WASM resolve TTL and boot warm-up worker v6.18.0; catalog-from-descriptor and parse cache server v3.163.3; publish batch and pool routes server v3.164.0; lifecycle fusion server v3.165.0 / worker v6.19.0; `idx_command_event_id` in the server DDL since 2026-08-30. Every flag's default is stated from the code.
+2. Prod state is stated from the dated `noetl/ops` as-built record at `7695b1b` (manifests, image ledger, `ci/manifests/noetl/latency-prod/README.md`), never as a live read: which latency flags are on and since when; `NOETL_CATALOG_REMOTE_PUSH` off; `NOETL_EHDB_EVENTLOG_MIRROR_ASYNC=false` since 2026-11-30, after every measurement.
+3. 22.1: the default two-hand-off path and prod's local-drive path as ASCII diagrams; the 2026-11-02 decomposition (~0.95 s/step, n=4, concierge turn) with ~0.46 s and ~0.33 s MEASURED and ~0.16 s labelled a remainder; the harness segments; prod per-step figures 712 → 145 ms on `bench/seq10_noop` with dates and n where recorded; hop figures; the C=8 concurrency cliff (ai-meta #589, open).
+4. 22.2: per-step store table from the code (EHDB command bus and events feed; `noetl.command` synchronous; `noetl.event` written by the materializer under publish-only ingest; the claim's Postgres reads); "~10–15 % raw Postgres" labelled GUIDANCE arithmetic with its source and shown to be outdated by the index measurement; EHDB as state stays TARGET (Ch. 14).
+5. 22.3: one row per stage with issue state, release, flag default, prod state and label; measured before/after only where a measurement exists; the worked example (8.69 → ~3.6 → ~3.1 s) TARGET arithmetic and the concierge turn NOT_YET_MEASURED after the fixes; TARGET flag names that do not exist in code are not cited.
+6. 22.4: rules (labelled sentences, like-for-like instruments, same-period interleaved baselines, instruments that can see the fix, proof the fast path ran, config changes after measurement), the plan's estimates vs results, and a table of what the book's numbers can and cannot support.
+7. Every env var is in Appendix C via `tools/flags-cited.json` with its source; Appendix E rows are in `tools/ledger.json`.
+8. Meets [CH-ALL](#ch-all). Quizzes (`quizzes/ch22-NN.toml`) and any example follow in their own task on #32.
 
-Sources: ai-meta PR #556 docs/rfc/latency-reduction-plan.md; ai-meta issues #283, #557–#562; noetl.ai/dsl/resource-model.json (= server orchestrate-core/schema/resource-model.json)
+Conflicts recorded (code and the dated record win): the plan's Stage 0 expected impact ("~1–5 % of a turn", ~54 ms lookup) vs measured 72–106 ms and 712 → 397 ms/step; the plan's harness location (`ai-meta playbooks/latency-bench/`) vs `noetl/ops ci/kind/latency/`; the RFC's "an emit is a Postgres INSERT" vs prod's publish-only ingest; the resource model at v3.165.5 (`as_of` 2026-11-11) still lacks the November measurements.
+
+Sources: `noetl/server` v3.165.5 `src/config/app.rs`, `src/handlers/{events,event_write,advance,ehdb_eventlog_mirror_queue}.rs`, `src/event_bus.rs`, `src/services/await_park.rs`, `db/ddl/postgres/schema_ddl.sql`, `orchestrate-core/schema/resource-model.json`; `noetl/worker` v6.19.2 `src/local_drive.rs`, `src/executor/command.rs`, `src/worker.rs`, `src/plugin.rs`, `src/metrics.rs`; `noetl/tools` v4.7.3 `src/tools/playbook.rs`; `noetl/ops` `7695b1b` `ci/kind/latency/`, `ci/manifests/noetl/latency-prod/README.md`, `ci/manifests/noetl/{server-rust-embedded-sts-prod,worker-rust-deployment-prod,worker-auth-pool-deployment-prod}.yaml`, `ci/manifests/noetl/ledger/`; ai-meta `8430d80` `docs/rfc/latency-reduction-plan.md`, `docs/rfc/bot-fleets-vs-shared-account-vm.md` §7.0 (PR #556, merged 2026-11-17); ai-meta issues #283, #557–#562, #589
 
 ### CH-23
 

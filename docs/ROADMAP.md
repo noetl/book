@@ -273,14 +273,18 @@ slot and pool model, how to estimate a playbook before running it, and
 the seven gaps not yet measured. It teaches readers and agents to plan
 rather than guess.
 
-**Ch. 22 Orchestration Overhead** · PARTIAL · P4 (22.3 in P7). It
-explains where a step's time goes. The measured ~0.95 s/step of handoff
-is made of the drive dispatched as its own command, the claim latency
-and the reporting emits. It covers Postgres vs EHDB on the hot path
-(raw Postgres is ~10–15 %), the ranked fixes (index, worker self-drive,
-push-not-poll, EHDB state, WASM fusion, warm pools), and how to measure
-honestly. The measurements are written now; the fixes are written as
-they ship.
+**Ch. 22 Orchestration Overhead** · PARTIAL · P4. It explains where a
+step's time goes: the measured ~0.95 s/step of 2026-11-02 (the drive
+dispatched as its own command, the claim, the reporting emits) and the
+prod figures after the fixes (712 → 145 ms per step on a ten-step
+benchmark, 2026-11-15/16). It covers what a step touches in Postgres and
+EHDB today (the "~10–15 % raw Postgres" figure is estimate arithmetic,
+and a missing index was the bigger cost), the ranked fixes with their
+status (index, harness, worker self-drive and push-not-poll are on in
+prod; ingest slices of WASM fusion are on; EHDB state and fused
+segments are TARGET), and how to measure honestly. 22.3 was planned for
+P7, but most fixes shipped in November 2026, so it is written now and
+is PARTIAL.
 
 **Ch. 23 WASM at the Edge** · PARTIAL · P6. Purity (what can compile);
 the compiler stages, of which only "embed + validate" is real and

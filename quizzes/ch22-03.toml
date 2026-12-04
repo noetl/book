@@ -1,0 +1,59 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which status summary matches the chapter's verification?"""
+prompt.distractors = [
+  "The claim index and EHDB state are REAL; worker self-drive and fused segments are TARGET.",
+  "Remote push and fused segments are on in prod; the claim index is still TARGET.",
+  "Every stage is REAL because each one has a tracking issue.",
+]
+answer.answer = "The claim index and worker self-drive are REAL; remote push is off; EHDB state and true fused segments are TARGET."
+context = """The index is applied and self-drive is enabled on the documented deployment, though self-drive defaults off. Wait and park shipped but remote push is off; EHDB state and one-command deterministic segments are not built."""
+id = "6e5c33dd-d6b6-4930-8fc9-d8b2a10108b1"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which single fix produced the largest measured per-step gain for `seq10_noop` on this page?"""
+prompt.distractors = [
+  "The WASM resolve cache, which removed the entire pickup segment.",
+  "Wait and park, which cut orchestration per step in half.",
+  "The auth worker pool, which removed every cold start.",
+]
+answer.answer = "The claim index, which took orchestration from 712 to 397 ms per step."
+context = """The same-day prod result is a 315 ms reduction at p50 with n = 12. The page calls it the largest single per-step gain listed."""
+id = "7ba4e387-3ee4-4c25-b9ad-e44070cb972e"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why should wait and park not be credited with lowering ordinary per-step cost?"""
+prompt.distractors = [
+  "They were never released outside the design document.",
+  "They optimize only command claims and cannot affect a child execution.",
+  "They run only on kind and are disabled on the documented deployment.",
+]
+answer.answer = "They target awaited-child hops and slot use; the measured per-step cost did not change."
+context = """Stage 2 reduced awaited-hop and `await3` wall time and prevented a small-pool deadlock. The page explicitly says per-step cost did not change, as expected for a hop-targeted fix."""
+id = "49796f35-bbe9-43bc-8abc-2635f7ee6919"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """How should the concierge estimate of 8.69 s → ~3.6 s → ~3.1 s be labelled?"""
+prompt.distractors = [
+  "MEASURED, because every component was timed after the rollout.",
+  "DEFAULT, because it follows directly from the prod flags.",
+  "DEPLOYED, because the travel planner showed a similar direction.",
+]
+answer.answer = "TARGET arithmetic; the concierge turn has not been re-measured after the fixes."
+context = """The estimates combine tool time, an assumed per-step cost, and hypothetical fusion. The nearest measured result used a different playbook, dates, and sample sizes, so it cannot turn the arithmetic into a result."""
+id = "06f45f68-bb26-4159-8bbe-d70d4f1b0395"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What actually shipped under Stage 4's tracking issue?"""
+prompt.distractors = [
+  "One WASM command for every deterministic segment, including pure child playbooks.",
+  "The EHDB execution partition became the authoritative state store.",
+  "All per-event writes were removed for every tool and routing shape.",
+]
+answer.answer = "Ingest and lifecycle slices such as caches, publish batching, and a restricted fused lifecycle request—not true fused segments."
+context = """The page lists released slices that reduce specific per-step costs. The plan's one-command deterministic segment and pure-child inlining are explicitly not built."""
+id = "03fdd263-8e58-407e-a1d8-91d72b5f59bf"

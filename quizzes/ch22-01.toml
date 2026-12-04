@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """On the default path, how many dispatch-and-claim hand-offs does each step pay?"""
+prompt.distractors = [
+  "None; the server always runs the next step in process.",
+  "One, for the user command only.",
+  "Three: one each for ingest, drive, and reporting.",
+]
+answer.answer = "Two: one for the dispatched drive command and one for the user command it issues."
+context = """With the latency flags at their defaults, the drive is itself a `__orchestrate__` command claimed by a system worker. The resulting user command then has to be claimed too."""
+id = "4f9087f5-378e-4397-8bd1-202765cb5723"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What configuration is required for worker-local drive to take the prod-style path?"""
+prompt.distractors = [
+  "Only `NOETL_WORKER_LOCAL_DRIVE`; the server discovers it automatically.",
+  "Only `NOETL_SERVER_ADVANCE_API`; every worker then drives locally.",
+  "`NOETL_ORCHESTRATE_PLUGIN_DRIVE=false` with the default server state builder.",
+]
+answer.answer = "Enable `NOETL_WORKER_LOCAL_DRIVE` and `NOETL_SERVER_ADVANCE_API`, and use the off-server state builder."
+context = """Both worker and server must opt in. The server's advance `begin` also falls back unless `NOETL_STATE_BUILDER=offserver`; the three relevant defaults do not produce this path on a fresh install."""
+id = "9038195a-0f10-418a-bc96-24a6f1349f7d"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What is the ~0.16 s reporting segment in the 2026-11-02 decomposition?"""
+prompt.distractors = [
+  "A direct measurement of one event ingest.",
+  "The p95 of `command.issued` to `command.claimed`.",
+  "The measured time spent compiling the orchestrate WASM module.",
+]
+answer.answer = "A remainder: 0.95 − 0.46 − 0.33 seconds, not a segment measured on its own."
+context = """Only the completed-to-issued and issued-to-claimed segments came from timestamp measurements in that decomposition. The reporting value is the unassigned remainder."""
+id = "0e7d898c-6378-4b54-a223-c5e931065480"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What did the prod concurrency test show at eight concurrent `bench/seq10_noop` executions?"""
+prompt.distractors = [
+  "Wall time stayed at the four-execution baseline.",
+  "Tool work became the dominant cost and explained the slowdown.",
+  "The event-log mirror was proven to be the sole cause.",
+]
+answer.answer = "The runs slowed 4–17×; the suspected mirror-queue cause remains an unproven hypothesis."
+context = """At C = 8 the measured wall times rose sharply while tool work stayed around 11 ms per step. Issue #589 suspects the mirror's serial drain, but the page explicitly says that cause is not proven."""
+id = "90891dee-d4c1-4e31-aefc-bed59072bd77"

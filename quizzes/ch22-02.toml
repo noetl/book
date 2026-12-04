@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """With the documented prod settings, who writes rows to Postgres `noetl.event`?"""
+prompt.distractors = [
+  "The ingest request writes them synchronously before returning.",
+  "The user worker writes them directly after each tool call.",
+  "The EHDB claim coordinator writes them while assigning commands.",
+]
+answer.answer = "The worker-side materializer writes them off the ingest request path."
+context = """Prod enables publish-only ingest, so the server publishes events to the EHDB feed without inserting `noetl.event`. The materializer is the only writer of that table in this configuration."""
+id = "abab61d7-c667-4d33-acb9-37c1243f648b"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Does a prod drive read Postgres `noetl.event` to rebuild state for every step?"""
+prompt.distractors = [
+  "Yes; EHDB carries commands but never contributes to state.",
+  "Yes; local drive adds a second `noetl.event` replay for verification.",
+  "No; it reads only the Postgres command row and has no event state.",
+]
+answer.answer = "No. The off-server builder uses the EHDB feed, and local drive can use the event tail supplied by the server."
+context = """The documented deployment sets `NOETL_STATE_BUILDER=offserver`. Its state index is fed from EHDB, so drive state does not require a per-step `noetl.event` read."""
+id = "7068fff3-758e-40b7-89dd-cfbbc4b5d13d"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What kind of claim is "raw Postgres is ~10–15% of a step"?"""
+prompt.distractors = [
+  "A MEASURED share from counting every Postgres call after the fixes.",
+  "A DEFAULT enforced by the server's resource model.",
+  "A TARGET for moving all commands and events into Postgres.",
+]
+answer.answer = "GUIDANCE arithmetic based on a measured round-trip time and an assumed call count."
+context = """The 13–20 ms round trip was measured, but the estimate assumed roughly 5–10 calls and never counted them. The later index result also showed that access patterns could dominate the simple arithmetic."""
+id = "fefdb46d-55fe-4cd8-9b16-6be48d77ff4d"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which prod setting changed after every latency measurement on this page?"""
+prompt.distractors = [
+  "The command bus moved from EHDB back to NATS.",
+  "Publish-only ingest was disabled, restoring synchronous event inserts.",
+  "The EHDB state-store TARGET design became authoritative.",
+]
+answer.answer = "The EHDB event-log mirror was made inline on 2026-11-30."
+context = """Prod set `NOETL_EHDB_EVENTLOG_MIRROR_ASYNC=false` after the measurements, so an event reaches the tier before `emit_events` returns. Its new per-step cost is NOT_YET_MEASURED."""
+id = "d4782804-6b82-4031-b881-0e17c5f81d5f"

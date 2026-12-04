@@ -47,7 +47,7 @@ Each task is one GitHub issue, and the issue tracks its status. A box here is ti
 - [ ] AP-D [P] Appendix D: The Resource Model, Annotated (generated) — [#49](https://github.com/noetl/book/issues/49) · `src/appendix-04-resource-model.md`
 - [ ] CH-13 [P] EHDB: The Event Horizon Database — [#23](https://github.com/noetl/book/issues/23) · `src/ch13-*.md`
 - [ ] CH-21 [P] The Resource Model — [#31](https://github.com/noetl/book/issues/31) · `src/ch21-*.md`
-- [ ] CH-22 [P] Orchestration Overhead — [#32](https://github.com/noetl/book/issues/32) · `src/ch22-*.md`
+- [ ] CH-22 [P] Orchestration Overhead — [#32](https://github.com/noetl/book/issues/32) · `src/ch22-*.md` (specified 2026-12-04; 22.0–22.4 written; quizzes pending)
 - [ ] CH-27 [P] Deployment Modes — [#37](https://github.com/noetl/book/issues/37) · `src/ch27-*.md`
 - [ ] CH-28 [P] Releases and Version Pinning — [#38](https://github.com/noetl/book/issues/38) · `src/ch28-00-releases.md`
 - [ ] CH-29 [P] Rollout and Rollback Discipline — [#39](https://github.com/noetl/book/issues/39) · `src/ch29-00-rollout-rollback.md`

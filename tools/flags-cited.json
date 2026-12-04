@@ -546,6 +546,97 @@
       "default": "false",
       "what": "let an awaited local child park its parent step and free the worker slot; delegated calls are not eligible",
       "source": "server v3.165.5 src/config/app.rs:208-218, src/services/await_park.rs:14-29; tools v4.7.3 src/tools/playbook.rs:257-262"
+    },
+    {
+      "var": "NOETL_SERVER_ADVANCE_API",
+      "read_by": "server",
+      "default": "false",
+      "what": "mount POST /api/executions/{id}/advance so a worker may drive its execution's next step itself (worker-local drive); needs NOETL_STATE_BUILDER=offserver",
+      "source": "server v3.165.5 src/config/app.rs:108-126, src/handlers/advance.rs; first released v3.162.0"
+    },
+    {
+      "var": "NOETL_WORKER_LOCAL_DRIVE",
+      "read_by": "worker",
+      "default": "false",
+      "what": "the worker that completes a step runs the drive in-process and claims a same-pool next command on the same slot; any refusal falls back to the system-pool drive",
+      "source": "worker v6.19.2 src/local_drive.rs:1-45; first released v6.16.0"
+    },
+    {
+      "var": "NOETL_LOCAL_DRIVE_MIN_FREE_SLOTS",
+      "read_by": "worker",
+      "default": "1",
+      "what": "drive locally only while at least this many other slots are free",
+      "source": "worker v6.19.2 src/local_drive.rs:77-91"
+    },
+    {
+      "var": "NOETL_STATE_BUILDER",
+      "read_by": "server, worker",
+      "default": "server (server); unset = off (worker)",
+      "what": "offserver: the system worker pool builds each drive's state from the EHDB events feed instead of the server",
+      "source": "server v3.165.5 src/config/app.rs:418-442; worker v6.19.2 src/state_builder.rs:1285-1298"
+    },
+    {
+      "var": "NOETL_INGEST_CATALOG_FROM_DESCRIPTOR",
+      "read_by": "server",
+      "default": "false",
+      "what": "serve each ingested event's catalog_id from the in-memory execute-time descriptor instead of a noetl.event read",
+      "source": "server v3.165.5 src/config/app.rs:161-172; first released v3.163.3"
+    },
+    {
+      "var": "NOETL_PLAYBOOK_PARSE_CACHE",
+      "read_by": "server",
+      "default": "false",
+      "what": "reuse the parsed playbook, keyed by catalog_id, on the drive dispatch and apply paths",
+      "source": "server v3.165.5 src/config/app.rs:173-178; first released v3.163.3"
+    },
+    {
+      "var": "NOETL_EVENT_PUBLISH_BATCH",
+      "read_by": "server",
+      "default": "false",
+      "what": "publish a step's step.enter and command.issued rows to the EHDB events feed as one pipelined burst",
+      "source": "server v3.165.5 src/config/app.rs:188-197; first released v3.164.0"
+    },
+    {
+      "var": "NOETL_POOL_ROUTES",
+      "read_by": "server",
+      "default": "empty",
+      "what": "comma-separated prefix=pool pairs; an execution whose catalog path starts with a prefix is routed to that command pool for its whole life",
+      "source": "server v3.165.5 src/config/app.rs:179-187; first released v3.164.0"
+    },
+    {
+      "var": "NOETL_EVENT_READ_PATH",
+      "read_by": "server",
+      "default": "event_scan",
+      "what": "audit_only serves the remaining hot-path noetl.event readers from the in-memory descriptor",
+      "source": "server v3.165.5 src/config/app.rs:444-471"
+    },
+    {
+      "var": "NOETL_EHDB_EVENTLOG_MIRROR_ASYNC",
+      "read_by": "server",
+      "default": "false",
+      "what": "queue the mirror of each event to the EHDB event-log tier; off, the mirror runs inline before emit returns",
+      "source": "server v3.165.5 src/handlers/ehdb_eventlog_mirror_queue.rs:70-84, src/config/app.rs:980-984"
+    },
+    {
+      "var": "NOETL_WORKER_FUSE_LIFECYCLE",
+      "read_by": "worker",
+      "default": "false",
+      "what": "send one in-process tool's call.done and command.completed in one POST /api/events/seq; other step shapes keep per-event writes",
+      "source": "worker v6.19.2 src/executor/command.rs:4113-4128; first released v6.19.0 (needs server >= v3.165.0)"
+    },
+    {
+      "var": "NOETL_WARM_ORCHESTRATE_PLUGIN",
+      "read_by": "worker",
+      "default": "unset = warm on pools that drive (state builder, materializer or local drive on)",
+      "what": "compile system/orchestrate at boot, before claiming",
+      "source": "worker v6.19.2 src/worker.rs:1214-1237"
+    },
+    {
+      "var": "NOETL_WASM_RESOLVE_TTL_MS",
+      "read_by": "worker",
+      "default": "0",
+      "what": "reuse a WASM module's (path, version) to digest resolution for this many ms; 0 resolves on every dispatch",
+      "source": "worker v6.19.2 src/plugin.rs:1138-1155; first released v6.18.0"
     }
   ]
 }

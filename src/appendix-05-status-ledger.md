@@ -19,7 +19,7 @@ this table is stale.
 
 <!-- ledger:start -->
 
-**98 pages written, 85 not yet written** (of 183 in `SUMMARY.md`).
+**103 pages written, 80 not yet written** (of 183 in `SUMMARY.md`).
 
 | Page | Badge | Status | Verified against | Landed |
 |---|---|---|---|---|
@@ -135,11 +135,11 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[The Slot and Pool Model](ch21-04-slot-model.md) | **REAL** | written | resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0 | 2026-11-15 (#79) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Estimating a Playbook Before You Run It](ch21-05-estimating.md) | **REAL** | written | resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0 | 2026-11-15 (#79) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[What Is Not Yet Measured](ch21-06-not-yet-measured.md) | **REAL** | written | resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0 | 2026-11-15 (#79) |
-| Orchestration Overhead | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Where a Step's Time Goes | REAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Postgres vs EHDB on the Hot Path | REAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;The Ranked Fixes | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Measuring Honestly | REAL | not written | | |
+| [Orchestration Overhead](ch22-00-orchestration-overhead.md) | **PARTIAL** | written | server v3.165.5, worker v6.19.2, tools v4.7.3; noetl/ops as-built record `7695b1b` (prod manifests, image ledger, latency-prod/README.md); ai-meta `8430d80` latency plan + RFC §7.0 and issues #283, #557–#562, #589 read 2026-12-04 | pending (#32) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Where a Step's Time Goes](ch22-01-where-time-goes.md) | **REAL** | written | server v3.165.5 src/handlers/events.rs (claim), src/handlers/advance.rs, src/config/app.rs; worker v6.19.2 src/local_drive.rs; tools v4.7.3 src/tools/playbook.rs; ops `7695b1b` ci/kind/latency/README.md and latency-prod/README.md; ai-meta #283, #557, #558, #589 | pending (#32) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Postgres vs EHDB on the Hot Path](ch22-02-postgres-vs-ehdb.md) | **REAL** | written | server v3.165.5 src/event_bus.rs, src/handlers/event_write.rs, src/handlers/events.rs, src/handlers/ehdb_eventlog_mirror_queue.rs, db/ddl/postgres/schema_ddl.sql; prod server manifest at ops `7695b1b`; ai-meta #283, #319, #561 | pending (#32) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[The Ranked Fixes](ch22-03-ranked-fixes.md) | **PARTIAL** | written | first releases by tag diff: server v3.162.0, v3.163.0, v3.163.1, v3.163.3, v3.164.0, v3.165.0; worker v6.16.0–v6.19.0; tools v4.7.0; flag defaults at server v3.165.5 / worker v6.19.2 / tools v4.7.3; prod state per ops `7695b1b` manifests and ledger; ai-meta #283, #557–#562 state read 2026-12-04 | pending (#32) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Measuring Honestly](ch22-04-measuring-honestly.md) | **REAL** | written | ops `7695b1b` ci/kind/latency/ (harness, segments) and latency-prod/README.md; worker v6.19.2 src/metrics.rs (local-drive counter); resource model at server v3.165.5 (as_of 2026-11-11); ai-meta #319, #557, #559, #561, #589 | pending (#32) |
 | WASM at the Edge | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Purity: What Can Compile | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;From Playbook to Module: The Compiler Stages | PARTIAL | not written | | |

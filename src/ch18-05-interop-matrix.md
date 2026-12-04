@@ -25,7 +25,7 @@ distributed callback path refuses every callback on prod, and calls
 
 | Direction | Local (`noetl run -r local`) | Daemon (`noetl subscribe`) | Distributed (server + workers) |
 |---|---|---|---|
-| **1. Call an MCP server** (`kind: mcp`) | REAL, cli v6.1.0, no gate. `server: mcp/<path>` refused before the run unless `NOETL_MCP_<SERVER>_ENDPOINT` is set | REAL, cli v6.1.0, same runner | REAL, server v3.153.0 gate `NOETL_TOOL_KIND_MCP`, any worker. **On** on the reference prod since 2026-11-11 |
+| **1. Call an MCP server** (`kind: mcp`) | REAL, cli v6.1.0, no gate. `server: mcp/<path>` refused before the run unless `NOETL_MCP_<SERVER>_ENDPOINT` or `NOETL_MCP_URL` is set | REAL, cli v6.1.0, same runner | REAL, server v3.153.0 gate `NOETL_TOOL_KIND_MCP`, any worker. **On** on the reference prod since 2026-11-11 |
 | **2a. Agent step** (`kind: agent`, `framework: claude` or `remote`, `mcp_servers:`, `agents:`) | REAL, cli v6.1.0, no gate | REAL, same runner | REAL, gates `NOETL_TOOL_KIND_AGENT` (server v3.153.0) and `NOETL_WORKER_AGENT_TOOL` (worker v6.12.0). **On** on the reference prod's user pools since 2026-11-11 |
 | **2b. `framework: claude-code`** | REAL (needs a signed-in `claude` binary on the machine) | same runner | **Refused** by design on every worker pool (`AgentTool::for_shared_pool`) |
 | **2c. Agent tools bound to playbooks** (`tools: [{playbook: …}]`) | REAL: each call runs a sub-playbook in process. No 32-call cap; `max_turns` bounds the loop | same runner | **PARTIAL**: worker v6.14.0, `NOETL_WORKER_AGENT_PLAYBOOK_TOOLS` (off). **Off** on prod; the worker refuses the step |

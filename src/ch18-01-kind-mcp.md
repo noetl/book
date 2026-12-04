@@ -81,12 +81,21 @@ that path from the catalog, requires `kind: Mcp`, and uses its
 `spec.url` as the endpoint (`resolve_catalog_server`, worker
 `src/executor/mcp.rs`). The local runtime cannot read the catalog, so it
 refuses such a step **before the run starts**, unless the matching
-`NOETL_MCP_<SERVER>_ENDPOINT` variable is set (`noetl/cli` v6.4.1
+`NOETL_MCP_<SERVER>_ENDPOINT` (`<SERVER>` is the name upper-cased, other characters as `_`, so `mcp/team` is `MCP_TEAM`)
+or `NOETL_MCP_URL` is set (`noetl/cli` v6.4.1
 `src/playbook_runner.rs`).
 
 ```yaml
 {{#include ../examples/ch18/mcp-catalog-server-refused/playbook.yaml}}
 ```
+
+This file is also **invalid** against the published playbook JSON Schema
+(`orchestrate-core/schema/playbook.schema.json`, server v3.165.5). The
+schema is generated with every gate closed, so its `ToolKind` lists
+neither `mcp` nor `agent`; the DSL manifest records both as gated kinds
+(`tool_kinds`, `enabled: false` by default). An editor that validates
+against the schema flags `kind: mcp` even for a server whose gate is on.
+The server's own registration check is the one that knows the gate.
 
 ## Credentials never come from the ambient environment
 

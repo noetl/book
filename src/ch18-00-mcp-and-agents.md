@@ -67,8 +67,8 @@ change. The book has no live read.
 ## The execution-model rule
 
 NoETL's execution model (ai-meta `agents/rules/execution-model.md`)
-says playbooks are blueprints, "invoked on demand; no resident state
-between invocations beyond what the event log records". The MCP and
+says playbooks are ephemeral blueprints: "Invoked on demand; no
+resident state between invocations beyond what the event log records." The MCP and
 agent code follows it, and the places where it bends are worth knowing:
 
 - **No resident MCP server.** `/api/mcp` is a route on the existing

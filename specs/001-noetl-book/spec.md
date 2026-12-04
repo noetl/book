@@ -634,16 +634,23 @@ Sources: `noetl/server` v3.165.5 `src/services/catalog_remote.rs`, `src/services
 
 ### CH-18
 
-**MCP and Agents** · Badge **REAL** · Phase **P5** · Issue [#28](https://github.com/noetl/book/issues/28) · Draft (stub; refine with /speckit-clarify before starting)
+**MCP and Agents** · Badge **REAL** (18.5 **PARTIAL**) · Phase **P5** · Issue [#28](https://github.com/noetl/book/issues/28) · Specified 2026-12-04; 18.0–18.5 written
 
-Files: `src/ch18-*.md`
+Files: `src/ch18-*.md`. Sections: 18.0 opener (what exists, the execution-model rule); 18.1 `kind: mcp`; 18.2 `kind: agent`; 18.3 a playbook as an MCP server; 18.4 a playbook as an agent; 18.5 the interop matrix (badge PARTIAL).
 
 Acceptance criteria:
 
-1. kind:mcp / kind:agent with gates; playbook-as-MCP (`metadata.expose.mcp`) and playbook-as-agent; interop matrix (18.5 PARTIAL); agent limits 32 calls / 180 s.
-2. Meets [CH-ALL](#ch-all).
+1. Code facts at `noetl/server` v3.165.5, `noetl/tools` v4.7.3 (agent and MCP sources unchanged since v4.7.1, the exact pin of the worker), `noetl/worker` v6.19.2, `noetl/cli` v6.4.1 (the examples' pin; unchanged in v6.4.5) and `noetl/gateway` v3.22.2, and each feature tied to its first release: server gates `NOETL_TOOL_KIND_MCP` / `NOETL_TOOL_KIND_AGENT` server v3.153.0; worker `NOETL_WORKER_AGENT_TOOL` worker v6.12.0; `/api/mcp` (`NOETL_MCP_SERVER`) server v3.154.0; `/api/agents` (`NOETL_AGENT_ENDPOINT`) server v3.155.0; hosted agent loop (`NOETL_WORKER_AGENT_PLAYBOOK_TOOLS`) worker v6.14.0; local `kind: mcp` and external agents cli v6.1.0; `noetl serve` / `subscribe --serve` cli v6.2.0; `--task-db` cli v6.3.0; gateway `/noetl/mcp` v3.21.0 and `/noetl/agents` v3.22.0. Where the RFC and the code disagree, the page follows the code and says so.
+2. Prod, from the dated `noetl/ops` as-built record (`7695b1b`), not a live read: both tool-kind gates and the worker agent flag on since 2026-11-11; `/api/mcp` and `/api/agents` on since 2026-11-10 with no playbook exposed and no callback origins; `NOETL_WORKER_AGENT_PLAYBOOK_TOOLS`, `GATEWAY_MCP_PROXY` and `GATEWAY_AGENTS_PROXY` off.
+3. 18.1: endpoint resolution order, `server: mcp/<path>` (worker resolves, local refuses), keychain-only credentials, `status: error` vs `on_provider_error: fail`, timeout chain (DEFAULT 60 s, clamped to 180 s), the call holds its slot.
+4. 18.2: the three frameworks (`claude-code` refused on pools), the three tool sources, `framework: remote` (`noetl` and `a2a`), the budgets with their scope: 32 tool calls and 180 s per child apply only to the worker's hosted loop; elsewhere `max_turns` (DEFAULT 8) bounds the loop. The hosted loop is PARTIAL, not durable, and records `agent.turn` / `agent.tool_call` / `agent.final`. The slot-cost arithmetic (≈ 96 min of child waits + up to 40 min of model calls) is labelled arithmetic from DEFAULTs, NOT_YET_MEASURED.
+5. 18.3 and 18.4: opt-in via `metadata.expose.mcp` / `expose.agent` with a hand-written schema that is the argument allowlist; the protocol surface; sync (250 ms poll, DEFAULT 30 s, max 120 s) and async with the helpers; `kind: Mcp` `spec.serve: true`; cards, task states, poll vs callback (origin allowlist, per-task bearer, best effort, in-process, DEFAULT 15 min deadline); routes are outside the server auth gate (`PUBLIC_BY_DESIGN`) and per-user rules are the gateway's.
+6. 18.5: local, daemon and distributed × the four directions, each cell with its version and gate, the `noetl serve` vs server differences, crossing runtimes, and the TARGET list (cluster → local/daemon calls, orchestrator-driven agent turns, durable callback inbox, streaming/push).
+7. The execution-model rule (no resident agents or MCP servers) is stated as the ai-meta rule, with the places the code bends it.
+8. Every env var, YAML key and endpoint is grep-verifiable in the sibling repos at the versions above; YAML uses only keys of noetl-tools `McpConfig` / `AgentConfig` / `RemoteAgentSpec`, the server's `metadata_extensions`, and shapes from the `noetl/ops` kind tests.
+9. Meets [CH-ALL](#ch-all). Quizzes (`quizzes/ch18-NN.toml`) and any runnable examples follow in their own task on #28.
 
-Sources: ai-meta docs/rfc/interop-topology-and-ai-mcp-playbooks.md; noetl.ai/dsl/resource-model.json (= server orchestrate-core/schema/resource-model.json)
+Sources: `noetl/server` v3.165.5 `src/handlers/mcp_server.rs`, `src/handlers/agent_endpoint.rs`, `src/main.rs`, `tests/auth_gate_wiring.rs`, `orchestrate-core/src/playbook.rs`, `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`; `noetl/tools` v4.7.3 `src/tools/mcp.rs`, `src/tools/agent.rs`, `src/tools/remote_agent.rs`; `noetl/worker` v6.19.2 `src/executor/agent_host.rs`, `src/executor/mcp.rs`, `src/executor/command.rs`; `noetl/cli` v6.4.1 `src/serve/mod.rs`, `src/serve/store.rs`, `src/playbook_runner.rs`, `executor/src/playbook.rs`; `noetl/gateway` v3.22.2 `src/mcp_proxy.rs`, `src/agents_proxy.rs`; `noetl/ops` `7695b1b` `ci/manifests/noetl/agents-mcp-prod/README.md`, `ci/manifests/noetl/interop-config/`, `ci/manifests/noetl/*-prod.yaml`, `ci/kind/agents/`; ai-meta `docs/rfc/interop-topology-and-ai-mcp-playbooks.md` and `docs/rfc/interop-missing-tools-build-plan.md` (design claims), `agents/rules/execution-model.md`
 
 ### CH-19
 

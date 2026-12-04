@@ -548,6 +548,48 @@
       "source": "server v3.165.5 src/config/app.rs:208-218, src/services/await_park.rs:14-29; tools v4.7.3 src/tools/playbook.rs:257-262"
     },
     {
+      "var": "NOETL_WORKER_AGENT_PLAYBOOK_TOOLS",
+      "read_by": "worker",
+      "default": "false",
+      "what": "host the kind: agent loop on the worker so tools: entries bound to playbooks run as child executions; off, such a step is refused before the first model call",
+      "source": "worker v6.19.2 src/executor/agent_host.rs:47, 55-57; src/executor/command.rs:863-867"
+    },
+    {
+      "var": "NOETL_WORKER_COMMAND_TIMEOUT_SECONDS",
+      "read_by": "worker (mcp tool)",
+      "default": "180",
+      "what": "ceiling a kind: mcp request timeout is clamped to; noetl-tools reads it only there",
+      "source": "tools v4.7.3 src/tools/mcp.rs:80, 782-810"
+    },
+    {
+      "var": "NOETL_MCP_KUBERNETES_ENDPOINT",
+      "read_by": "worker, CLI (mcp tool)",
+      "default": "unset",
+      "what": "endpoint of the default MCP server name `kubernetes`; one instance of the NOETL_MCP_<SERVER>_ENDPOINT pattern",
+      "source": "tools v4.7.3 src/tools/mcp.rs:690-735"
+    },
+    {
+      "var": "NOETL_PROVIDER_ERROR_TERMINATES",
+      "read_by": "worker",
+      "default": "false",
+      "what": "fail the step when a provider tool returns status error (or MCP isError); a step's on_provider_error overrides it",
+      "source": "worker v6.19.2 src/executor/command.rs:4261-4270; src/executor/mcp.rs:24-29"
+    },
+    {
+      "var": "GATEWAY_MCP_PROXY",
+      "read_by": "gateway",
+      "default": "false",
+      "what": "mount /noetl/mcp with tools/list filtered to what the user may start and tools/call bound to the user; unset, /noetl/mcp stays on the generic proxy",
+      "source": "gateway v3.22.2 src/mcp_proxy.rs:26, 43-50; src/main.rs:455"
+    },
+    {
+      "var": "GATEWAY_AGENTS_PROXY",
+      "read_by": "gateway",
+      "default": "false",
+      "what": "mount /noetl/agents/* with per-user card filtering, owner-only tasks and admin-only callbacks",
+      "source": "gateway v3.22.2 src/agents_proxy.rs:23, 40-47"
+    },
+    {
       "var": "NOETL_SERVER_ADVANCE_API",
       "read_by": "server",
       "default": "false",

@@ -239,12 +239,15 @@ outline does not document it.
 
 ## Part VI — Interop and Concurrency
 
-**Ch. 18 MCP and Agents** · REAL (18.5 PARTIAL) · P5. Calling MCP
-servers (`kind: mcp`) and agents (`kind: agent`) from playbooks;
-exposing a playbook as an MCP server and as an agent; the interop
-matrix across local, daemon and distributed runtimes; agent limits and
-the slot cost of a long agent step. This is where NoETL meets the AI
-tooling ecosystem.
+**Ch. 18 MCP and Agents** · REAL (18.5 PARTIAL) · P5 · written
+2026-12-04 (quizzes pending). Calling MCP servers (`kind: mcp`) and
+agents (`kind: agent`) from playbooks; exposing a playbook as an MCP
+server and as an agent; the interop matrix across local, daemon and
+distributed runtimes; agent limits and the slot cost of a long agent
+step. Released and on in the reference prod per the `noetl/ops`
+as-built record; playbook-bound agent tools on the cluster are
+released but off (PARTIAL). This is where NoETL meets the AI tooling
+ecosystem.
 
 **Ch. 19 Project: Expose a Playbook as an MCP Tool and Call It from an
 Agent** · REAL · P5. The third project: build a tool and its caller,

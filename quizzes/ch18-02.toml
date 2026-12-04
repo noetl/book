@@ -1,0 +1,59 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which agent framework is deliberately refused on shared cluster worker pools?"""
+prompt.distractors = [
+  "`claude`, because it requires a keychain alias",
+  "`remote`, because workers cannot make HTTP requests",
+  "Both `claude` and `remote`, because only the CLI can host an agent step",
+]
+answer.answer = "`claude-code`, because it uses a locally signed-in Claude Code CLI account."
+context = """The local runtime can run the headless Claude Code CLI, but workers register `AgentTool::for_shared_pool()`, which refuses `framework: claude-code`. Native `claude` and `remote` run on every runtime."""
+id = "485c8ed7-a87c-42b6-a14c-a618bb4b2b55"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """On the reference production path, what bounds an agent that uses only `mcp_servers:` tools?"""
+prompt.distractors = [
+  "A 32-tool-call limit shared by every agent runtime.",
+  "A 180-second timeout for the entire agent step.",
+  "No budget at all; the loop may make unlimited model calls.",
+]
+answer.answer = "`max_turns` bounds model calls; there is no hosted-loop 32-call cap on that path."
+context = """The registry path used in the reference deployment and the CLI loop do not read `NOETL_AGENT_MAX_TOOL_CALLS`. The DEFAULT `max_turns` is 8, while each MCP call also has its own timeout."""
+id = "99ca379b-5a2d-40d4-84fe-e4f748f99dcd"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """With the worker's hosted agent loop enabled at its default tool-call budget, what happens when the model requests call 33?"""
+prompt.distractors = [
+  "The worker starts call 33 and refuses call 34.",
+  "The worker drops call 33 but lets the model produce a final answer.",
+  "The worker starts a fresh agent step with a new 32-call budget.",
+]
+answer.answer = "The worker records `agent.final` with `refused: tool_call_budget`, and the step fails."
+context = """The DEFAULT hosted-loop budget is 32 calls per step. Call 33 is not run; the refusal is recorded in the agent event and terminates the step."""
+id = "7300066d-3d4f-47eb-ad41-9ebe7fc95f43"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A worker dies during turn 4 of its hosted agent loop after two child playbooks have completed. What happens on retry?"""
+prompt.distractors = [
+  "The loop resumes at turn 4 from the recorded `agent.turn` event.",
+  "Only the unfinished child is retried; completed children are reused.",
+  "The step is never retried because agent commands are marked non-repeatable.",
+]
+answer.answer = "The whole step restarts at turn 1, and children that already ran run again."
+context = """The hosted loop lives in one worker command and is not durable. Its events are observations, not a resumable conversation state; an orchestrator-driven resumable loop is still TARGET."""
+id = "c507085f-2928-4604-aa24-32fab7167a00"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What upper-bound slot cost follows from the hosted loop's DEFAULT child and model timeouts?"""
+prompt.distractors = [
+  "32 × 180 seconds = 96 minutes total, because model calls do not hold the slot.",
+  "8 × 300 seconds = 40 minutes total, because child waits release the slot.",
+  "180 seconds total, because the worker command timeout caps the whole loop.",
+]
+answer.answer = "Up to 96 minutes of child waits plus 40 minutes of model calls, about 136 minutes of one held slot."
+context = """The agent step holds its slot for the whole loop. The chapter labels this as arithmetic from DEFAULT values, NOT_YET_MEASURED: 32 × 180 seconds plus 8 × 300 seconds."""
+id = "f6549e78-87fd-443d-9603-ad26e80e2c05"

@@ -10,6 +10,7 @@ not written yet have not added their terms.
 | Term | Meaning | Defined in |
 |---|---|---|
 | active part | The EHDB file being appended to; its records are the unsealed tail until it seals | [13.2](ch13-02-append-log.md) |
+| agent card | The JSON description of a playbook exposed as an agent (`metadata.expose.agent`), served at `/api/agents/cards/{path}`; A2A's fields, not A2A conformance | [18.4](ch18-04-playbook-as-agent.md) |
 | arc | One outgoing transition in `next`, optionally guarded by `when` | [6.1](ch06-01-next-and-routers.md) |
 | await park | An awaiting `kind: playbook` step giving up its worker slot; the server resumes it with the child's result (`NOETL_PLAYBOOK_AWAIT_PARK`, off by default, on in prod) | [22.3](ch22-03-ranked-fixes.md) |
 | back-edge | An arc to a step that has already run; forms a loop bounded only by its `when` | [6.4](ch06-04-back-edges.md) |
@@ -17,6 +18,7 @@ not written yet have not added their terms.
 | blueprint | What a playbook is: control flow and policy, with no resident state between invocations | [3.3](ch03-03-blueprints-and-workers.md) |
 | business catalog | Domain data read by a playbook step from an external store. The `noetl/catalog` repository says it does not hold that data | [16.1](ch16-01-two-catalogs.md) |
 | business data | Domain data in your own stores, touched only by playbook steps | [3.4](ch03-04-two-catalogs.md) |
+| callback origin | A `scheme://host[:port]` an agent task's `callback_url` may target; unlisted (or none set) means the callback is refused and the caller polls | [18.4](ch18-04-playbook-as-agent.md) |
 | catalog dataset | One of `c1`–`c4`, the four EHDB logs `noetl/catalog` appends to, beside ehdb's `d7_catalog` | [16.3](ch16-03-datasets.md) |
 | catalog repository | `noetl/catalog` at git `473b2d5`: internal-object model and API over EHDB, workspace 0.1.0, no release tag, pinned to ehdb v0.4.5 | [16](ch16-00-distributed-catalog.md) |
 | chain store | Each execution's events linked by `prev_event_id`, read by following links | [13.7](ch13-07-chain-store.md) |
@@ -34,17 +36,20 @@ not written yet have not added their terms.
 | event log | An execution's append-only record of everything that happened; state is folded from it | [3.2](ch03-02-event-sourcing.md) |
 | exclusive / inclusive | Routing modes: first matching arc vs every matching arc (default exclusive) | [6.1](ch06-01-next-and-routers.md) |
 | `expect` | An ehgraph conditional commit: the write applies only while the named element versions, and the graph version if given, still hold | [15.4](ch15-04-transactions.md) |
+| exposed playbook | A playbook that opts in with `metadata.expose.mcp` or `expose.agent` and a hand-written input schema; nothing is exposed by default | [18.3](ch18-03-playbook-as-mcp.md) |
 | gated kind | A kind refused unless a server flag turns it on (`agent`, `mcp`) | [5.1](ch05-01-tool-kinds.md) |
 | gateway | The client-facing gatekeeper: authenticates, authorizes, proxies to the server and streams results back | [10.1](ch10-01-gateway.md) |
 | graph version | The monotonic per-namespace head of an ehgraph change log. One committing batch is one version | [15.2](ch15-02-model.md) |
 | hand-off | One dispatch-and-claim round trip between steps; the default path pays two per step (the drive, then the next command) | [22.1](ch22-01-where-time-goes.md) |
 | hop | One `kind: playbook` call; costs a whole child execution | [Ch. 7](ch07-02-what-a-hop-costs.md) |
+| hosted agent loop | The worker driving a `kind: agent` loop itself so playbook-bound tools run as child executions; behind `NOETL_WORKER_AGENT_PLAYBOOK_TOOLS`, off by default | [18.2](ch18-02-kind-agent.md) |
 | internal catalog | NoETL's own objects (playbooks, …) behind `/api/catalog/*` | [3.4](ch03-04-two-catalogs.md) |
 | keychain alias | The name a playbook uses for a credential; resolved by the worker at run time | [4.4](ch04-04-keychain.md) |
 | label | A sub-task's name in a tool list; later items read its result as `{{ <label>.field }}` | [5.2](ch05-02-ordered-tool-list.md) |
 | labeled property graph | ehgraph's model: nodes and directed edges, each with one type and a property map, plus the history of changes | [15.2](ch15-02-model.md) |
 | local runtime | The CLI's in-process interpreter (`noetl run -r local`); a separate implementation from the server | [Ch. 8](ch08-00-local-runtime.md) |
 | manifest | The versioned list of an EHDB store's sealed parts and its retention point | [13.2](ch13-02-append-log.md) |
+| MCP | Model Context Protocol: JSON-RPC 2.0 over HTTP for listing and calling tools. NoETL calls it (`kind: mcp`) and serves it (`/api/mcp`, `noetl serve`) | [Ch. 18](ch18-00-mcp-and-agents.md) |
 | node label | In ehgraph, a node's single type. A different term from a playbook tool-list label | [15.2](ch15-02-model.md) |
 | orchestration pass | The server's evaluation of arcs, triggered by a completion event | [Ch. 6](ch06-00-control-flow.md) |
 | orchestration per step | A step's wall time minus its tool time: the overhead figure the latency work measures | [22.1](ch22-01-where-time-goes.md) |
@@ -73,6 +78,7 @@ not written yet have not added their terms.
 | `task_sequence` | The single command a `tool:` list becomes; runs its sub-tasks in order on one worker | [5.2](ch05-02-ordered-tool-list.md) |
 | template | A `{{ … }}` expression in a string; minijinja on the server, token substitution locally | [4.2](ch04-02-workload-and-templating.md) |
 | tool / kind | What a step runs; `kind` names the tool (`http`, `python`, …) | [Ch. 5](ch05-00-tools.md) |
+| tool source | Where a `kind: agent` model's tools come from: `mcp_servers:`, `agents:`, or `tools:` bound to playbooks | [18.2](ch18-02-kind-agent.md) |
 | unsealed tail | Records in the active part, on the local disk only until it seals | [13.6](ch13-06-durability.md) |
 | workbook | Named, reusable tool definitions a step references with `kind: workbook` | [4.5](ch04-05-workbook.md) |
 | worker-local drive | The worker that completes a step runs the drive pass itself and claims the next same-pool command; off by default, on in prod since 2026-11-15 | [22.1](ch22-01-where-time-goes.md) |

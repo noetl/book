@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """In what order does a `kind: mcp` step resolve its endpoint?"""
+prompt.distractors = [
+  "`NOETL_MCP_URL`, then `endpoint`, then `NOETL_MCP_<SERVER>_ENDPOINT`",
+  "`NOETL_MCP_<SERVER>_ENDPOINT`, then `NOETL_MCP_URL`, then `endpoint`",
+  "The server catalog first, then `NOETL_MCP_URL`, with no step-level override",
+]
+answer.answer = "The step's `endpoint`, then `NOETL_MCP_<SERVER>_ENDPOINT`, then `NOETL_MCP_URL`."
+context = """The first non-empty source wins. On the cluster only, a `server: mcp/<path>` with no endpoint can also be resolved from a catalog `kind: Mcp` resource."""
+id = "0c990b6f-d58d-4c26-b28d-ad4ee1b44955"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """With default worker settings, how long may a `kind: mcp` request with `timeout: 600` wait?"""
+prompt.distractors = [
+  "60 seconds, because the default always replaces a larger step timeout.",
+  "600 seconds, because the step value bypasses the worker ceiling.",
+  "120 seconds, because that is the maximum sync wait for exposed MCP tools.",
+]
+answer.answer = "180 seconds."
+context = """The step's timeout wins the source-selection order, but it is then clamped to `NOETL_WORKER_COMMAND_TIMEOUT_SECONDS`, whose DEFAULT is 180 seconds. The 120-second limit belongs to the inbound server's sync mode."""
+id = "f8397304-4471-4db7-a0e5-80a9030a10ef"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """By default, what does a transport or JSON-RPC error from an MCP provider do to the step?"""
+prompt.distractors = [
+  "It always fails the step immediately.",
+  "It retries until the worker's command timeout expires.",
+  "It cancels the root execution but returns no result object.",
+]
+answer.answer = "It completes the step successfully with a result whose `status` is `\"error\"`."
+context = """Provider errors are data by default so the playbook can decide what they mean. `on_provider_error: fail`, or the enabled process-wide default, changes an error result into a failed step."""
+id = "f80fb780-7e8c-4d51-a5a6-617f19fb2730"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What does `noetl run -r local` do with a step that names `server: mcp/team` but supplies no endpoint?"""
+prompt.distractors = [
+  "It reads the server's catalog and uses the resource's `spec.url`.",
+  "It treats `mcp/team` as a relative URL on localhost.",
+  "It starts the run and waits for the first tool call to discover the endpoint.",
+]
+answer.answer = "It refuses the playbook before the run unless the matching MCP endpoint environment variable is set."
+context = """Catalog resolution for `mcp/<path>` exists on cluster workers. The local runtime cannot read that catalog, so it fails closed before execution unless its own process environment supplies the endpoint."""
+id = "53e96e88-b079-44e5-afd4-0a7c19bfd70d"

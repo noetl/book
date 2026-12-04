@@ -16,10 +16,19 @@ exposes it to later templates under the step's name:
 
 | Write | To get |
 |---|---|
-| `{{ fetch_user.email }}` | the field `email` of step `fetch_user`'s data |
-| `{{ fetch_user.data.email }}` | the same thing (an alias, so both spellings work) |
+| `{{ fetch_user.<field> }}` | the field `<field>` of step `fetch_user`'s data |
+| `{{ fetch_user.data }}` | the data itself, unless the data already has a `data` key, which then wins |
 | `{{ steps.fetch_user }}` | the full envelope, status included |
-| `{{ output.email }}` | inside `fetch_user`'s own `set:` and `next` arcs: its data |
+| `{{ output.<field> }}` | inside `fetch_user`'s own `set:` and `next` arcs: its data |
+
+What "its data" contains depends on the tool kind. An `http` tool's
+data is `{status_code, headers, data, body}`, with the parsed response
+under `data` (and again under `body`)
+(`build_response_data`, `src/tools/http.rs`, tools v4.7.3). So a field
+of the response body is `{{ fetch_user.data.email }}` or
+`{{ output.data.email }}`, and `{{ fetch_user.email }}` is undefined. A
+`rhai` step's data is the value its script returns, so there a field is
+`{{ step.field }}`.
 
 To keep a value as a named variable, use `set:` on the step
 ([4.2](ch04-02-workload-and-templating.md)):
@@ -31,7 +40,7 @@ To keep a value as a named variable, use `set:` on the step
     method: GET
     url: "https://api.example.com/v1/users/{{ workload.user_id }}"
   set:
-    ctx.email: "{{ output.email }}"     # later: {{ email }}
+    ctx.email: "{{ output.data.email }}"   # later: {{ email }}
   next:
     - step: notify
 ```

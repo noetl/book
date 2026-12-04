@@ -84,6 +84,10 @@ refuses such a step **before the run starts**, unless the matching
 `NOETL_MCP_<SERVER>_ENDPOINT` variable is set (`noetl/cli` v6.4.1
 `src/playbook_runner.rs`).
 
+```yaml
+{{#include ../examples/ch18/mcp-catalog-server-refused/playbook.yaml}}
+```
+
 ## Credentials never come from the ambient environment
 
 `auth:` resolves through the keychain on the cluster and through the
@@ -140,3 +144,5 @@ a new root execution, not a child of the calling step. To call a
 playbook on the same server, a `kind: playbook` step
 ([Chapter 7](ch07-00-sub-playbooks.md)) is cheaper and keeps the
 lineage.
+
+{{#quiz ../quizzes/ch18-01.toml}}

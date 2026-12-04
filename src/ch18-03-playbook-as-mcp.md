@@ -192,3 +192,5 @@ and a `callback_url` argument on `tools/call` are TARGET. Today the
 server starts the playbook on its own workers, and a client that cannot
 wait polls the helpers.
 ```
+
+{{#quiz ../quizzes/ch18-03.toml}}

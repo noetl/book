@@ -102,3 +102,5 @@ agent code follows it, and the places where it bends are worth knowing:
 
 [Chapter 19](ch19-00-project-mcp-agent.md) builds one of each: a
 playbook exposed as an MCP tool, and an agent step that calls it.
+
+{{#quiz ../quizzes/ch18-00.toml}}

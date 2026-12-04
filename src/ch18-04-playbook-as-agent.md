@@ -182,3 +182,5 @@ administrators. The reference prod has that proxy **off** per the
 
 Releasing an agent publicly is therefore a decision about the gateway as
 much as about the playbook.
+
+{{#quiz ../quizzes/ch18-04.toml}}

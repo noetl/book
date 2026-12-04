@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which switch mounts the server route that exposes opted-in playbooks at `/api/mcp`?"""
+prompt.distractors = [
+  "`NOETL_TOOL_KIND_MCP=true`",
+  "`GATEWAY_MCP_PROXY=true`",
+  "`NOETL_AGENT_ENDPOINT=true`",
+]
+answer.answer = "`NOETL_MCP_SERVER=true`"
+context = """`NOETL_MCP_SERVER` controls the inbound `/api/mcp` route. `NOETL_TOOL_KIND_MCP` controls outbound `kind: mcp` steps, while `GATEWAY_MCP_PROXY` controls the gateway's `/noetl/mcp` proxy."""
+id = "f7ea9c00-4924-456f-97a6-95ee870d61be"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """On the distributed runtime, what happens if `NOETL_TOOL_KIND_AGENT=true` on the server but `NOETL_WORKER_AGENT_TOOL` is off on the worker?"""
+prompt.distractors = [
+  "The server refuses the playbook at registration as an unknown kind.",
+  "The step runs on any worker because the server gate enables it everywhere.",
+  "The step falls back to the CLI's local runtime.",
+]
+answer.answer = "The playbook registers, but the worker fails the command as an unknown tool."
+context = """A distributed agent step needs both gates: the server gate accepts the kind, and `NOETL_WORKER_AGENT_TOOL` makes the worker register it. The local runtime has no such gates."""
+id = "824a6d3f-2c40-436d-8119-b245d1b1dd9b"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Per the dated reference-production record, what happens when a caller sends a `callback_url` to `/api/agents/send`?"""
+prompt.distractors = [
+  "The server accepts it because `NOETL_AGENT_ENDPOINT` is on.",
+  "The gateway stores it durably until the task finishes.",
+  "The server sends it without checking the destination origin.",
+]
+answer.answer = "The callback is refused because no callback origins are configured, so the caller must poll."
+context = """The agent endpoint is on in the as-built record, but `NOETL_AGENT_CALLBACK_ORIGINS` is unset. An empty origin allowlist refuses every callback URL; polling still works."""
+id = "e284fbf2-7559-4720-b2b5-eda875a7f88e"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """How does `/api/mcp` follow NoETL's rule that playbooks do not become resident MCP servers?"""
+prompt.distractors = [
+  "It starts one MCP process per exposed playbook and keeps it warm.",
+  "It caches the first tool list until the NoETL server restarts.",
+  "It assigns an MCP session id that owns the playbook state between calls.",
+]
+answer.answer = "It is a route on the existing server, rebuilds the tool list from the catalog for each list or call, and starts an ordinary execution for a call."
+context = """No separate MCP process or resident playbook is created. The route issues no MCP session id, re-reads declarations on each request, and treats a tool call as an execution."""
+id = "aa6d308d-cbda-4b33-83ab-7e32ff6443d4"

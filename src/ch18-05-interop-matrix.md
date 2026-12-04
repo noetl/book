@@ -102,3 +102,5 @@ the ops enablement record. The book has not re-run them.
 These are design claims in ai-meta `docs/rfc/interop-topology-and-ai-mcp-playbooks.md`
 and the build plan's status table ("Still TARGET", 2026-11-11). None has
 released code at the versions above.
+
+{{#quiz ../quizzes/ch18-05.toml}}

@@ -210,3 +210,5 @@ GUIDANCE: keep agent steps short. Lower `max_turns` on the step, and
 the two worker budgets on pools that run hosted agents. Work that takes
 minutes belongs in a playbook the agent's caller runs after the agent
 step, not in a tool the agent waits on.
+
+{{#quiz ../quizzes/ch18-02.toml}}

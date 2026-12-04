@@ -19,7 +19,7 @@ this table is stale.
 
 <!-- ledger:start -->
 
-**98 pages written, 85 not yet written** (of 183 in `SUMMARY.md`).
+**104 pages written, 79 not yet written** (of 183 in `SUMMARY.md`).
 
 | Page | Badge | Status | Verified against | Landed |
 |---|---|---|---|---|
@@ -115,12 +115,12 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;Flags and the Fail-Closed Allowlist | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Which Runtimes Can Call Another Instance | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;What Is Still TARGET | TARGET | not written | | |
-| MCP and Agents | REAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;`kind: mcp`: Calling MCP Servers | REAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;`kind: agent`: Agent Steps | REAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;A Playbook as an MCP Server | REAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;A Playbook as an Agent | REAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;The Interop Matrix Across Runtimes | PARTIAL | not written | | |
+| [MCP and Agents](ch18-00-mcp-and-agents.md) | **REAL** | written | server v3.165.5, tools v4.7.3 (agent/MCP sources = v4.7.1, the worker's pin), worker v6.19.2, CLI v6.4.1/v6.4.5, gateway v3.22.2; noetl/ops as-built record `7695b1b`; first-release tags per feature; ai-meta `agents/rules/execution-model.md` (8430d80) | pending (#28) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[`kind: mcp`: Calling MCP Servers](ch18-01-kind-mcp.md) | **REAL** | written | tools v4.7.3 src/tools/mcp.rs; worker v6.19.2 src/executor/mcp.rs and command.rs; server v3.165.5 orchestrate-core/src/playbook.rs; CLI v6.4.1 src/playbook_runner.rs; resource model at server v3.165.5; noetl/ops `7695b1b` | pending (#28) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[`kind: agent`: Agent Steps](ch18-02-kind-agent.md) | **REAL** | written | tools v4.7.3 src/tools/agent.rs and remote_agent.rs; worker v6.19.2 src/executor/agent_host.rs, command.rs, config.rs; CLI v6.4.1 src/playbook_runner.rs; resource model at server v3.165.5; noetl/ops `7695b1b` prod manifests and agents-mcp-prod record | pending (#28) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[A Playbook as an MCP Server](ch18-03-playbook-as-mcp.md) | **REAL** | written | server v3.165.5 src/handlers/mcp_server.rs, src/main.rs, tests/auth_gate_wiring.rs, dsl-manifest.json; gateway v3.22.2 src/mcp_proxy.rs; noetl/ops `7695b1b` interop-config | pending (#28) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[A Playbook as an Agent](ch18-04-playbook-as-agent.md) | **REAL** | written | server v3.165.5 src/handlers/agent_endpoint.rs, src/main.rs, tests/auth_gate_wiring.rs, dsl-manifest.json; gateway v3.22.2 src/agents_proxy.rs; tools v4.7.3 src/tools/remote_agent.rs; noetl/ops `7695b1b` | pending (#28) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[The Interop Matrix Across Runtimes](ch18-05-interop-matrix.md) | **PARTIAL** | written | CLI v6.4.1 src/serve/mod.rs, src/serve/store.rs, src/lib.rs, src/playbook_runner.rs (unchanged in v6.4.5); server v3.165.5; worker v6.19.2; kind and CLI e2e results as reported by their authors (2026-11-10/11) | pending (#28) |
 | Project: Expose a Playbook as an MCP Tool and Call It from an Agent | REAL | not written | | |
 | Coroutines and Structured Concurrency | TARGET | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Concurrency Today: Fan-Out, Fan-In and Its Gaps | REAL | not written | | |

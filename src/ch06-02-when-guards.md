@@ -27,14 +27,16 @@ step it leaves:
     spec: { mode: exclusive }
     arcs:
       - step: done
-        when: "{{ output.state == 'finished' }}"
+        when: "{{ output.data.state == 'finished' }}"
       - step: failed
-        when: "{{ output.state == 'error' }}"
+        when: "{{ output.data.state == 'error' }}"
       - step: wait_and_retry          # default arc: no `when`
 ```
 
 In an arc guard, `output` is the completed step's result data, and
-`{{ check_status.state }}` means the same thing. Everything else a
+`{{ check_status.data.state }}` means the same thing. For an `http` step
+the parsed response is under `data` ([5.3](ch05-03-results-and-references.md)),
+so `{{ output.state }}` would be undefined and the guard false. Everything else a
 template can see ([4.2](ch04-02-workload-and-templating.md)) is
 available too.
 

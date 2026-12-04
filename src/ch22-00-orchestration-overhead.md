@@ -73,3 +73,5 @@ concierge turn that the plan's worked example used, so its "8.69 s →
 It builds on [Chapter 10](ch10-00-distributed-runtime.md) (server,
 workers, bus and pools), [Chapter 13](ch13-00-ehdb.md) (EHDB) and the
 estimating rule in [21.5](ch21-05-estimating.md).
+
+{{#quiz ../quizzes/ch22-00.toml}}

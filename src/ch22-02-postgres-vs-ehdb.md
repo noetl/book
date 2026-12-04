@@ -121,3 +121,5 @@ post-roll replay stall and the reconcile tail. The RFC's estimate of
 [22.3](ch22-03-ranked-fixes.md). It does not remove the hand-offs, the
 claim round trip or the per-event ingest.
 ```
+
+{{#quiz ../quizzes/ch22-02.toml}}

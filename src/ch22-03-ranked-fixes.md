@@ -195,3 +195,5 @@ The plan's per-stage "expected" figures (~0.9 s after Stage 0,
 step) are TARGET. Stages 0 and 1 have measured results, above. Use those.
 Stages 3 and the fused part of 4 have none.
 ```
+
+{{#quiz ../quizzes/ch22-03.toml}}

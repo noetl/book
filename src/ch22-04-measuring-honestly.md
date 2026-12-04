@@ -164,3 +164,5 @@ from a constant in the source was published and then refuted.
 4. Change one thing. Interleave the arms.
 5. Record the server and worker builds, the latency flags in effect and
    the date next to the number.
+
+{{#quiz ../quizzes/ch22-04.toml}}

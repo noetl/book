@@ -179,3 +179,5 @@ Count steps and hops, then pick the per-step figure that matches your
 path (default or local drive), your build and your load. Quote it with
 its date, n and instrument.
 ```
+
+{{#quiz ../quizzes/ch22-01.toml}}

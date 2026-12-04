@@ -1,0 +1,23 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What does the chapter's ~0.95 s per-step figure describe?"""
+prompt.distractors = [
+  "NoETL's current per-step overhead on every production playbook.",
+  "A kind-cluster result for `bench/seq10_noop` after all fixes.",
+  "The TARGET cost of a fully fused deterministic segment.",
+]
+answer.answer = "The p50 orchestration per step for one seven-step concierge turn on prod on 2026-11-02, with n = 4."
+context = """The figure is a dated MEASURED result for one instrument, not a platform-wide constant. The chapter says the concierge turn has not been re-measured since the later fixes."""
+id = "f04dc5c5-a753-4692-95aa-6670e60234fa"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why is the chapter badged PARTIAL?"""
+prompt.distractors = [
+  "None of the latency fixes has shipped yet.",
+  "All fixes are running on prod, but the benchmark sample is too small.",
+  "The fixes run only in the offline local CLI and not in a deployment.",
+]
+answer.answer = "Several measured fixes run on the documented production deployment, while EHDB as the state store and true fused WASM segments remain designs."
+context = """The chapter spans mixed implementation states. Shipped, deployed fixes are REAL, while the state-store and fused-segment designs are TARGET, so the chapter as a whole is PARTIAL."""
+id = "30fb5583-4574-4010-a1d0-4f29dcc8cc1e"

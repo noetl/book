@@ -224,18 +224,36 @@ def appendix_b(manifest, model, pin, links, local):
     kinds = {k["name"]: k for k in manifest.get("tool_kinds", [])}
     prof = {k["kind"]: k for k in model.get("step_kinds", {}).get("kinds", [])}
     local_set = set(local.get("kinds", []))
+
+    def status(k):
+        if k.get("retired"):
+            return "retired"
+        if k.get("gated"):
+            return "gated"
+        if k.get("enabled"):
+            return "live"
+        return ""
+
+    by_status = {}
+    for name, k in kinds.items():
+        by_status.setdefault(status(k), []).append(name)
+    n_live, n_gated, n_retired = (len(by_status.get(x, [])) for x in ("live", "gated", "retired"))
     L = header(
         "Appendix B: Tool Kinds Reference",
         pin, ["dsl-manifest.json", "resource-model.json"],
         [
-            "Every `tool.kind` the server's parser accepts, whether it is on "
-            "by default, how it executes on a worker, how long it holds a "
+            "Every `tool.kind` the server's tool-kind manifest lists, whether "
+            "the server admits it, how it executes on a worker, how long it holds a "
             "worker slot, and its default timeout. Chapter 5 teaches tools.",
             "",
-            "*Parser accepts by default* means the server accepts the kind in a "
-            "playbook with no flag set; whether a given worker can execute it is a "
-            "separate question (see the note below). An empty profile cell means the "
-            "resource model has not profiled that kind.",
+            "The *Status* column says whether the server admits the kind in a "
+            f"playbook: **live** ({n_live} kinds) means it is admitted with no flag "
+            f"set; **gated** ({n_gated}) means it is refused unless the server flag "
+            "in the *Gate* column is on; **retired** "
+            f"({n_retired}) means it is always refused, with no override "
+            "(see [Retired kinds](#retired-kinds)). Whether a given worker can execute "
+            "an admitted kind is a separate question (see the note below). An empty "
+            "profile cell means the resource model has not profiled that kind.",
             "",
             "The **Accepted locally** column is not from the server: it is the local "
             f"runtime's kind list at NoETL CLI **v{local.get('cli_version', '?')}** "
@@ -245,13 +263,14 @@ def appendix_b(manifest, model, pin, links, local):
         ],
     )
     L += ["## Summary", "",
-          "| Kind | Parser accepts by default | Gate | Accepted locally | Local CI evidence | Execution (worker) | Holds a slot | Default timeout |",
+          "| Kind | Status | Gate | Accepted locally | Local CI evidence | Execution (worker) | Holds a slot | Default timeout |",
           "|---|---|---|---|---|---|---|---|"]
     for name in sorted(set(kinds) | set(prof)):
         k = kinds.get(name, {})
         p = prof.get(name, {})
-        en = k.get("enabled")
-        en_s = "yes" if en else ("**no**" if en is False else "?")
+        st = status(k)
+        en_s = {"live": "live", "gated": "**gated** (off by default)",
+                "retired": "**retired** (refused)"}.get(st, "?")
         gate = code(k.get("gate_env")) if k.get("gated") else ""
         to = p.get("timeout") or {}
         if to:
@@ -274,16 +293,38 @@ def appendix_b(manifest, model, pin, links, local):
     sk = model.get("step_kinds", {})
     if sk.get("kinds_note"):
         L += [f"> {esc(sk['kinds_note'])}", ""]
-    for key in ("slot_rule", "no_global_timeout", "retry_config_inert"):
+    for key in ("slot_rule", "no_global_timeout", "retry_config_inert", "tool_retry"):
         r = sk.get(key)
         if isinstance(r, dict):
             L += [f"- **{key.replace('_', ' ')}** ({r.get('label', '')}): "
                   f"{esc(r.get('text'))} *Source: {esc(r.get('source'))}*"]
+    retired = sorted(by_status.get("retired", []))
+    if retired:
+        L += ["", "## Retired kinds", "",
+              "Server **v4.0.0** and later (noetl/server#610) refuse these kinds "
+              "wherever a playbook is admitted: registration and `/api/dsl/validate` "
+              "reject a step that uses one (finding `retired_tool_kind`), and "
+              "`/api/dsl/tools` does not advertise it (it is absent from "
+              "`enabled_tool_kinds`, and the schema's `ToolKind` enum leaves it out). "
+              "No flag re-enables them. They still decode, so catalog entries and "
+              "commands that already name one keep parsing, but no worker registers a "
+              "tool for them, so a step using one could never run.", "",
+              "| Kind | Replacement |", "|---|---|"]
+        for name in retired:
+            L.append(f"| [`{name}`](#{anchor('kind-' + name)}) | "
+                     f"{esc(kinds[name].get('replacement')) or 'none given'} |")
     L += ["", "## Kinds", ""]
     for name in sorted(set(kinds) | set(prof)):
         k = kinds.get(name, {})
         p = prof.get(name, {})
         L += [f"### kind-{name}", "", f"`kind: {name}`", ""]
+        if k.get("retired"):
+            L += ["- **Retired.** Server v4.0.0+ refuses it at admission "
+                  "(registration and `/api/dsl/validate`) with no override, and "
+                  "`/api/dsl/tools` does not advertise it. It still decodes, so old "
+                  "catalog entries parse."]
+            if k.get("replacement"):
+                L += [f"- Replacement: {esc(k['replacement'])}."]
         if k.get("gated"):
             L += [f"- Gated: off unless the server sets {code(k.get('gate_env'))}"
                   + (f" and the worker sets {code(k.get('worker_gate_env'))}" if k.get("worker_gate_env") else "")

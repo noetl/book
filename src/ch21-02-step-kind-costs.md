@@ -5,10 +5,12 @@
 The model profiles the tool kinds whose execution was read in the
 worker and tools code (`step_kinds.kinds`, `as_of` 2026-11-11). For
 each it says how the kind runs, **how long it holds a worker slot**,
-and what timeout applies by default. The rest of the parser's kinds
-(`artifact`, `gateway`, `gcs`, `iterator`, `nats`, `playbooks`,
-`secrets`, `snowflake_transfer`, `workbook`) are listed as not
-profiled; nothing is measured for them.
+and what timeout applies by default. The other live kinds the parser
+accepts (`artifact`, `nats`, `workbook`) are listed as not profiled;
+nothing is measured for them. The six retired kinds (no worker executes
+them) are not profiled either; the tool-kind manifest lists them with
+their replacements ([Appendix B](appendix-02-tool-kinds.md#retired-kinds),
+server v4.1.3).
 
 | Kind | Runs | Holds the slot | Default timeout |
 |---|---|---|---|

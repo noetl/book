@@ -9,7 +9,8 @@ the earlier question: whether NoETL is the right tool at all, compared
 with a program, an existing tool, an AI agent, an MCP server or a
 microservice. Versions: **CLI v6.4.1**,
 **server v3.161.2** (resource model `as_of` 2026-11-11), worker
-v6.15.0.
+v6.15.0. The distributed tool-kind counts in the table are
+**server v4.1.3**.
 
 ## At a glance
 
@@ -17,7 +18,7 @@ v6.15.0.
 |---|---|---|---|
 | **Runs where** | in the CLI process | in a long-running CLI process | on a NoETL server's worker pools |
 | **Started by** | you, once | each message, timer tick or HTTP call | `POST /api/execute`, the gateway, another playbook |
-| **Tool kinds** | 11 local kinds; **no** `python`, `postgres`, `workbook`, …: refused up front ([8.2](ch08-02-local-kinds.md)) | the same as local, unless `--dispatch server` ([9.3](ch09-03-dispatch-to-server.md)) | 19 kinds accepted by default, plus `agent` and `mcp` behind flags; six retired kinds are always refused ([5.1](ch05-01-tool-kinds.md)) |
+| **Tool kinds** | 11 local kinds; **no** `python`, `postgres`, `workbook`, …: refused up front ([8.2](ch08-02-local-kinds.md)) | the same as local, unless `--dispatch server` ([9.3](ch09-03-dispatch-to-server.md)) | 19 kinds accepted by default (server v4.1.3), plus `agent` and `mcp` behind flags; six retired kinds are always refused ([5.1](ch05-01-tool-kinds.md)) |
 | **`loop:`** | runs once ([8.3](ch08-03-local-iteration.md)) | runs once (local runtime) | sequential, parallel, cursor ([6.3](ch06-03-loop.md)) |
 | **Tool lists** | parse error ([5.2](ch05-02-ordered-tool-list.md)) | parse error | one `task_sequence` command ([5.2](ch05-02-ordered-tool-list.md)) |
 | **Passing values** | step `vars:` | step `vars:` | step `set:` ([4.2](ch04-02-workload-and-templating.md)) |

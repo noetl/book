@@ -2,30 +2,47 @@
 
 <span class="status status-real">REAL</span>
 
-The server publishes the list of kinds it accepts in its DSL manifest,
-`orchestrate-core/schema/dsl-manifest.json`. At **server v3.161.2**
-(commit `983e36e`) the manifest lists **27 kinds**. **25** are accepted
-with no flag set, and **2** are gated, off unless the server sets a
-flag:
+The server publishes the list of kinds it knows in its DSL manifest,
+`orchestrate-core/schema/dsl-manifest.json`. At **server v4.1.3**
+(commit `5d1cd6f`, noetl-orchestrate-core 0.2.1) the manifest lists
+**27 kinds**: **19** are accepted with no flag set, **2** are gated (off
+unless the server sets a flag), and **6** are retired (always refused).
 
 | Gated kind | Server flag | Also needs |
 |---|---|---|
-| `agent` | `NOETL_TOOL_KIND_AGENT` | a worker started with `NOETL_WORKER_AGENT_TOOL=true` |
+| `agent` | `NOETL_TOOL_KIND_AGENT` | a worker started with `NOETL_WORKER_AGENT_TOOL=true`; a playbook-bound `tools:` entry also needs `NOETL_WORKER_AGENT_PLAYBOOK_TOOLS=true` on the worker |
 | `mcp` | `NOETL_TOOL_KIND_MCP` | — |
 
-With its flag off, the server refuses a gated kind like any unknown
-kind. [Chapter 18](ch18-00-mcp-and-agents.md) covers both.
+With its flag off, the server refuses a gated kind at registration,
+naming the flag that enables it. [Chapter 18](ch18-00-mcp-and-agents.md)
+covers both.
 
-The 25 kinds accepted by default, grouped by what they do:
+The 19 kinds accepted by default, grouped by what they do:
 
 | Group | Kinds |
 |---|---|
 | Run code | `python`, `shell`, `rhai`, `wasm`, `noop` |
-| Query and move data | `postgres`, `duckdb`, `ducklake`, `snowflake`, `snowflake_transfer`, `transfer`, `gcs`, `artifact` |
-| Call out | `http`, `gateway` |
+| Query and move data | `postgres`, `duckdb`, `ducklake`, `snowflake`, `transfer`, `artifact` |
+| Call out | `http` |
 | Run on Kubernetes | `script` (a Job the worker polls), `container` (a Job that calls back) |
-| Compose | `playbook`, `playbooks`, `iterator`, `workbook`, `task_sequence` |
-| Messaging and secrets | `nats`, `subscription`, `secrets` |
+| Compose | `playbook`, `workbook`, `task_sequence` |
+| Messaging | `nats`, `subscription` |
+
+Server **v4.0.0** and later refuse six **retired** kinds. No worker
+ever registered a tool for them, so a step using one could not run.
+Registration and `/api/dsl/validate` reject them with no override, and
+`/api/dsl/tools` does not advertise them. They still decode, so a
+catalog entry that names one still parses. The manifest gives each a
+replacement:
+
+| Retired kind | Use instead |
+|---|---|
+| `iterator` | `loop:` on the step ([Ch. 6.3](ch06-03-loop.md)) |
+| `playbooks` | `kind: playbook` |
+| `secrets` | a `keychain:` entry ([Ch. 4.4](ch04-04-keychain.md)) |
+| `snowflake_transfer` | `kind: transfer` |
+| `gateway` | `kind: http` |
+| `gcs` | no worker implements it; no direct replacement |
 
 **Accepted** means the server's parser takes the kind. Whether a given
 worker can run it is a separate question. The manifest says so

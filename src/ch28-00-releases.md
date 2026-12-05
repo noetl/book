@@ -119,7 +119,7 @@ The book follows its own advice:
 | Pin | What it fixes |
 |---|---|
 | `examples/NOETL_CLI_VERSION` (`6.4.1`) | the CLI that CI downloads, checksum-verified, to run every example |
-| `tools/SERVER_SCHEMA_PIN` (server `v3.161.2`, commit `983e36e`) | the server the generated appendices come from |
+| `tools/SERVER_SCHEMA_PIN` (server `v4.1.3`, commit `5d1cd6f`) | the server the generated appendices come from |
 
 Every REAL page names the release its claims were checked against.
 Bumping a pin is a reviewed change: the generated diff shows what moved.

@@ -6,7 +6,7 @@
      change the generator or the pin (tools/SERVER_SCHEMA_PIN) and regenerate. -->
 
 ```admonish note title="Generated"
-Generated from `noetl/server` **v3.161.2** (commit `983e36e3ec4c`, 2026-11-12), files `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
+Generated from `noetl/server` **v4.1.3** (commit `5d1cd6fdbe33`, 2026-12-04), files `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
 ```
 
 The flags and environment variables the DSL artifacts name: the gates on tool kinds and DSL features, and the limits a worker reads, followed by the runtime flags the chapters cite. It is **not** every environment variable the server and worker read.
@@ -149,7 +149,7 @@ Variables the server, worker, gateway or CLI read that the DSL artifacts do not 
 | `NOETL_TLS_KEY` | server | none | server private key for HTTPS | server v3.161.2 src/tls.rs:48 | [31.0](ch31-00-credentials.md) |
 | `NOETL_WARM_ORCHESTRATE_PLUGIN` | worker | unset = warm on pools that drive (state builder, materializer or local drive on) | compile system/orchestrate at boot, before claiming | worker v6.19.2 src/worker.rs:1214-1237 | [22.3](ch22-03-ranked-fixes.md) |
 | `NOETL_WASM_RESOLVE_TTL_MS` | worker | 0 | reuse a WASM module's (path, version) to digest resolution for this many ms; 0 resolves on every dispatch | worker v6.19.2 src/plugin.rs:1138-1155; first released v6.18.0 | [22.3](ch22-03-ranked-fixes.md) |
-| `NOETL_WORKER_AGENT_PLAYBOOK_TOOLS` | worker | false | host the kind: agent loop on the worker so tools: entries bound to playbooks run as child executions; off, such a step is refused before the first model call | worker v6.19.2 src/executor/agent_host.rs:47, 55-57; src/executor/command.rs:863-867 | [18.0](ch18-00-mcp-and-agents.md), [18.2](ch18-02-kind-agent.md), [18.5](ch18-05-interop-matrix.md) |
+| `NOETL_WORKER_AGENT_PLAYBOOK_TOOLS` | worker | false | host the kind: agent loop on the worker so tools: entries bound to playbooks run as child executions; off, such a step is refused before the first model call | worker v6.19.2 src/executor/agent_host.rs:47, 55-57; src/executor/command.rs:863-867 | [5.1](ch05-01-tool-kinds.md), [18.0](ch18-00-mcp-and-agents.md), [18.2](ch18-02-kind-agent.md), [18.5](ch18-05-interop-matrix.md) |
 | `NOETL_WORKER_COMMAND_TIMEOUT_SECONDS` | worker (mcp tool) | 180 | ceiling a kind: mcp request timeout is clamped to; noetl-tools reads it only there | tools v4.7.3 src/tools/mcp.rs:80, 782-810 | [18.1](ch18-01-kind-mcp.md) |
 | `NOETL_WORKER_DRAIN_TIMEOUT_SECS` | worker | 150 (20 on a writer host) | how long a SIGTERM'd worker waits for in-flight commands before exiting; 0 abandons them at once | worker v6.15.0 src/worker.rs:1139-1162 | [21.3](ch21-03-limits.md), [29.0](ch29-00-rollout-rollback.md) |
 | `NOETL_WORKER_FUSE_LIFECYCLE` | worker | false | send one in-process tool's call.done and command.completed in one POST /api/events/seq; other step shapes keep per-event writes | worker v6.19.2 src/executor/command.rs:4113-4128; first released v6.19.0 (needs server >= v3.165.0) | [22.3](ch22-03-ranked-fixes.md) |

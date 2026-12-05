@@ -44,10 +44,12 @@ replacement:
 | `gateway` | `kind: http` |
 | `gcs` | no worker implements it; no direct replacement |
 
-**Accepted** means the server's parser takes the kind. Whether a given
-worker can run it is a separate question. The manifest says so
-itself: "Which kinds a live worker can execute is reported by workers
-… and is not known to this process."
+**Accepted** means the server admits the kind: it is advertised, and a
+playbook that uses it can be registered. That is not the same as
+decoding — a retired kind still parses, but it is not accepted.
+Whether a given worker can run an admitted kind is a separate
+question. The manifest says so itself: "Which kinds a live worker can
+execute is reported by workers … and is not known to this process."
 
 [Appendix B](appendix-02-tool-kinds.md) is generated from the manifest
 and the resource model. For every kind it gives how a worker executes

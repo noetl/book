@@ -614,7 +614,7 @@ Sources: `noetl/catalog` `473b2d5` (README, `docs/wiki/Home.md`, `design/catalog
 
 ### CH-17
 
-**Cross-Instance Execution: Run It on B** · Badge **PARTIAL** · Phase **P5** · Issue [#27](https://github.com/noetl/book/issues/27) · Specified 2026-12-01 (outline + samples); 17.0, 17.2 and 17.3 written
+**Cross-Instance Execution: Run It on B** · Badge **PARTIAL** · Phase **P5** · Issue [#27](https://github.com/noetl/book/issues/27) · Specified 2026-12-01 (outline + samples); 17.0, 17.2 and 17.3 written; 17.1 written 2026-12-06 at server v4.9.0
 
 Files: `src/ch17-*.md`. Sections: 17.0 opener; 17.1 instance identity and the peer registry; 17.2 `remote: import` vs `remote: delegate`; 17.3 pins across instances; 17.4 flags and the fail-closed allowlist; 17.5 which runtimes can call another instance; 17.6 what is still TARGET (badge TARGET).
 
@@ -627,6 +627,7 @@ Acceptance criteria:
 5. TARGET gaps listed in 17.6: push completion from B, cross-instance cancel (B keeps running), clock alignment, the ehgraph A-call → B-execution edge, batch delegation (422); the CLI and `serve` refuse remote references by name (17.5).
 6. Every env var, YAML key and endpoint is grep-verifiable in the sibling repos at the versions above; YAML uses only `PlaybookConfig` fields from noetl-tools and the DSL manifest's `remote_execution` `step_keys`.
 7. Meets [CH-ALL](#ch-all) for the written sections. Quizzes (`quizzes/ch17-NN.toml`), the Appendix E row and the flag citations follow in their own tasks; the full chapter stays on #27.
+8. 17.1 (scope change 2026-12-06): instance identity, the gate, the registry routes and the task board, plus the server v4.5.0–v4.8.1 instance slices, tied to their PRs: durable inbox (`NOETL_INSTANCE_STORE=postgres`, v4.5.0, server#567), enrollment tokens (`NOETL_INSTANCE_TRUST=enroll`, v4.7.0, server#568) and push delivery (`NOETL_INSTANCE_PUSH`, v4.8.0, server#569), each off by default; and registry readers filtered through `gate.is_trusted` (v4.8.1, server#635), which has no switch and applies whenever the registry is mounted. Code facts at `noetl/server` v4.9.0 (`added5b`). Push delivery is stated as distinct from `remote: delegate` completion (still TARGET in 17.6).
 
 Sources: `noetl/server` v3.165.5 `src/services/catalog_remote.rs`, `src/services/catalog_cas.rs`, `src/services/catalog_peer.rs`, `src/handlers/execute.rs`, `src/instances/{identity,gate,mod}.rs`, `orchestrate-core/schema/dsl-manifest.json`; `noetl/tools` v4.7.3 `src/tools/playbook.rs`; `noetl/worker` v6.15.0 and v6.19.2 `Cargo.toml`; `noetl/cli` v6.4.5 `src/playbook_runner.rs`; `noetl/ops` `7695b1b` `ci/kind/e2e_catalog_remote_exec.sh`, `ci/kind/catalog/remote/`, `ci/manifests/noetl/server-rust-embedded-sts-prod.yaml`, `ci/manifests/noetl/latency-prod/README.md`; ai-meta `docs/rfc/distributed-playbook-catalog.md` §4–§5, §11, §12 (design claim); ai-meta `docs/rfc/interop-missing-tools-build-plan.md` (item 9)
 

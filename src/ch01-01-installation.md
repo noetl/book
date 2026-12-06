@@ -22,6 +22,16 @@ are tested against it. The table above was taken on 2026-11-14, at
 v6.4.0; the only change in v6.4.1 is the local `sink` fix
 ([8.2](ch08-02-local-kinds.md)).
 
+```admonish note title="Running a server too? Pin its image tag"
+This page installs the CLI only. If you also run the server image,
+use an explicit version such as `ghcr.io/noetl/server:4.9.0`: version
+tags from 4.4.1 on are multi-arch (`linux/amd64` and `linux/arm64`).
+Do not rely on `:latest`. It lagged on 3.165.5 until 2026-12-06
+11:32 AM PT, when it was moved to 4.9.0; it is not updated by every
+release
+([Chapter 28](ch28-00-releases.md#pin-the-server-image-tag-not-latest)).
+```
+
 ## APT (Debian / Ubuntu)
 
 ```console

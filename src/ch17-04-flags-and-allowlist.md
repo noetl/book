@@ -15,3 +15,16 @@
 > every peer execute is refused, and a `peer/…` path is never served
 > onward. Flags are strict `"true"`. Facts from `noetl/server`
 > `src/services/catalog_remote.rs` at v3.165.5.
+>
+> Since server v4.7.0 the allowlist is not the only way in:
+> `NOETL_INSTANCE_TRUST=enroll` trusts ids enrolled with a token
+> (default one use, configurable up to 100) as well, and since v4.8.1
+> the catalog peer lookup skips a peer that is not trusted now. Those,
+> and the other instance flags added in v4.5.0–v4.8.0
+> (`NOETL_INSTANCE_STORE`, `NOETL_INSTANCE_PUSH`,
+> `NOETL_INSTANCE_PUSH_ORIGINS`, `NOETL_INSTANCE_PUSH_CONCURRENCY`),
+> are listed in [17.1](ch17-01-instance-registry.md#the-flags-in-one-place),
+> checked at server v4.9.0. The durable inbox, enrollment and push
+> features are off by default; the v4.8.1 filter is on whenever the
+> registry is mounted. `NOETL_INSTANCE_PUSH_CONCURRENCY` defaults to 32
+> when push is on.

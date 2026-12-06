@@ -124,6 +124,32 @@ The book follows its own advice:
 Every REAL page names the release its claims were checked against.
 Bumping a pin is a reviewed change: the generated diff shows what moved.
 
+## Pin the server image tag, not `:latest`
+
+The same rule holds for the images you deploy. Server images are
+published as `ghcr.io/noetl/server:<version>`, and from **4.4.1** on,
+each version tag is a multi-arch manifest for `linux/amd64` and
+`linux/arm64` (4.5.0 through 4.9.0 included).
+
+```admonish warning title="Pin a version; do not rely on :latest"
+`ghcr.io/noetl/server:latest` is only moved when a release or a later
+`assemble-multiarch-manifest` run opts in (`MOVE_LATEST=true`);
+`release.yml` (`publish-manifest`, read at v4.9.0) otherwise leaves it
+alone. It lagged on **3.165.5** until 2026-12-06 11:32 AM PT
+(America/Los_Angeles), when assemble run 47691988956 moved it to
+**4.9.0**. Pin an explicit version, for example
+`ghcr.io/noetl/server:4.9.0`, and in production roll by digest
+([27.3](ch27-03-deploy-by-digest.md)).
+```
+
+Server releases 4.5.0 to 4.9.0 were cut on 2026-12-05 and 2026-12-06
+(America/Los_Angeles). The durable inbox, enrollment and push delivery
+are off by default; the v4.8.1 trust filter applies whenever the
+registry is on ([17.1](ch17-01-instance-registry.md)). Compiled rhai
+needs a Cargo feature the server binary does not enable
+([23.1](ch23-01-purity.md)), and 4.9.0 changed no flag's value
+([10.2](ch10-02-server.md#how-a-default-off-flag-is-read-v490)).
+
 ## Check your understanding
 
 {{#quiz ../quizzes/ch28-00.toml}}

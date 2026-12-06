@@ -6,12 +6,12 @@
      change the generator or the pin (tools/SERVER_SCHEMA_PIN) and regenerate. -->
 
 ```admonish note title="Generated"
-Generated from `noetl/server` **v3.161.2** (commit `983e36e3ec4c`, 2026-11-12), file `orchestrate-core/schema/playbook.schema.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
+Generated from `noetl/server` **v4.1.3** (commit `5d1cd6fdbe33`, 2026-12-04), file `orchestrate-core/schema/playbook.schema.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
 ```
 
 Every key of a NoETL playbook (`https://noetl.ai/schema/v2/playbook.schema.json`), as the grammar defines it. Chapters 4–6 teach these keys; the *Taught in* column links to the chapter.
 
-> NoETL playbook grammar (noetl.io/v2), generated from the Rust authoring types in noetl-orchestrate-core 0.1.0. Permissive like the parser (unknown keys are not rejected); `tool.kind` is closed to the kinds this server accepts. Semantic rules (a `start` step, unique step names, existing `next` targets) are enforced by the server's validator, not by this schema.
+> NoETL playbook grammar (noetl.io/v2), generated from the Rust authoring types in noetl-orchestrate-core 0.2.1. Permissive like the parser (unknown keys are not rejected); `tool.kind` is closed to the kinds this server accepts. Semantic rules (a `start` step, unique step names, existing `next` targets) are enforced by the shared validator (noetl-orchestrate-core `parse`, used by the server and the CLI), not by this schema.
 
 ## Top-level keys
 
@@ -56,7 +56,7 @@ Taught in [Ch. 6.3](ch06-03-loop.md).
 
 ### EvalCondition
 
-Eval condition for per-task flow control. Evaluated after each tool execution.
+Eval condition (deprecated and inert: part of `tool.eval`, which no runtime evaluates; use a task's `spec.policy.rules` instead).
 
 Taught in [Ch. 6.5](ch06-05-errors-timeouts-retries.md).
 
@@ -192,13 +192,13 @@ Taught in [Ch. 6.1](ch06-01-next-and-routers.md).
 
 ### NextRouter
 
-Canonical v10 next router format with spec and arcs.
+Canonical v10 next router format with spec and arcs. A map with `step` but no `arcs` is refused (with or without `spec`): write a single target as `next: \[{step: end}\]` or `next: {arcs: \[{step: end}\]}`.
 
 Taught in [Ch. 6.1](ch06-01-next-and-routers.md).
 
 | Key | Type | Required | Default | Description | Taught in |
 |---|---|---|---|---|---|
-| `arcs` | array of NextArc |  | `[]` | List of arcs (outgoing transitions). | [Ch. 6.1](ch06-01-next-and-routers.md) |
+| `arcs` | array of NextArc |  | `[]` | List of arcs (outgoing transitions). Optional: a missing `arcs` is an empty router, unless the map has `step` (then it is rejected). | [Ch. 6.1](ch06-01-next-and-routers.md) |
 | `spec` | NextRouterSpec \| null |  |  | Router specification (mode: exclusive/inclusive). | [Ch. 6.1](ch06-01-next-and-routers.md) |
 
 ### NextRouterSpec
@@ -213,7 +213,7 @@ Taught in [Ch. 6.1](ch06-01-next-and-routers.md).
 
 ### NextSpec
 
-Next step specification - supports multiple formats for compatibility.
+Next step specification - supports multiple formats for compatibility: a step name, a list of step names, a list of `{ step, when?, args? }` targets, or a router map `{ spec?, arcs? }`. A router with no `arcs` is an empty router (it dispatches nothing), except a map with `step` and no `arcs`, which is rejected. A list is never read as a router.
 
 Taught in [Ch. 6.1](ch06-01-next-and-routers.md).
 
@@ -222,7 +222,7 @@ One of:
 - array of CanonicalNextTarget: List of step targets with optional `when` (legacy canonical): a sequence of `{ step, when?, args? }` maps.
 - array of string: List of bare step names.
 - string: Single step name.
-- NextRouter: Canonical v10 router format: `{ spec: { mode: ... }, arcs: \[...\] }` — a map. Declared last so a sequence never deserializes into it positionally (see the type-level note above).
+- NextRouter: Canonical v10 router format: `{ spec: { mode: ... }, arcs: \[...\] }` (a map).
 
 ### PipelineItem
 
@@ -297,7 +297,7 @@ Taught in [Ch. 5.1](ch05-01-tool-kinds.md).
 
 One of:
 
-- "http" \| "postgres" \| "duckdb" \| "ducklake" \| "python" \| "workbook" \| "playbook" \| "playbooks" \| "secrets" \| "iterator" \| "container" \| "script" \| "snowflake" \| "transfer" \| "snowflake_transfer" \| "gcs" \| "gateway" \| "nats" \| "shell" \| "artifact" \| "noop" \| "task_sequence" \| "rhai"
+- "http" \| "postgres" \| "duckdb" \| "ducklake" \| "python" \| "workbook" \| "playbook" \| "container" \| "script" \| "snowflake" \| "transfer" \| "nats" \| "shell" \| "artifact" \| "noop" \| "task_sequence" \| "rhai"
 - "subscription": Bounded-drain message subscription poll (NATS / Pub/Sub / Kafka). noetl/ai-meta#90 Phase 1 — dispatched generically by the worker through the noetl-tools registry; the server only needs to accept the kind so playbook validation passes.
 - "wasm": Compiled WASM plug-in (noetl/ai-meta#105). The step's tool carries `plugin: { path, version, entry? }` and an optional `input` (the server canonicalises it to `args`, which becomes the plug-in's input bytes as JSON). `path` is a string, `version` an integer, `entry` the guest export to call (default `run`). The server only accepts the kind; the worker's `wasm-plugin` dispatcher loads the module from the catalog, runs it and flushes its capability intents.
 
@@ -314,7 +314,7 @@ Taught in [Ch. 5.1](ch05-01-tool-kinds.md).
 | `code` | string \| null |  |  | Python code (for python tool). | [Ch. 5.1](ch05-01-tool-kinds.md) |
 | `command` | any |  |  | Command for the tool runtime. | [Ch. 5.1](ch05-01-tool-kinds.md) |
 | `connection` | string \| null |  |  | Connection string or credential reference. | [Ch. 5.1](ch05-01-tool-kinds.md) |
-| `eval` | array of EvalEntry \| null |  |  | Tool-level flow control (canonical format). Evaluated after tool execution. | [Ch. 6.5](ch06-05-errors-timeouts-retries.md) |
+| `eval` | array of EvalEntry \| null |  |  | Deprecated and inert: validated, but no runtime evaluates it, so its conditions, retries, jumps and `set_vars` have no effect. Use a task's `spec.policy.rules` inside a tool pipeline instead. | [Ch. 6.5](ch06-05-errors-timeouts-retries.md) |
 | `headers` | map of string \| null |  |  | HTTP headers. | [Ch. 5.1](ch05-01-tool-kinds.md) |
 | `kind` | ToolKind | yes |  | Tool type. Authored, so flag-gated kinds are refused while their flag is off (`ToolKindGates`). | [Ch. 5.1](ch05-01-tool-kinds.md) |
 | `libs` | any |  |  | Libraries/dependencies. | [Ch. 5.1](ch05-01-tool-kinds.md) |

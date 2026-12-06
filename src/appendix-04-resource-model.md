@@ -6,12 +6,12 @@
      change the generator or the pin (tools/SERVER_SCHEMA_PIN) and regenerate. -->
 
 ```admonish note title="Generated"
-Generated from `noetl/server` **v3.161.2** (commit `983e36e3ec4c`, 2026-11-12), file `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
+Generated from `noetl/server` **v4.1.3** (commit `5d1cd6fdbe33`, 2026-12-04), file `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
 ```
 
 The NoETL resource model: what a playbook costs in time, worker slots, memory, fuel and tool calls, with every figure labelled. The same file is published at `noetl.ai/dsl/resource-model.json`. Chapter 21 explains how to use it.
 
-Model version **1**, figures as of **2026-11-11**. Purpose: Plan a playbook's time, slots, fuel, memory and tool calls before running it, then measure the run and refine.
+Model version **2**, figures as of **2026-11-11**. Purpose: Plan a playbook's time, slots, fuel, memory and tool calls before running it, then measure the run and refine.
 
 ```admonish warning title="Read this first"
 - Latency on NoETL is dominated by orchestration per step, not by the work a step does. Count steps and sub-playbook hops before estimating anything else.

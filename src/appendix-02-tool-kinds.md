@@ -6,56 +6,70 @@
      change the generator or the pin (tools/SERVER_SCHEMA_PIN) and regenerate. -->
 
 ```admonish note title="Generated"
-Generated from `noetl/server` **v3.161.2** (commit `983e36e3ec4c`, 2026-11-12), files `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
+Generated from `noetl/server` **v4.1.3** (commit `5d1cd6fdbe33`, 2026-12-04), files `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
 ```
 
-Every `tool.kind` the server's parser accepts, whether it is on by default, how it executes on a worker, how long it holds a worker slot, and its default timeout. Chapter 5 teaches tools.
+Every `tool.kind` the server's tool-kind manifest lists, whether the server admits it, how it executes on a worker, how long it holds a worker slot, and its default timeout. Chapter 5 teaches tools.
 
-*Parser accepts by default* means the server accepts the kind in a playbook with no flag set; whether a given worker can execute it is a separate question (see the note below). An empty profile cell means the resource model has not profiled that kind.
+The *Status* column says whether the server admits the kind in a playbook: **live** (19 kinds) means it is admitted with no flag set; **gated** (2) means it is refused unless the server flag in the *Gate* column is on; **retired** (6) means it is always refused, with no override (see [Retired kinds](#retired-kinds)). Whether a given worker can execute an admitted kind is a separate question (see the note below). An empty profile cell means the resource model has not profiled that kind.
 
 The **Accepted locally** column is not from the server: it is the local runtime's kind list at NoETL CLI **v6.4.1** (the `Tool` enum in noetl/cli executor/src/playbook.rs plus the `noop` pass-through in src/playbook_runner.rs (`NOOP_KINDS`); any other kind is refused before the first step runs (`reject_unsupported_kinds`)). Chapter 8 covers the local runtime.
 
-> Kinds the parser accepts. Which kinds a live worker can execute is reported by workers (RFC dsl-knowledge-base Phase 3) and is not known to this process.
+> enabled_tool_kinds is the default admission/advertised set: live kinds whose feature gate (if any) is on; retired kinds are excluded and always refused at registration. Execution decoding still accepts retired variants. Which kinds a live worker can execute is reported by workers (RFC dsl-knowledge-base Phase 3) and is not known to this process.
 
 ## Summary
 
-| Kind | Parser accepts by default | Gate | Accepted locally | Local CI evidence | Execution (worker) | Holds a slot | Default timeout |
+| Kind | Status | Gate | Accepted locally | Local CI evidence | Execution (worker) | Holds a slot | Default timeout |
 |---|---|---|---|---|---|---|---|
-| [`agent`](#kind-agent) | **no** | `NOETL_TOOL_KIND_AGENT` | yes |  | in-process loop; every model call is a remote HTTP request; mcp_servers / agents entries are answered inside the loop | the whole loop, including every model call and every awaited playbook-bound child | 300 s (DEFAULT) |
-| [`artifact`](#kind-artifact) | yes |  | no |  |  |  |  |
-| [`container`](#kind-container) | yes |  | no |  | remote Kubernetes Job; returns at once with a pending callback | no: the slot is freed after the Job is created (the callback pattern) | none (DEFAULT) |
-| [`duckdb`](#kind-duckdb) | yes |  | yes |  | in-process (spawn_blocking) | whole query | none (DEFAULT) |
-| [`ducklake`](#kind-ducklake) | yes |  | no |  |  |  |  |
-| [`gateway`](#kind-gateway) | yes |  | no |  |  |  |  |
-| [`gcs`](#kind-gcs) | yes |  | no |  |  |  |  |
-| [`http`](#kind-http) | yes |  | yes |  | in-process (reqwest) | whole request | 30 s (DEFAULT) |
-| [`iterator`](#kind-iterator) | yes |  | no |  |  |  |  |
-| [`mcp`](#kind-mcp) | **no** | `NOETL_TOOL_KIND_MCP` | yes |  | remote JSON-RPC over HTTP | whole call | 60 s (DEFAULT), `NOETL_MCP_REQUEST_TIMEOUT_SECONDS` |
-| [`nats`](#kind-nats) | yes |  | no |  |  |  |  |
-| [`noop`](#kind-noop) | yes |  | yes | examples/ch04/step-order (runs) | in-process | briefly; it still pays the per-step orchestration cost |  |
-| [`playbook`](#kind-playbook) | yes |  | yes |  | remote: POST /api/execute starts a separate child execution on whatever pool its steps target | only for the start request by default (async: returns {status, execution_id}); with return_result: true or return_step the parent's slot is held, polling every 2 s, until the child finishes | 30 s (DEFAULT) |
-| [`playbooks`](#kind-playbooks) | yes |  | no |  |  |  |  |
-| [`postgres`](#kind-postgres) | yes |  | no | examples/ch08/postgres-refused (refused) | in-process (deadpool-postgres, a pool per connection string) | whole query | none (DEFAULT) |
-| [`python`](#kind-python) | yes |  | no | examples/ch08/python-refused (refused) | subprocess | whole run | none (DEFAULT) |
-| [`rhai`](#kind-rhai) | yes |  | yes | examples/ch04/anatomy (runs) | in-process (spawn_blocking) | whole script | none (DEFAULT) |
-| [`script`](#kind-script) | yes |  | no |  | remote Kubernetes Job, polled inline every 2 s | until the Job finishes | 600 s (DEFAULT) |
-| [`secrets`](#kind-secrets) | yes |  | no |  |  |  |  |
-| [`shell`](#kind-shell) | yes |  | yes | examples/ch01/hello (runs, `cmds:`) | subprocess | whole run | none (DEFAULT) |
-| [`snowflake`](#kind-snowflake) | yes |  | no |  | remote REST | whole statement | 60 s (DEFAULT) |
-| [`snowflake_transfer`](#kind-snowflake-transfer) | yes |  | no |  |  |  |  |
-| [`subscription`](#kind-subscription) | yes |  | no |  | in-process bounded drain (nats / pubsub / kafka / timer) | one bounded drain | 1000 ms (DEFAULT) |
-| [`task_sequence`](#kind-task-sequence) | yes |  | no |  | in-process; runs its sub-tasks in order through a fresh default registry (so no worker mcp override and no agent) | all sub-tasks | none (DEFAULT) |
-| [`transfer`](#kind-transfer) | yes |  | no |  | in-process (snowflake / postgres / http / duckdb) | whole transfer | none (DEFAULT) |
-| [`wasm`](#kind-wasm) | yes |  | no |  | in-process (wasmtime); one module runs at a time per worker process (the dispatcher sits behind a mutex) | whole invocation, plus any wait for the per-process wasm lock | 30000 ms (DEFAULT), `NOETL_WASM_TIMEOUT_MS` |
-| [`workbook`](#kind-workbook) | yes |  | no | examples/ch08/workbook-refused (refused) |  |  |  |
+| [`agent`](#kind-agent) | **gated** (off by default) | `NOETL_TOOL_KIND_AGENT` | yes |  | in-process loop; every model call is a remote HTTP request; mcp_servers / agents entries are answered inside the loop | the whole loop, including every model call and every awaited playbook-bound child | 300 s (DEFAULT) |
+| [`artifact`](#kind-artifact) | live |  | no |  |  |  |  |
+| [`container`](#kind-container) | live |  | no |  | remote Kubernetes Job; returns at once with a pending callback | no: the slot is freed after the Job is created (the callback pattern) | none (DEFAULT) |
+| [`duckdb`](#kind-duckdb) | live |  | yes |  | in-process (spawn_blocking) | whole query | none (DEFAULT) |
+| [`ducklake`](#kind-ducklake) | live |  | no |  |  |  |  |
+| [`gateway`](#kind-gateway) | **retired** (refused) |  | no |  |  |  |  |
+| [`gcs`](#kind-gcs) | **retired** (refused) |  | no |  |  |  |  |
+| [`http`](#kind-http) | live |  | yes |  | in-process (reqwest) | whole request | 30 s (DEFAULT) |
+| [`iterator`](#kind-iterator) | **retired** (refused) |  | no |  |  |  |  |
+| [`mcp`](#kind-mcp) | **gated** (off by default) | `NOETL_TOOL_KIND_MCP` | yes |  | remote JSON-RPC over HTTP | whole call | 60 s (DEFAULT), `NOETL_MCP_REQUEST_TIMEOUT_SECONDS` |
+| [`nats`](#kind-nats) | live |  | no |  |  |  |  |
+| [`noop`](#kind-noop) | live |  | yes | examples/ch04/step-order (runs) | in-process | briefly; it still pays the per-step orchestration cost |  |
+| [`playbook`](#kind-playbook) | live |  | yes |  | remote: POST /api/execute starts a separate child execution on whatever pool its steps target | only for the start request by default (async: returns {status, execution_id}); with return_result: true or return_step the parent's slot is held, polling every 2 s, until the child finishes | 30 s (DEFAULT) |
+| [`playbooks`](#kind-playbooks) | **retired** (refused) |  | no |  |  |  |  |
+| [`postgres`](#kind-postgres) | live |  | no | examples/ch08/postgres-refused (refused) | in-process (deadpool-postgres, a pool per connection string) | whole query | none (DEFAULT) |
+| [`python`](#kind-python) | live |  | no | examples/ch08/python-refused (refused) | subprocess | whole run | none (DEFAULT) |
+| [`rhai`](#kind-rhai) | live |  | yes | examples/ch04/anatomy (runs) | in-process (spawn_blocking) | whole script | none (DEFAULT) |
+| [`script`](#kind-script) | live |  | no |  | remote Kubernetes Job, polled inline every 2 s | until the Job finishes | 600 s (DEFAULT) |
+| [`secrets`](#kind-secrets) | **retired** (refused) |  | no |  |  |  |  |
+| [`shell`](#kind-shell) | live |  | yes | examples/ch01/hello (runs, `cmds:`) | subprocess | whole run | none (DEFAULT) |
+| [`snowflake`](#kind-snowflake) | live |  | no |  | remote REST | whole statement | 60 s (DEFAULT) |
+| [`snowflake_transfer`](#kind-snowflake_transfer) | **retired** (refused) |  | no |  |  |  |  |
+| [`subscription`](#kind-subscription) | live |  | no |  | in-process bounded drain (nats / pubsub / kafka / timer) | one bounded drain | 1000 ms (DEFAULT) |
+| [`task_sequence`](#kind-task_sequence) | live |  | no |  | in-process; runs its sub-tasks in order through a fresh default registry (so no worker mcp override and no agent) | all sub-tasks | none (DEFAULT) |
+| [`transfer`](#kind-transfer) | live |  | no |  | in-process (snowflake / postgres / http / duckdb) | whole transfer | none (DEFAULT) |
+| [`wasm`](#kind-wasm) | live |  | no |  | in-process (wasmtime); one module runs at a time per worker process (the dispatcher sits behind a mutex) | whole invocation, plus any wait for the per-process wasm lock | 30000 ms (DEFAULT), `NOETL_WASM_TIMEOUT_MS` |
+| [`workbook`](#kind-workbook) | live |  | no | examples/ch08/workbook-refused (refused) |  |  |  |
 
 Kinds the local runtime accepts that the server's parser does not: `auth`, `provider`, `sink`.
 
-> Profiled: the kinds whose execution was read in the worker and tools code. Also accepted by the parser and not profiled here: artifact, gateway, gcs, iterator, nats, playbooks, secrets, snowflake_transfer, workbook (see the tool-kind manifest); nothing is measured for them.
+> Profiled: the kinds whose execution was read in the worker and tools code. Also accepted by the parser and not profiled here: artifact, nats, workbook (see the tool-kind manifest); nothing is measured for them. Retired kinds (no worker executes them) are not profiled; the manifest lists them with their replacements.
 
 - **slot rule** (DEFAULT): Every command holds one worker slot from claim until its tool returns, including case evaluation and its lifecycle event emits; a slot is released early only on a failed or refused claim. Waiting inside a tool (an awaited sub-playbook, a polled Kubernetes Job, an LLM call) keeps the slot. *Source: noetl/worker@d1c9584 src/worker.rs:748-754, 848-897 (permit moved into the spawned task)*
 - **no global timeout** (DEFAULT): The worker sets no wall-clock timeout per command. A step is bounded only by its own tool's timeout; kinds listed with timeout none can hold a slot indefinitely unless the step sets one. *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/registry.rs:241-259*
-- **retry config inert** (DEFAULT): ToolConfig.retry (max_retries 3, 500 ms initial, x2, 10 s max) is parsed but no executor applies it; do not budget for automatic tool retries. *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/registry.rs:36-68*
+- **retry config inert** (DEFAULT): DEPRECATED key: read tool_retry. Despite this key's name, a tool's retry: block is no longer inert: the tools registry applies it (noetl-tools >= the release carrying noetl/tools#127; older workers parse it but run the tool once), and the server validates its shape at registration. Budget retried steps as described under tool_retry. *Source: noetl/tools#127 src/retry.rs (RetryConfig::from_value; newer than the v4.6.0 noetl/worker pins)*
+- **tool retry** (DEFAULT): A tool's retry: block is applied by the tools registry (noetl-tools >= the release carrying noetl/tools#127; older workers parse it but run the tool once). The server validates its shape at registration and in /api/dsl/validate: retry: must be a mapping (not true or an integer) with keys max_retries \| max_attempts (max_attempts = total runs), initial_delay_ms \| initial_delay \| backoff_seconds \| numeric backoff (seconds), backoff strategy (exponential, linear, fixed), max_delay_ms \| max_delay (seconds), backoff_multiplier (>= 1), retry_on_status (HTTP codes), retry_on (timeout, http, database, io, process, execution, connection, connection_error); at most one key per \| group, the same rules noetl-tools applies. The worker caps max_retries at 10 and max_delay at 60 s. retry: is refused on kind playbook and agent (it would dispatch a second child execution) and warned on append-mode transfer (a retry after a partial write duplicates rows). Budget each retried step as up to max_attempts full tool runs plus backoff, all holding the slot. *Source: noetl/tools#127 src/retry.rs (RetryConfig::from_value; newer than the v4.6.0 noetl/worker pins)*
+
+## Retired kinds
+
+Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a playbook is admitted: registration and `/api/dsl/validate` reject a step that uses one (finding `retired_tool_kind`), and `/api/dsl/tools` does not advertise it (it is absent from `enabled_tool_kinds`, and the schema's `ToolKind` enum leaves it out). No flag re-enables them. They still decode, so catalog entries and commands that already name one keep parsing, but no worker registers a tool for them, so a step using one could never run.
+
+| Kind | Replacement |
+|---|---|
+| [`gateway`](#kind-gateway) | use `kind: http` |
+| [`gcs`](#kind-gcs) | no worker implements it; no direct replacement |
+| [`iterator`](#kind-iterator) | use `loop:` on the step |
+| [`playbooks`](#kind-playbooks) | use `kind: playbook` |
+| [`secrets`](#kind-secrets) | use a `keychain:` entry |
+| [`snowflake_transfer`](#kind-snowflake_transfer) | use `kind: transfer` |
 
 ## Kinds
 
@@ -109,9 +123,15 @@ Kinds the local runtime accepts that the server's parser does not: `auth`, `prov
 
 `kind: gateway`
 
+- **Retired.** Server v4.0.0+ refuses it at admission (registration and `/api/dsl/validate`) with no override, and `/api/dsl/tools` does not advertise it. It still decodes, so old catalog entries parse.
+- Replacement: use `kind: http`.
+
 ### kind-gcs
 
 `kind: gcs`
+
+- **Retired.** Server v4.0.0+ refuses it at admission (registration and `/api/dsl/validate`) with no override, and `/api/dsl/tools` does not advertise it. It still decodes, so old catalog entries parse.
+- Replacement: no worker implements it; no direct replacement.
 
 ### kind-http
 
@@ -127,6 +147,9 @@ Kinds the local runtime accepts that the server's parser does not: `auth`, `prov
 ### kind-iterator
 
 `kind: iterator`
+
+- **Retired.** Server v4.0.0+ refuses it at admission (registration and `/api/dsl/validate`) with no override, and `/api/dsl/tools` does not advertise it. It still decodes, so old catalog entries parse.
+- Replacement: use `loop:` on the step.
 
 ### kind-mcp
 
@@ -169,6 +192,9 @@ Kinds the local runtime accepts that the server's parser does not: `auth`, `prov
 
 `kind: playbooks`
 
+- **Retired.** Server v4.0.0+ refuses it at admission (registration and `/api/dsl/validate`) with no override, and `/api/dsl/tools` does not advertise it. It still decodes, so old catalog entries parse.
+- Replacement: use `kind: playbook`.
+
 ### kind-postgres
 
 `kind: postgres`
@@ -210,6 +236,9 @@ Kinds the local runtime accepts that the server's parser does not: `auth`, `prov
 
 `kind: secrets`
 
+- **Retired.** Server v4.0.0+ refuses it at admission (registration and `/api/dsl/validate`) with no override, and `/api/dsl/tools` does not advertise it. It still decodes, so old catalog entries parse.
+- Replacement: use a `keychain:` entry.
+
 ### kind-shell
 
 `kind: shell`
@@ -230,6 +259,9 @@ Kinds the local runtime accepts that the server's parser does not: `auth`, `prov
 ### kind-snowflake_transfer
 
 `kind: snowflake_transfer`
+
+- **Retired.** Server v4.0.0+ refuses it at admission (registration and `/api/dsl/validate`) with no override, and `/api/dsl/tools` does not advertise it. It still decodes, so old catalog entries parse.
+- Replacement: use `kind: transfer`.
 
 ### kind-subscription
 

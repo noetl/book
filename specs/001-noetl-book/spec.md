@@ -42,7 +42,7 @@ required except where a page says so.
 
 Answered by the authoring agent from code and public sources, under the owner's grant of autonomy (book#51); each answer cites what it was checked against.
 
-- Q: At which releases are Ch. 10's REAL claims verified? → A: server v3.161.2 (the `tools/SERVER_SCHEMA_PIN` commit), worker v6.15.0, gateway v3.22.1. A later release is cited only where it changes a claim.
+- Q: At which releases are Ch. 10's REAL claims verified? → A: server v3.161.2 (commit `983e36e3ec4c`, the `tools/SERVER_SCHEMA_PIN` commit at the time; the pin moved to v4.1.3 in book#122 for the appendices only), worker v6.15.0, gateway v3.22.1. A later release is cited only where it changes a claim.
 - Q: Where do Ch. 10's deployment numbers come from? → A: the DEPLOYED entries of the public resource model, with its `as_of` date. Committed `noetl/ops` manifests are not evidence of what runs: the resource model records that the committed system-pool ScaledObject is not on the cluster.
 - Q: What may a T-05 trace be made from? → A: only a captured event log of one real execution on a stack running tagged releases, with internal identifiers scrubbed. No hand-written or synthetic logs.
 - Q: Must T-05 fold in the browser with WASM? → A: Not in the first iteration. It folds at build time with the same orchestrate-core crate at the server pin; CI re-folds and fails if stale. That is the same reducer, so correctness is unchanged.

@@ -23,9 +23,10 @@ A step's `tool` is one of two things:
 - **an ordered list of tools**, run one after another as a single unit
   of work ([5.2](ch05-02-ordered-tool-list.md)).
 
-Three facts shape everything in this chapter. They are checked at
-server v3.161.2, worker v6.15.0 and tools v4.6.0, the tool library
-that worker version uses:
+Three facts shape everything in this chapter. Facts 1 and 2 are
+checked at server v3.161.2, worker v6.15.0 and tools v4.6.0, the tool
+library that worker version uses. Fact 3 is checked at tools v6.0.2,
+worker v7.0.2 and server v4.10.0:
 
 1. **A step holds one worker slot from the moment it is claimed until
    its tool returns.** Waiting inside a tool keeps the slot: an awaited
@@ -34,10 +35,19 @@ that worker version uses:
 2. **The worker sets no wall-clock timeout on a command.** A step is
    bounded only by its own tool's timeout, and several kinds have
    none by default (`step_kinds.no_global_timeout`, DEFAULT).
-3. **Tools do not retry by themselves.** A retry configuration exists
-   in the tool library, but no executor applies it
-   (`step_kinds.retry_config_inert`, DEFAULT). Section
-   [6.5](ch06-05-errors-timeouts-retries.md) covers what *does* retry.
+3. **A tool's own retry loop runs only if it has a `retry:` block, and
+   only on a newer worker.** (A sub-task of a tool list can also be
+   re-run by `spec.policy.rules` with `do: retry`; see
+   [5.2](ch05-02-ordered-tool-list.md) and
+   [6.5](ch06-05-errors-timeouts-retries.md).) The tools registry applies `retry:` from noetl-tools
+   v5.0.0 (noetl/tools#127), which worker v7.0.0 and later carry.
+   Kinds `playbook` and `agent` still run once, and worker v7 sends
+   `kind: wasm` to its plug-in host instead of the registry, so `retry:`
+   on a `wasm` tool is not applied either (`src/executor/command.rs`).
+   Older workers parse it and run the tool once (resource model
+   `tool_retry`, DEFAULT; the old key `retry_config_inert` is kept as a
+   deprecated alias, server v4.10.0). Section
+   [6.5](ch06-05-errors-timeouts-retries.md) covers what retries.
 
 ## Check your understanding
 

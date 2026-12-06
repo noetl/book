@@ -24,12 +24,12 @@ id = "f4a5d9a7-e985-473e-af77-15f3af517a6c"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """A step sets `retry: {max_retries: 3}` in its tool config. How many times is the tool retried on failure?"""
+prompt.prompt = """An `http` step sets `retry: {max_retries: 3}` and runs on worker v7.0.2 with the default retry budget. Every call returns HTTP 503 at once. How many times is it retried?"""
 prompt.distractors = [
-  "Three, with exponential backoff from 500 ms.",
+  "Zero: `ToolConfig.retry` is parsed but never applied.",
   "Three, immediately.",
   "Once, then the step fails.",
 ]
-answer.answer = "Zero: `ToolConfig.retry` is parsed but no executor applies it."
-context = """`step_kinds.retry_config_inert`, tools v4.6.0 `src/registry.rs:36-68`."""
+answer.answer = "Three, after waits of 500 ms, 1 s and 2 s, all inside one command that holds the slot."
+context = """Worker v7.0.2 pins noetl-tools 6.0.2, which carries noetl/tools#127: `ToolRegistry::execute` applies `retry:` (`src/retry.rs`, defaults 500 ms doubling, capped at 10 s; 503 is a default retry status). The waits total 3.5 s, well inside the 60 s default budget. Kinds `playbook`, `agent` and `wasm` would run once; workers on noetl-tools 4.x parse `retry:` and run the tool once (`step_kinds.tool_retry`)."""
 id = "15844495-35b9-4f16-aaa3-787762f50e56"

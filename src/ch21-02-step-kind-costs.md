@@ -39,11 +39,17 @@ the per-kind citations are in [Appendix B](appendix-02-tool-kinds.md).)
   command" (`step_kinds.no_global_timeout`, tools v4.6.0
   `src/registry.rs:241-259`). A kind with no default timeout can hold a
   slot indefinitely unless the step sets one.
-- **The tool retry config is inert.** `ToolConfig.retry` is parsed but
-  no executor applies it (`step_kinds.retry_config_inert`). Do not
-  budget for automatic retries ([6.5](ch06-05-errors-timeouts-retries.md)).
-  This is true for workers on noetl-tools v4.6.0; newer noetl-tools
-  (noetl/tools#127) applies `retry:` (see `tool_retry` in
+- **A tool `retry:` block multiplies the slot time.** From noetl-tools
+  v5.0.0 (noetl/tools#127; worker v7.0.0 and later pin v6.0.2) the
+  tools registry applies `retry:`, with every attempt and backoff wait
+  inside one command that holds the slot. Budget up to
+  `max_retries + 1` runs (capped at 11) plus backoff; the retry loop
+  stops starting attempts after `NOETL_TOOL_RETRY_BUDGET_MS`, 60 s by
+  default. Kinds `playbook` and `agent` run once, and so does `wasm`,
+  which worker v7 sends to its plug-in host instead of the registry
+  (worker v7.0.2 `src/executor/command.rs`). Workers on
+  noetl-tools 4.x parse `retry:` and run the tool once
+  (`step_kinds.tool_retry`; [6.5](ch06-05-errors-timeouts-retries.md),
   [Appendix B](appendix-02-tool-kinds.md)).
 
 ## What has been measured

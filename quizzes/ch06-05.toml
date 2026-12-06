@@ -9,24 +9,26 @@ prompt.distractors = [
 answer.answer = "Nothing: neither key has a reader in the server, worker or tools."
 context = """
 Both are parsed into `StepSpec` and never consulted. Retries that work are
-`spec.policy.rules` inside a tool list; timeouts that work are each tool's own
+`spec.policy.rules` inside a tool list and, from noetl-tools v5.0.0, a tool's
+own `retry:` block; timeouts that work are each tool's own
 (`timeout_seconds`, http's 30 s default).
 """
 id = "264b2a08-eb82-481a-9a7b-058970206be5"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = "Which mechanism actually retries work at these versions?"
+prompt.prompt = "Which of these does NOT retry failed work?"
 prompt.distractors = [
-  "`tool.eval` with `do: retry`.",
-  "The tool library's `retry` config (3 tries, x2 backoff).",
-  "`spec.on_error: retry`.",
+  "`spec.policy.rules` with `do: retry` on a sub-task of a tool list.",
+  "A tool's own `retry:` block, on worker v7.0.0 or later.",
+  "A back-edge with a counter that you write.",
 ]
-answer.answer = "`spec.policy.rules` with `do: retry` on a sub-task of a tool list, or a back-edge you write."
+answer.answer = "`tool.eval` with `do: retry`."
 context = """
 task_sequence evaluates policy rules after each sub-task (default 3 attempts,
-1.0 s delay). `tool.eval` is validated and copied into the command but no
-worker code reads it; the library retry config is inert.
+1.0 s delay). From noetl-tools v5.0.0 (worker v7.0.0 and later) the tools
+registry applies a tool's `retry:` block; older workers run the tool once.
+`tool.eval` is validated and copied into the command but no worker code reads it.
 """
 id = "c2ec3c54-ddde-452e-ba44-225c2f1e36a1"
 

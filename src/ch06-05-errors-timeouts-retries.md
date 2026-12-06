@@ -6,22 +6,25 @@ This page is **PARTIAL** because most of the error-handling keys in the
 grammar are parsed and then ignored. The grammar describes more than
 the engine does. The table below separates the two, checked at
 **server v3.161.2**, **worker v6.15.0** and **tools v4.6.0** by
-searching for every reader of each key.
+searching for every reader of each key. The tool-level `retry:` row is
+newer: it is checked at **tools v6.0.2** and **worker v7.0.2**.
 
 | Key | In the grammar | Applied? |
 |---|---|---|
 | `spec.on_error` (`fail` / `continue` / `retry`) | yes (`StepSpec`) | **no**: no reader in server, worker or tools |
 | `spec.timeout` (`"30s"`, `"5m"`) | yes (`StepSpec`) | **no**: no reader; step commands carry no timeout |
 | `tool.eval` (`continue` / `retry` / `break` / `jump` / `fail`, with `attempts`, `backoff`, `delay`) | yes; the validator checks the action names | **no**: copied into the command, and no worker or tool reads it |
-| the tool library's `retry` setting | — | **no**: "parsed but no executor applies it" (resource model `retry_config_inert`) |
+| a tool's own `retry:` block | yes (`ToolConfig.retry`) | **yes**, from noetl-tools v5.0.0 (worker v7.0.0 and later), except kinds `playbook`, `agent` and, on a worker, `wasm`; older workers parse it and run the tool once. [Below](#a-tools-own-retry-block). |
 | `spec.policy.rules` on a sub-task of a **tool list** | yes | **yes**: inside `task_sequence` only |
 | a tool's own `timeout_seconds` | per kind | **yes**, for the kinds that read it |
 
 ```admonish myth
-"Set `spec.on_error: retry` (or `retry:`) and NoETL will retry a failed
-step." Nothing does that at these versions. `on_error`, `spec.timeout`
-and `tool.eval` are accepted, validated in part, and then never
-consulted. A failed step fails.
+"Set `spec.on_error: retry` and NoETL will retry a failed step."
+Nothing does that at these versions. `on_error`, `spec.timeout` and
+`tool.eval` are accepted, validated in part, and then never consulted.
+A failed step fails. A tool's own `retry:` block re-runs the **tool**
+inside one command; it does not re-run the step or follow any `next`
+arc.
 ```
 
 ## What does retry: policy rules in a tool list
@@ -57,9 +60,83 @@ tool:
 - When no rule matches, an error means `fail` and success means
   `continue`.
 
-To retry a single tool this way, make it a one-item tool list. To
-retry a whole step, use a back-edge with a counter
-([6.4](ch06-04-back-edges.md)).
+To retry a single tool this way, make it a one-item tool list, or give
+the tool its own `retry:` block (next section). To retry a whole step,
+use a back-edge with a counter ([6.4](ch06-04-back-edges.md)).
+
+## A tool's own retry: block
+
+**REAL** in released software: noetl/tools#127 is first in
+**noetl-tools v5.0.0**, and worker **v7.0.0**, **v7.0.2** and **v7.0.3** pin
+`noetl-tools = "=6.0.2"`. Worker v6.0.0 through v6.19.3 pin
+noetl-tools 4.x (4.0.1 to 4.7.1): they parse `retry:` and run the tool
+once. Earlier workers (v5, noetl-tools 2.x) also predate the retry
+engine.
+
+```yaml
+- step: fetch_report
+  tool:
+    kind: http
+    method: GET
+    url: https://api.example.com/v1/report
+    retry: { max_attempts: 3 }
+```
+
+At tools v6.0.2 (`src/retry.rs`, `src/registry.rs`):
+
+- `ToolRegistry::execute` runs the tool once with no `retry:`, and
+  re-runs it with backoff on a retryable failure when there is one.
+  The defaults are 3 retries, 500 ms doubling, capped at 10 s, and HTTP
+  statuses 429, 502, 503 and 504.
+- Retryable errors are `Http`, `Database`, `Io`, `Process`,
+  `ExecutionFailed` and `Timeout`. A `Configuration` error is not
+  retried. `retry_on:` narrows the error classes;
+  `retry_on_status:` replaces the default status list, so it can also
+  widen it (for example, by adding 500).
+- The older shapes (`max_attempts`, `backoff_seconds`, numeric
+  `backoff`, and so on) are normalised. An unknown key, two keys for the
+  same setting, or a bad value is a `Configuration` error, not a silent
+  default.
+- `max_retries` is capped at 10 and `max_delay_ms` at 60 000, with a
+  warning.
+- One retry loop has a budget, `NOETL_TOOL_RETRY_BUDGET_MS` (alias
+  `NOETL_TOOL_RETRY_MAX_TOTAL_MS`), 60 000 ms by default. After it is
+  spent, no new attempt starts. The budget does not cancel an attempt
+  that is already running.
+- Kinds `playbook` and `agent` run once, with a warning, because a retry
+  would start a second child execution. The server's resource model at
+  v4.10.0 (`tool_retry`) says it refuses `retry:` on those kinds at
+  registration, and warns on append-mode `transfer`.
+- Kind `wasm` is not covered on the worker. Worker v7.0.0 to v7.0.3
+  build the `wasm-plugin` feature by default and send `kind: wasm` to
+  the plug-in host (`dispatch_wasm`), not to the registry, so its
+  `retry:` is never read (worker v7.0.2 `src/executor/command.rs`). The
+  server does not refuse `retry:` on `wasm` at v4.10.0
+  (`src/services/catalog.rs`, `RETRY_CHILD_KINDS`); the tool runs once.
+- Sub-tasks of a tool list are covered: `task_sequence` moves each
+  sub-task's `retry:` into its `ToolConfig` and runs it through the same
+  registry.
+- The local runtime is covered from **CLI v9.0.0**. At CLI v9.2.1
+  (`src/playbook_runner.rs`, `executor/src/tools_bridge.rs`) the step's
+  `retry:` block goes to `dispatch_with_retry`, which runs the tool
+  through `ToolRegistry::execute`, the same engine the worker uses. The
+  CLI has no retry loop of its own. This covers `shell`, `http`,
+  `duckdb`, `rhai`, `provider` and `mcp`. For a `shell` step with a
+  `cmds:` list, each command is its own registry call with its own retry
+  loop and budget: a failing command is retried alone, and the commands
+  before it are not re-run. CLI v8.0.x already pins
+  `noetl-tools = "6"` but calls each tool's `execute` directly, so it
+  never retries. CLI v5.0.0 through v7.0.0 resolve a
+  noetl-tools 4.x release (4.7.3 in the v7.0.0 lock file, 4.4.0 in
+  v6.0.0's), so they run the tool once. Still-older CLIs resolve
+  noetl-tools 2.x or 3.x (2.8.7 at v4.0.0, 3.27.0 at v4.23.4), which
+  also predate the retry engine, and run the tool once too.
+
+Every attempt and every backoff wait happens inside one command, so the
+step holds its worker slot for all of them. Budget a retried step as up
+to `max_retries + 1` full tool runs plus the waits. This retry is
+separate from `spec.policy.rules`, which runs after the retries are
+used up, and from step-level re-runs through `next` arcs and back-edges.
 
 ## Timeouts
 

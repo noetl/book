@@ -42,6 +42,9 @@ the per-kind citations are in [Appendix B](appendix-02-tool-kinds.md).)
 - **The tool retry config is inert.** `ToolConfig.retry` is parsed but
   no executor applies it (`step_kinds.retry_config_inert`). Do not
   budget for automatic retries ([6.5](ch06-05-errors-timeouts-retries.md)).
+  This is true for workers on noetl-tools v4.6.0; newer noetl-tools
+  (noetl/tools#127) applies `retry:` (see `tool_retry` in
+  [Appendix B](appendix-02-tool-kinds.md)).
 
 ## What has been measured
 

@@ -42,9 +42,9 @@ The **Accepted locally** column is not from the server: it is the local runtime'
 | [`secrets`](#kind-secrets) | **retired** (refused) |  | no |  |  |  |  |
 | [`shell`](#kind-shell) | live |  | yes | examples/ch01/hello (runs, `cmds:`) | subprocess | whole run | none (DEFAULT) |
 | [`snowflake`](#kind-snowflake) | live |  | no |  | remote REST | whole statement | 60 s (DEFAULT) |
-| [`snowflake_transfer`](#kind-snowflake-transfer) | **retired** (refused) |  | no |  |  |  |  |
+| [`snowflake_transfer`](#kind-snowflake_transfer) | **retired** (refused) |  | no |  |  |  |  |
 | [`subscription`](#kind-subscription) | live |  | no |  | in-process bounded drain (nats / pubsub / kafka / timer) | one bounded drain | 1000 ms (DEFAULT) |
-| [`task_sequence`](#kind-task-sequence) | live |  | no |  | in-process; runs its sub-tasks in order through a fresh default registry (so no worker mcp override and no agent) | all sub-tasks | none (DEFAULT) |
+| [`task_sequence`](#kind-task_sequence) | live |  | no |  | in-process; runs its sub-tasks in order through a fresh default registry (so no worker mcp override and no agent) | all sub-tasks | none (DEFAULT) |
 | [`transfer`](#kind-transfer) | live |  | no |  | in-process (snowflake / postgres / http / duckdb) | whole transfer | none (DEFAULT) |
 | [`wasm`](#kind-wasm) | live |  | no |  | in-process (wasmtime); one module runs at a time per worker process (the dispatcher sits behind a mutex) | whole invocation, plus any wait for the per-process wasm lock | 30000 ms (DEFAULT), `NOETL_WASM_TIMEOUT_MS` |
 | [`workbook`](#kind-workbook) | live |  | no | examples/ch08/workbook-refused (refused) |  |  |  |
@@ -69,7 +69,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 | [`iterator`](#kind-iterator) | use `loop:` on the step |
 | [`playbooks`](#kind-playbooks) | use `kind: playbook` |
 | [`secrets`](#kind-secrets) | use a `keychain:` entry |
-| [`snowflake_transfer`](#kind-snowflake-transfer) | use `kind: transfer` |
+| [`snowflake_transfer`](#kind-snowflake_transfer) | use `kind: transfer` |
 
 ## Kinds
 

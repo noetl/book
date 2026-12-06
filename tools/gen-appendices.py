@@ -121,7 +121,8 @@ def first_para(text):
 
 
 def anchor(name):
-    return name.lower().replace("_", "-").replace(".", "-")
+    # mdbook keeps `_` in heading ids (`### kind-task_sequence` -> `#kind-task_sequence`).
+    return name.lower().replace(".", "-")
 
 
 def header(title, pin, sources, intro):

@@ -13,3 +13,9 @@
 > `dedup`; a delegated await never parks its worker slot; no idempotent
 > delegation (B does not dedupe by origin call id, so a retried call can
 > run twice, 17.2).
+>
+> Server v4.8.0's push delivery does not close the first gap. It pushes
+> a *new task* from the instance task board to a `reach: push`
+> instance ([17.1](ch17-01-instance-registry.md#push-delivery-v480-server569));
+> it does not push a delegated execution's completion from B to A.
+> Checked at server v4.9.0.

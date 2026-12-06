@@ -61,8 +61,8 @@
       "var": "NOETL_INTERNAL_API_TOKEN",
       "read_by": "server, worker, gateway, catalog",
       "default": "unset",
-      "what": "bearer for internal routes; the gateway's push ingress is refused without it; catalog 473b2d5 returns 503 on a write when it is unset or blank",
-      "source": "server v3.161.2 src/auth_gate.rs:47; gateway v3.22.1 src/main.rs:419-434; noetl/catalog 473b2d5 crates/catalog-api/src/lib.rs:41-68, src/main.rs:16-21"
+      "what": "bearer for internal routes; the gateway's push ingress is refused without it; catalog 473b2d5 returns 503 on a write when it is unset or blank; since server v4.7.0 the instance-enrollment admin routes (mint, list, revoke) require it as a bearer in every gate mode, and NOETL_INSTANCE_TRUST=enroll refuses to start without it",
+      "source": "server v3.161.2 src/auth_gate.rs:47; server v4.9.0 src/instances/mod.rs:1992-2004, 2190-2209; gateway v3.22.1 src/main.rs:419-434; noetl/catalog 473b2d5 crates/catalog-api/src/lib.rs:41-68, src/main.rs:16-21"
     },
     {
       "var": "NOETL_COMMAND_BUS",
@@ -186,9 +186,9 @@
     {
       "var": "NOETL_CHAIN_ADVANCE",
       "read_by": "server",
-      "default": "off (same allow-list)",
+      "default": "off (same allow-list; an OffFlag with the shared parse since v4.9.0)",
       "what": "advance each execution's chain head as events arrive",
-      "source": "server v3.161.2 src/chain_advance.rs:47"
+      "source": "server v3.161.2 src/chain_advance.rs:47; server v4.9.0 src/env_flag.rs (CHAIN_ADVANCE)"
     },
     {
       "var": "NOETL_CHAIN_SOURCE",
@@ -228,9 +228,9 @@
     {
       "var": "NOETL_EHDB_FLOOR_EXACT",
       "read_by": "server",
-      "default": "off",
+      "default": "off (1/true/yes/on enables; an OffFlag with the shared parse since v4.9.0)",
       "what": "confirm the prune-floor holder with an exact read, so a bloom false positive cannot pin the floor",
-      "source": "server v3.161.2 src/services/event_archive.rs:2059, 2428-2440"
+      "source": "server v3.161.2 src/services/event_archive.rs:2059, 2428-2440; server v4.9.0 src/env_flag.rs (EHDB_FLOOR_EXACT)"
     },
     {
       "var": "NOETL_EHDB_SEAL_MAX_AGE_MS",
@@ -320,8 +320,8 @@
       "var": "NOETL_INTERNAL_AUTH_MODE",
       "read_by": "server",
       "default": "shadow",
-      "what": "bearer gate on internal and credential routes: shadow counts, only `enforce` rejects",
-      "source": "server v3.161.2 src/auth_gate.rs:25-93"
+      "what": "bearer gate on internal and credential routes: shadow counts, only `enforce` rejects; since server v4.7.0 NOETL_INSTANCE_TRUST=enroll refuses to start unless it is `enforce`",
+      "source": "server v3.161.2 src/auth_gate.rs:25-93; server v4.9.0 src/instances/mod.rs:1992-2004"
     },
     {
       "var": "NOETL_SECRET_AUDIT_REQUIRED",
@@ -524,14 +524,56 @@
       "read_by": "server",
       "default": "false (only exact `true` enables it)",
       "what": "mount the signed instance registry and operator listing and expose its state to catalog discovery",
-      "source": "server v3.165.5 src/instances/mod.rs:34-38, 73-81, 682-704"
+      "source": "server v3.165.5 src/instances/mod.rs:34-38, 73-81, 682-704; server v4.9.0 src/instances/mod.rs:84, 148-150 (strict, not the v4.9.0 shared parse)"
     },
     {
       "var": "NOETL_INSTANCE_TRUST",
       "read_by": "server",
       "default": "allowlist",
-      "what": "instance admission mode; only `open` accepts every valid signer, otherwise the trusted-id allowlist applies",
-      "source": "server v3.165.5 src/instances/gate.rs:16-20, 32-59"
+      "what": "instance admission mode; `open` accepts every valid signer (development only); `enroll` (v4.7.0) adds ids enrolled with a token (default one use, up to 100 uses) to the allowlist and needs NOETL_INTERNAL_AUTH_MODE=enforce plus NOETL_INTERNAL_API_TOKEN; anything else is the allowlist",
+      "source": "server v3.165.5 src/instances/gate.rs:16-20, 32-59; server v4.9.0 src/instances/gate.rs:17, 41-56, 170-193, src/instances/enroll.rs"
+    },
+    {
+      "var": "NOETL_INSTANCE_AUDIENCE",
+      "read_by": "server",
+      "default": "noetl",
+      "what": "the audience every signed instance request must name, so a request signed for one control plane is refused by another",
+      "source": "server v4.9.0 src/instances/gate.rs:23, 182-185"
+    },
+    {
+      "var": "NOETL_INSTANCE_SKEW_SECS",
+      "read_by": "server",
+      "default": "120 (1-3600 accepted)",
+      "what": "allowed clock skew for a signed instance request",
+      "source": "server v4.9.0 src/instances/gate.rs:25, 186-189"
+    },
+    {
+      "var": "NOETL_INSTANCE_STORE",
+      "read_by": "server",
+      "default": "memory (unset or empty)",
+      "what": "`postgres`: durable inbox, the task board written through to noetl.instance_tasks and restored at start, plus durable enrollments; any other value refuses start-up (v4.5.0)",
+      "source": "server v4.9.0 src/instances/store.rs:51-75, src/instances/mod.rs:2228-2253; first released v4.5.0"
+    },
+    {
+      "var": "NOETL_INSTANCE_PUSH",
+      "read_by": "server",
+      "default": "false (only exact `true` enables it)",
+      "what": "push new tasks to `reach: push` instances with their push bearer; a push not answered 2xx goes back to the pull inbox (v4.8.0)",
+      "source": "server v4.9.0 src/instances/mod.rs:85-86, 296-374, 747-756; first released v4.8.0"
+    },
+    {
+      "var": "NOETL_INSTANCE_PUSH_ORIGINS",
+      "read_by": "server",
+      "default": "empty (no origin allowed)",
+      "what": "comma-separated scheme://host[:port] origins a push may reach",
+      "source": "server v4.9.0 src/instances/mod.rs:87-88, 747-753; first released v4.8.0"
+    },
+    {
+      "var": "NOETL_INSTANCE_PUSH_CONCURRENCY",
+      "read_by": "server",
+      "default": "32 (clamped 1-1024)",
+      "what": "pushes in flight, server-wide; a submit that finds none free leaves its task in the pull inbox",
+      "source": "server v4.9.0 src/instances/mod.rs:89-102, 754-755; first released v4.8.0"
     },
     {
       "var": "NOETL_INSTANCE_TRUSTED_IDS",
@@ -655,9 +697,9 @@
     {
       "var": "NOETL_EHDB_EVENTLOG_MIRROR_ASYNC",
       "read_by": "server",
-      "default": "false",
+      "default": "false (1/true/yes/on enables; an OffFlag with the shared parse since v4.9.0)",
       "what": "queue the mirror of each event to the EHDB event-log tier; off, the mirror runs inline before emit returns",
-      "source": "server v3.165.5 src/handlers/ehdb_eventlog_mirror_queue.rs:70-84, src/config/app.rs:980-984"
+      "source": "server v3.165.5 src/handlers/ehdb_eventlog_mirror_queue.rs:70-84, src/config/app.rs:980-984; server v4.9.0 src/env_flag.rs (EHDB_EVENTLOG_MIRROR_ASYNC)"
     },
     {
       "var": "NOETL_WORKER_FUSE_LIFECYCLE",

@@ -57,3 +57,15 @@ prompt.distractors = [
 answer.answer = "The commit type is the only semver judgment; nothing checks it against the code."
 context = """noetl-tools v3.27.0 added a public field and broke a struct literal downstream (ai-meta#330)."""
 id = "e6e3fa25-7ef6-49a9-bd88-49e2f139a030"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """You want to run server 4.9.0. Which image reference should a manifest use?"""
+prompt.distractors = [
+  "`ghcr.io/noetl/server:latest`; it tracks the newest release.",
+  "`ghcr.io/noetl/server:4`; the major tag follows 4.x.",
+  "Any of them; every tag is rebuilt on each release.",
+]
+answer.answer = "An explicit version, `ghcr.io/noetl/server:4.9.0` (and a digest in production); do not rely on `:latest`, which is not updated by every release."
+context = """`:latest` is only moved when assemble-multiarch-manifest runs with MOVE_LATEST=true. It lagged on 3.165.5 until 2026-12-06 11:32 AM PT, when it was moved to 4.9.0."""
+id = "3c9e1d7a-5b2f-4e8c-9a61-0f4d2b7c8e13"

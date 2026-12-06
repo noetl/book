@@ -101,6 +101,59 @@ Workers write their events through the server's API
 (`POST /api/events`, worker `src/client/control_plane.rs:577`). No
 worker connects to NoETL's Postgres.
 
+## How a default-off flag is read (v4.9.0)
+
+The rest of this page is server v3.161.2. This section and the next
+were checked at server **v4.9.0** (`added5b`).
+
+Many server switches are read straight from the environment, not
+through `AppConfig`. Until v4.9.0 several of those sites carried their
+own copy of the same parse. Server v4.9.0 (server#636, "fix(env): one
+house parse for default-off NOETL_* operational flags") puts that parse
+in one module, `src/env_flag.rs`:
+
+| Value (trimmed, ASCII case-insensitive) | Reads as |
+|---|---|
+| `1`, `true`, `yes`, `on` | true |
+| `0`, `false`, `no`, `off` | false |
+| unset, empty, anything else | false; an unrecognised value logs one WARN per variable |
+
+A default-off switch read this way is an `OffFlag`. Its constructor
+refuses, at compile time, any flag that is default-on, a gate, or not
+house-parsed. Only the sites that **already** used this rule were
+moved: 11 read sites, 12 variables. Among them are `NOETL_CHAIN_ADVANCE`,
+`NOETL_EHDB_FLOOR_EXACT` and `NOETL_EHDB_EVENTLOG_MIRROR_ASYNC`. Two
+data-deleting retention switches use the same words through
+`parse_flag`, which refuses an unknown value instead of reading it as
+off. The PR's tests compare every migrated site with its old expression;
+no resulting value changed.
+
+```admonish warning title="Not every flag uses this parse"
+Trust, auth, credential, code-admission and route-exposure gates kept
+their own parsing on purpose, and so did default-on flags and the
+`AppConfig` fields. `NOETL_INSTANCE_REGISTRY` still needs exactly
+`true` (`src/instances/mod.rs:149`), so `NOETL_INSTANCE_REGISTRY=yes`
+leaves the registry off. `NOETL_DISABLE_METRICS` is still an envy
+field. The `FLAGS` table in `src/env_flag.rs` records every repo-owned
+boolean read site with its actual parse; it is an inventory, and its
+tests are lexical checks, not parser enforcement. Check a flag's row
+there, or in [Appendix C](appendix-03-flags.md), before assuming `yes`
+or `on` works.
+```
+
+## What the server binary does not link
+
+Server v4.6.0 (server#600) let compiled playbooks contain pure
+`kind: rhai` steps ([23.1](ch23-01-purity.md)). The rhai purity scanner
+lives behind orchestrate-core's optional `rhai-purity` feature, and the
+server's own `Cargo.toml` does not turn it on
+(`noetl-orchestrate-core = { …, features = ["json-schema"] }`). So the
+server binary does not link rhai and compiles no playbook to WASM. Only
+the separate `plugins/playbook-wasm` builder enables the feature.
+Without it, orchestrate-core's purity check refuses to admit any
+`kind: rhai` step into a compiled playbook. None of this changes how a
+worker runs a `kind: rhai` step in a normal execution.
+
 ## Check your understanding
 
 {{#quiz ../quizzes/ch10-02.toml}}

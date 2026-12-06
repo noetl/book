@@ -39,6 +39,16 @@ which is a record in a repository, not a live read of the cluster.
 | A cached import never outranks the owner in a new tree | server v3.161.0 (fix `8c25af52`) | Released with the flags above |
 | Local runtime and `noetl serve` refuse a remote reference by name | cli v6.4.0 | Released, on (no flag) |
 | Held wait for a delegated call (`NOETL_CATALOG_REMOTE_PUSH`) | server v3.163.0, noetl-tools v4.7.0 | Released, flag off, not set on prod |
+| Durable instance inbox (`NOETL_INSTANCE_STORE=postgres`) | server v4.5.0 (server#567) | Released, off by default |
+| Enrollment tokens (`NOETL_INSTANCE_TRUST=enroll`) | server v4.7.0 (server#568) | Released, off by default |
+| Push delivery to `reach: push` instances (`NOETL_INSTANCE_PUSH`) | server v4.8.0 (server#569) | Released, off by default |
+| Discovery and catalog peer lookup hide peers that are not trusted now | server v4.8.1 (server#635) | Released, on whenever the registry is |
+
+The last four rows were checked at **`noetl/server` v4.9.0** (`added5b`)
+and are covered in [17.1](ch17-01-instance-registry.md). They extend the
+instance registry and its task board, not the catalog's
+`remote: delegate` path. The book has not checked a prod manifest for
+these flags.
 
 That is why the page badge is PARTIAL. The code is merged and released,
 and a two-runtime kind test proves it. No deployment documented in a
@@ -82,8 +92,8 @@ reports this as **kind 50/50** (MEASURED by the author on a kind cluster,
 ## The map of this chapter
 
 - [17.1](ch17-01-instance-registry.md) **Instance identity and the peer
-  registry.** The key, the id, the signed envelope, and why prod admits
-  nobody.
+  registry.** The key, the id, the signed envelope, the trust modes, and
+  the v4.5–v4.8.1 slices: durable inbox, enrollment, push delivery.
 - [17.2](ch17-02-import-vs-delegate.md) **`remote: import` vs
   `remote: delegate`.** Who resolves, who runs, how A gets the result
   back, and what each costs.

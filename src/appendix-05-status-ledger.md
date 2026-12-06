@@ -19,7 +19,7 @@ this table is stale.
 
 <!-- ledger:start -->
 
-**109 pages written, 74 not yet written** (of 183 in `SUMMARY.md`).
+**110 pages written, 73 not yet written** (of 183 in `SUMMARY.md`).
 
 | Page | Badge | Status | Verified against | Landed |
 |---|---|---|---|---|
@@ -67,7 +67,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[Dispatching to a Server](ch09-03-dispatch-to-server.md) | **REAL** | written | CLI v6.4.1 (`src/subscribe/`, `noetl serve --help`, a timer run); tools v4.6.0 `source/` | 2026-11-14 (#19) |
 | [The Distributed Runtime](ch10-00-distributed-runtime.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, gateway v3.22.1 | 2026-11-15 (#77) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Gateway: The Gatekeeper](ch10-01-gateway.md) | **REAL** | written | gateway v3.22.1; server v3.161.2 (`should_publish`) | 2026-11-15 (#77), #81, #83 |
-| &nbsp;&nbsp;&nbsp;&nbsp;[Server: The Orchestrate-Core Drive](ch10-02-server.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, gateway v3.22.1 | 2026-11-15 (#77) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Server: The Orchestrate-Core Drive](ch10-02-server.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, gateway v3.22.1; flag-parse and rhai sections at server v4.9.0 (`added5b`) src/env_flag.rs, Cargo.toml | 2026-11-15 (#77) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[The Command Bus and Worker Pools](ch10-03-bus-and-pools.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, gateway v3.22.1 | 2026-11-15 (#77) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Slots, Pools and KEDA Autoscaling](ch10-04-slots-and-keda.md) | **REAL** | written | worker v6.15.0; resource model DEPLOYED as of 2026-11-11 (server v3.161.2) | 2026-11-15 (#77) |
 | &nbsp;&nbsp;&nbsp;&nbsp;Following One Execution End to End | REAL | not written | | |
@@ -108,8 +108,8 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;Ingest and a New Type | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;What the EHDB Pin Requires | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Not in These Sources | — | not written | | |
-| [Cross-Instance Execution: "Run It on B"](ch17-00-cross-instance.md) | **PARTIAL** | written | server v3.165.5, tools v4.7.3, worker v6.19.2, CLI v6.4.5; first-release commits; noetl/ops as-built record `7695b1b`; kind result reported 2026-11-11 | pending (#27) |
-| &nbsp;&nbsp;&nbsp;&nbsp;Instance Identity and the Peer Registry | PARTIAL | not written | | |
+| [Cross-Instance Execution: "Run It on B"](ch17-00-cross-instance.md) | **PARTIAL** | written | server v3.165.5, tools v4.7.3, worker v6.19.2, CLI v6.4.5; first-release commits; noetl/ops as-built record `7695b1b`; kind result reported 2026-11-11; v4.5.0-v4.8.1 rows at server v4.9.0 (`added5b`) | pending (#27) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Instance Identity and the Peer Registry](ch17-01-instance-registry.md) | **PARTIAL** | written | server v4.9.0 (`added5b`) src/instances/{identity,gate,registry,tasks,store,enroll,mod}.rs, src/services/catalog_peer.rs; first releases v3.156.0, v4.5.0 (#567), v4.7.0 (#568), v4.8.0 (#569), v4.8.1 (#635) | pending (docs/server-v4.5-v4.9) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[`remote: import` vs `remote: delegate`](ch17-02-import-vs-delegate.md) | **PARTIAL** | written | server v3.165.5 src/services/catalog_remote.rs, catalog_peer.rs, catalog_cas.rs and src/handlers/execute.rs; tools v4.7.3 src/tools/playbook.rs; worker v6.19.2 | pending (#27) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Pins Across Instances](ch17-03-pins-across-instances.md) | **PARTIAL** | written | server v3.165.5 src/services/catalog_remote.rs and catalog_cas.rs; noetl/ops kind test at `7695b1b` | pending (#27) |
 | &nbsp;&nbsp;&nbsp;&nbsp;Flags and the Fail-Closed Allowlist | PARTIAL | not written | | |
@@ -160,7 +160,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[Local kind First](ch27-01-kind.md) | **REAL** | written | noetl/ops `6c55cbe`; ai-meta playbooks `0e835fd`; dated record (ai-meta#267, #323, wiki Sessions-Log 2026-09-08) | 2026-11-15 |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Production on GKE](ch27-02-gke.md) | **REAL** | written | noetl/ops `6c55cbe`; ai-meta playbooks `0e835fd`; dated record (ai-meta#267, #323, wiki Sessions-Log 2026-09-08) | 2026-11-15 |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Deploy by Digest](ch27-03-deploy-by-digest.md) | **REAL** | written | noetl/ops `6c55cbe`; ai-meta playbooks `0e835fd`; dated record (ai-meta#267, #323, wiki Sessions-Log 2026-09-08) | 2026-11-15 |
-| [Releases and Version Pinning](ch28-00-releases.md) | **REAL** | written | semantic-release.yml, release.yml, .releaserc.json on main of server, worker, tools, cli, gateway (read 2026-11-15); run logs; commit-analyzer default rules | 2026-11-15 |
+| [Releases and Version Pinning](ch28-00-releases.md) | **REAL** | written | semantic-release.yml, release.yml, .releaserc.json on main of server, worker, tools, cli, gateway (read 2026-11-15); run logs; commit-analyzer default rules; image-tag section: server release.yml at v4.9.0 (`added5b`); GHCR digests checked 2026-12-06 11:48 AM PT: `:latest` equals `:4.9.0` after assemble 47691988956 (it had lagged on 3.165.5) | 2026-11-15 |
 | [Rollout and Rollback Discipline](ch29-00-rollout-rollback.md) | **REAL** | written | ai-meta playbooks 516, 517 at `0e835fd`; noetl/e2e prod_regression_validate.py; dated record (ai-meta#202, #203, #504, #511, #517, #523; wiki Sessions-Log 2026-09-30) | 2026-11-15 |
 | [Observability and Alerting](ch30-00-observability.md) | **REAL** | written | server v3.161.2, worker v6.15.0, gateway v3.22.1, CLI v6.4.1; noetl/ops `3f63656`; dated record ai-meta#471 | 2026-11-15 |
 | [Credentials and Secrets](ch31-00-credentials.md) | **REAL** | written | server v3.161.2, worker v6.15.0; noetl/ops `6c55cbe` manifests; dated record (ai-meta wiki Umbrella-Secrets-Wallet, 2026-08-28) | 2026-11-15 |

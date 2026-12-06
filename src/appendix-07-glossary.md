@@ -29,8 +29,10 @@ not written yet have not added their terms.
 | command bus | The durable log of commands per pool and shard, with a claim coordinator; EHDB, not NATS | [10.3](ch10-03-bus-and-pools.md) |
 | context | A named CLI configuration (`noetl context`) that can pin a runtime and server | [Ch. 8](ch08-00-local-runtime.md) |
 | drive pass | One run of the orchestrator: playbook + folded state in, next commands out; by default a `__orchestrate__` command on the system pool | [10.2](ch10-02-server.md) |
+| durable inbox | The instance task board written through to `noetl.instance_tasks` so it survives a restart (`NOETL_INSTANCE_STORE=postgres`, off by default; server v4.5.0) | [17.1](ch17-01-instance-registry.md) |
 | EHDB | NoETL's append-only storage engine; the command and event buses and the server's event-log tier | [Ch. 13](ch13-00-ehdb.md) |
 | ehgraph | The ecosystem's labeled-property graph database for topology. One primary per domain. It stores nothing in EHDB | [Ch. 15](ch15-00-ehgraph.md) |
+| enrollment token | A one-time (or few-use) token an operator mints so a new instance can make its key trusted without editing the allowlist (`NOETL_INSTANCE_TRUST=enroll`, off by default; server v4.7.0) | [17.1](ch17-01-instance-registry.md) |
 | epoch fence | Refuses durable writes from a writer whose election epoch is stale (`off`, `shadow`, `enforce`) | [13.5](ch13-05-election-and-fencing.md) |
 | event buffer | A local run's recorded events, `$NOETL_LOCAL_DIR/<id>/events.feather`; shipped with `noetl push` | [8.4](ch08-04-event-buffer.md) |
 | event log | An execution's append-only record of everything that happened; state is folded from it | [3.2](ch03-02-event-sourcing.md) |
@@ -43,6 +45,7 @@ not written yet have not added their terms.
 | hand-off | One dispatch-and-claim round trip between steps; the default path pays two per step (the drive, then the next command) | [22.1](ch22-01-where-time-goes.md) |
 | hop | One `kind: playbook` call; costs a whole child execution | [Ch. 7](ch07-02-what-a-hop-costs.md) |
 | hosted agent loop | The worker driving a `kind: agent` loop itself so playbook-bound tools run as child executions; behind `NOETL_WORKER_AGENT_PLAYBOOK_TOOLS`, off by default | [18.2](ch18-02-kind-agent.md) |
+| house parse | The server's shared reading of a default-off operational `NOETL_*` flag: `1/true/yes/on` true, `0/false/no/off` false, trimmed and case-insensitive (`OffFlag`, server v4.9.0). Gates keep their own parse | [10.2](ch10-02-server.md#how-a-default-off-flag-is-read-v490) |
 | internal catalog | NoETL's own objects (playbooks, …) behind `/api/catalog/*` | [3.4](ch03-04-two-catalogs.md) |
 | keychain alias | The name a playbook uses for a credential; resolved by the worker at run time | [4.4](ch04-04-keychain.md) |
 | label | A sub-task's name in a tool list; later items read its result as `{{ <label>.field }}` | [5.2](ch05-02-ordered-tool-list.md) |
@@ -58,6 +61,7 @@ not written yet have not added their terms.
 | policy rules | `spec.policy.rules` on a tool-list sub-task: continue, retry, jump, break, fail | [6.5](ch06-05-errors-timeouts-retries.md) |
 | pool | A set of workers claiming one subject family, `commands.<pool>.>`; chosen per execution (`shared`, `system`, `subscription`) | [10.3](ch10-03-bus-and-pools.md) |
 | prune floor | The lowest sequence retention must keep, set by the oldest execution not safe to prune | [13.3](ch13-03-bloom-and-floor.md) |
+| push delivery | The control plane POSTing a new task to a `reach: push` instance's endpoint; the pull inbox stays the fallback (`NOETL_INSTANCE_PUSH`, off by default; server v4.8.0) | [17.1](ch17-01-instance-registry.md) |
 | read model | A picture projected from a record kept elsewhere. The designs call ehgraph never authoritative | [15.7](ch15-07-where-next.md) |
 | read replica | An ehgraph follower that would tail the change log and serve reads. Stage 1, and refused at open today | [15.7](ch15-07-where-next.md) |
 | resource model | `noetl.ai/dsl/resource-model.json`: NoETL's labelled, dated figures for time, slots, limits and fuel | [Ch. 21](ch21-00-resource-model.md) |

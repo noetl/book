@@ -721,6 +721,20 @@
       "default": "0",
       "what": "reuse a WASM module's (path, version) to digest resolution for this many ms; 0 resolves on every dispatch",
       "source": "worker v6.19.2 src/plugin.rs:1138-1155; first released v6.18.0"
+    },
+    {
+      "var": "NOETL_TOOL_RETRY_BUDGET_MS",
+      "read_by": "worker (tool retry loop); CLI local runtime from v9.0.0",
+      "default": "60000",
+      "what": "wall-clock budget for one tool's retry: loop; once spent no new attempt starts, a running attempt is not cancelled",
+      "source": "tools v6.0.2 src/retry.rs:41-47, 65-74"
+    },
+    {
+      "var": "NOETL_TOOL_RETRY_MAX_TOTAL_MS",
+      "read_by": "worker (tool retry loop); CLI local runtime from v9.0.0",
+      "default": "60000",
+      "what": "alias of NOETL_TOOL_RETRY_BUDGET_MS; read only when the primary name is unset",
+      "source": "tools v6.0.2 src/retry.rs:41-42, 69-72"
     }
   ]
 }

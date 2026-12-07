@@ -25,7 +25,8 @@ prompt.distractors = [
 answer.answer = "Nothing: python has no default timeout and the worker sets none, so the slot stays held."
 context = """
 The worker sets no wall-clock timeout per command (`no_global_timeout`), and
-python's default is none unless the step sets one. The tool library's retry
-config is inert, and `spec.timeout` has no reader (Chapter 6.5).
+python's default is none unless the step sets one. A tool's `retry:` block
+only re-runs a tool after it fails, so it never ends a hang, and
+`spec.timeout` has no reader (Chapter 6.5).
 """
 id = "6e5b4b04-e34f-478b-957b-60d68daa3d30"

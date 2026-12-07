@@ -60,9 +60,11 @@ result that way. A sub-task can also have:
 - `set:`, rendered after it runs, with its result available as
   `output`, to carry values forward to the later items;
 - `spec.policy.rules`, which decide what happens after the sub-task:
-  continue, retry, jump to another label, break or fail. This is the
-  retry mechanism that actually works
-  ([6.5](ch06-05-errors-timeouts-retries.md)).
+  continue, retry, jump to another label, break or fail
+  ([6.5](ch06-05-errors-timeouts-retries.md));
+- `retry:`, the sub-task's own tool-level retry, applied before its
+  policy rules run, on workers with noetl-tools v5.0.0 or later
+  ([6.5](ch06-05-errors-timeouts-retries.md#a-tools-own-retry-block)).
 
 The server leaves `args`/`input` and `set` unrendered when it builds
 the command, because they refer to results that only exist on the

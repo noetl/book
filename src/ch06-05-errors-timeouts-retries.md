@@ -13,10 +13,21 @@ newer: it is checked at **tools v6.0.2** and **worker v7.0.2**.
 |---|---|---|
 | `spec.on_error` (`fail` / `continue` / `retry`) | yes (`StepSpec`) | **no**: no reader in server, worker or tools |
 | `spec.timeout` (`"30s"`, `"5m"`) | yes (`StepSpec`) | **no**: no reader; step commands carry no timeout |
-| `tool.eval` (`continue` / `retry` / `break` / `jump` / `fail`, with `attempts`, `backoff`, `delay`) | yes; the validator checks the action names | **no**: copied into the command, and no worker or tool reads it |
+| `tool.eval` (`continue` / `retry` / `break` / `jump` / `fail`, with `attempts`, `backoff`, `delay`) | yes, but **deprecated** (server v4.10.0); the validator checks the action names | **no**: copied into the command, and no worker or tool reads it |
 | a tool's own `retry:` block | yes (`ToolConfig.retry`) | **yes**, from noetl-tools v5.0.0 (worker v7.0.0 and later), except kinds `playbook`, `agent` and, on a worker, `wasm`; older workers parse it and run the tool once. [Below](#a-tools-own-retry-block). |
 | `spec.policy.rules` on a sub-task of a **tool list** | yes | **yes**: inside `task_sequence` only |
 | a tool's own `timeout_seconds` | per kind | **yes**, for the kinds that read it |
+
+`tool.eval` is deprecated, not removed. At server v4.10.0 the grammar
+calls it "Deprecated and inert" (`ToolSpec.eval`,
+`orchestrate-core/src/playbook.rs`), and `ToolCall::from_spec` still
+copies it into the command. From server v4.1.0 (noetl/server#615),
+registering or importing a playbook that carries it logs a server
+warning, "tool.eval is never evaluated by any runtime; use
+spec.policy.rules in a tool pipeline (registered anyway)", and the
+playbook still registers (`src/services/catalog.rs`).
+`POST /api/dsl/validate` (mounted only with `NOETL_DSL_KB=true`) lists
+it as an `ignored_field` warning.
 
 ```admonish myth
 "Set `spec.on_error: retry` and NoETL will retry a failed step."

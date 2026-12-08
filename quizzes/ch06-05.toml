@@ -28,7 +28,8 @@ context = """
 task_sequence evaluates policy rules after each sub-task (default 3 attempts,
 1.0 s delay). From noetl-tools v5.0.0 (worker v7.0.0 and later) the tools
 registry applies a tool's `retry:` block; older workers run the tool once.
-`tool.eval` is validated and copied into the command but no worker code reads it.
+`tool.eval` is deprecated (server v4.10.0): it is validated and copied into
+the command but no worker code reads it, and registering it logs a warning.
 """
 id = "c2ec3c54-ddde-452e-ba44-225c2f1e36a1"
 

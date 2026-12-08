@@ -31,3 +31,18 @@ Locally only target lists and routers are implemented. CI asserts this
 (`examples/ch06/next-names-ignored-local`).
 """
 id = "2d031a66-6c9d-442e-8e8d-8c0c2befe8ef"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "At server v4.10.0, a step has `next: {step: end}`. What happens?"
+prompt.distractors = [
+  "`end` runs: it is a single target.",
+  "The run ends after the step: it is a router with no arcs.",
+  "It parses with an `unknown_key` warning.",
+]
+answer.answer = "The playbook is refused when it is parsed."
+context = """
+A map is a router, and a map with `step` but no `arcs` is refused (from
+server v4.1.3). Write `next: [{step: end}]` or `next: {arcs: [{step: end}]}`.
+"""
+id = "7d3f0c52-1b8e-4a9f-9c61-5e2b8a4d6f13"

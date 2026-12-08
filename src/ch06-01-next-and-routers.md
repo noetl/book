@@ -13,6 +13,32 @@ forms**. The server tries them in this order when it parses the YAML
 | 3 | a list of targets `{step, when?, args?}` | `next: [{step: a, when: …}, {step: b}]` | by mode, **exclusive** by default |
 | 4 | a router `{spec: {mode}, arcs: [{step, when?, set?}]}` | see below | by mode, **exclusive** by default |
 
+A map is always read as a router. From server v4.1.3, a map with `step`
+but no `arcs`, such as `next: {step: end}`, is **refused** when the
+playbook is parsed, with or without `spec`: as a router it would
+dispatch nothing and end the run. Write `next: [{step: end}]` or
+`next: {arcs: [{step: end}]}` instead (`TARGET_SHAPED_MAP`,
+`orchestrate-core/src/playbook.rs`, v4.10.0).
+
+An unknown key under `next` is usually accepted: the server's execution
+parser ignores it without comment, and warning-enabled validation such
+as `POST /api/dsl/validate` (on only with `NOETL_DSL_KB=true`) reports
+it as `unknown_key`. Registration does not report it. At server v4.10.0
+one kind is a hard parse error: a complex key (a sequence or map, such
+as `? [a, b]: 1`) or a custom-tagged key (`!custom when: x`) placed
+**directly** on a list target, a router arc or the router's `spec`.
+Core tags are not custom: `!!str when` is the plain key `when`. The
+same keys directly on the router map itself are accepted, and
+warning-enabled validation reports them as `unknown_key`
+(`orchestrate-core/src/parse.rs`, module docs and
+`next_member_key_is_hard_error`; `src/handlers/dsl.rs`). Outside
+`next`, a complex key on a step, its `spec`, `loop` or another closed
+struct is also an error (noetl/server#622). A custom-tagged scalar key
+there is read by its plain name: `!custom when` acts as `when`, and only
+a name the struct does not know is reported as `unknown_key`. Inside
+`tool.eval` entries a custom-tagged key is a hard error
+(`outer_key`, `eval_key_is_hard_error`).
+
 All four in one playbook (`examples/ch06/next-forms`, a distributed
 example that CI validates against the schema):
 

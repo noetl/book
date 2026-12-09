@@ -1,6 +1,6 @@
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = "Which statement about Python in NoETL is true at server v3.161.2 / CLI v6.4.1?"
+prompt.prompt = "Which statement about Python in NoETL is true at server v4.10.1 / CLI v6.4.1?"
 prompt.distractors = [
   "Python was removed; `kind: python` no longer exists.",
   "`kind: python` runs everywhere, including the local runtime.",

@@ -24,7 +24,7 @@ workflow:
 
 ## Step keys
 
-These are all the keys a step has in the grammar at server v3.161.2
+These are all the keys a step has in the grammar at server v4.10.1
 (`Step` in `orchestrate-core/src/playbook.rs`, and the `Step` type in
 [Appendix A](appendix-01-dsl-reference.md#step)).
 
@@ -42,7 +42,7 @@ These are all the keys a step has in the grammar at server v3.161.2
 | `set` | | Variable mutations applied when the step completes | [5.3](ch05-03-results-and-references.md) |
 
 Two rules from the server's validator apply to the list as a whole
-(`validate_playbook`, `src/playbook/parser.rs`, server v3.161.2):
+(`validate_playbook`, `orchestrate-core/src/parse.rs`, server v4.10.1):
 
 - **One step must be named `start`.** The server begins every
   execution there, wherever it sits in the list.

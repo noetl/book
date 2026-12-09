@@ -20,7 +20,7 @@ prompt.distractors = [
 ]
 answer.answer = "`apiVersion`, `kind`, `metadata`, `workflow`"
 context = """
-`playbook.schema.json` (server v3.161.2) requires exactly these four.
+`playbook.schema.json` (server v4.10.1) requires exactly these four.
 `workload` is optional: a playbook with no inputs is fine.
 """
 id = "7ff33485-d15e-4158-bfa1-70b31c065a04"

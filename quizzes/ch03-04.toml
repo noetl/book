@@ -1,6 +1,6 @@
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = "At server v3.161.2 with default settings, where does `/api/catalog/*` read a playbook from?"
+prompt.prompt = "At server v4.10.1 with default settings, where does `/api/catalog/*` read a playbook from?"
 prompt.distractors = [
   "EHDB only.",
   "EHDB, falling back to Postgres.",

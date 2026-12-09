@@ -9,7 +9,7 @@ prompt.distractors = [
 answer.answer = "`report`: the name is used as the path."
 context = """
 Registration takes `metadata.path`, or else `metadata.name`, and fails only
-if both are missing (`registration_identity`, server v3.161.2).
+if both are missing (`registration_identity`, server v4.10.1).
 """
 id = "53f5de73-4409-4125-addc-c22eb80323ae"
 

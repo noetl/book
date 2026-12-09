@@ -33,7 +33,7 @@ workflow:
 
 The server resolves references when it parses the playbook, before
 validating it (`resolve_workbook_references`,
-`src/playbook/parser.rs`, server v3.161.2). For every step whose
+`orchestrate-core/src/parse.rs`, server v4.10.1). For every step whose
 `tool.kind` is `workbook`:
 
 1. It looks up the entry whose `name` matches the step's `tool.name`.

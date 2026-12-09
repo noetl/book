@@ -21,8 +21,8 @@ Both are required strings with exactly one accepted value each. The
 server's validator compares them with constants in the grammar
 (`noetl_orchestrate_core::dsl::API_VERSION` and `PLAYBOOK_KIND`) and
 refuses anything else, for example `Unsupported API version: noetl.io/v1.
-Expected noetl.io/v2` (`src/playbook/parser.rs:164-183`, server
-v3.161.2). The same constant is what a server reports from `GET
+Expected noetl.io/v2` (`orchestrate-core/src/parse.rs:531-546`, server
+v4.10.1). The same constant is what a server reports from `GET
 /api/dsl/version`, so the two cannot disagree.
 
 `kind` is also how the catalog tells document types apart: the same
@@ -55,7 +55,7 @@ own chapter:
 | `metadata.catalog.hot_reload` | Lets named sub-playbooks resolve `@latest` inside a pinned run | `NOETL_CATALOG_HOT_RELOAD` (also needs `NOETL_CATALOG_PINNING` and `NOETL_CATALOG_CAS`) | [16](ch16-00-distributed-catalog.md) |
 
 The table is generated from the server's DSL manifest
-(`metadata_extensions`, `dsl-manifest.json` at v3.161.2). The full list of
+(`metadata_extensions`, `dsl-manifest.json` at v4.10.1). The full list of
 flags is in [Appendix C](appendix-03-flags.md).
 
 ```admonish partial

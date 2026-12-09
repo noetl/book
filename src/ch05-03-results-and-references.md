@@ -11,7 +11,7 @@ is too big to travel in an event.
 
 The worker wraps a tool's output in an envelope: status, data, stdout,
 stderr and so on. The server unwraps the **data** part
-(`extract_user_data`, `orchestrate-core/src/state.rs`, v3.161.2) and
+(`extract_user_data`, `orchestrate-core/src/state.rs`, v4.10.1) and
 exposes it to later templates under the step's name:
 
 | Write | To get |
@@ -68,7 +68,7 @@ of differences.
 A step's result travels in an event, and a step's command carries a
 rendered context. Both have size limits. Above them, the data moves
 **by reference** instead of inline. All values are code defaults from
-the resource model at v3.161.2; a deployment may override them.
+the resource model at v4.10.1; a deployment may override them.
 
 | What | Limit | Setting | Above the limit |
 |---|---|---|---|

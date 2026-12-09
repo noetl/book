@@ -24,7 +24,7 @@ A step's `tool` is one of two things:
   of work ([5.2](ch05-02-ordered-tool-list.md)).
 
 Three facts shape everything in this chapter. Facts 1 and 2 are
-checked at server v3.161.2, worker v6.15.0 and tools v4.6.0, the tool
+checked at server v4.10.1, worker v6.15.0 and tools v4.6.0, the tool
 library that worker version uses. Fact 3 is checked at tools v6.0.2,
 worker v7.0.2 and server v4.10.0:
 

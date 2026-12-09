@@ -24,6 +24,6 @@ prompt.distractors = [
 answer.answer = "No: some keys are parsed and never read (e.g. `max_in_flight`, `spec.on_error`)."
 context = """
 The grammar says what parses. Chapter 6.5 lists keys with no reader at server
-v3.161.2.
+v4.10.1.
 """
 id = "0fc8f84d-086f-4c35-9684-cd63b2902325"

@@ -21,7 +21,7 @@ service-account JSON with both `private_key` and `client_email`, a
 three-part JWT, or a provider-prefixed token such as `AKIA…` or `ghp_…`.
 The error names the YAML path and the kind of material. It never
 echoes any part of the value (`src/services/secret_material.rs`,
-called from `registration_checks`, server v3.161.2). The check is
+called from `registration_checks`, server v4.10.1). The check is
 deliberately conservative: it does not guess from entropy, so a
 secret that matches none of those patterns gets through, and keeping
 it out remains the author's job.
@@ -66,7 +66,7 @@ An alias that is not in the keychain fails the step cleanly, with
 The server renders every other template in a step before dispatching
 it, but it **leaves `keychain.*` templates unrendered**
 (`render_value_deferring_keychain`, `orchestrate-core/src/template.rs`,
-server v3.161.2). The worker resolves the alias, renders the template
+server v4.10.1). The worker resolves the alias, renders the template
 in memory, and runs the step. The secret is therefore never written
 into the dispatched command or the event log.
 

@@ -16,7 +16,7 @@ yet built, or built but switched off. Every page opens with a badge:
 
 Inside a page, individual claims, numbers above all, carry one of the
 six labels the NoETL resource model defines. The meanings below are
-quoted from it (`labels`, `resource-model.json`, server v3.161.2):
+quoted from it (`labels`, `resource-model.json`, server v4.10.1):
 
 | Label | Meaning |
 |---|---|

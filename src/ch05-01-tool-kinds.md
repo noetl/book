@@ -59,7 +59,7 @@ figures.
 ## How some common kinds run
 
 From the resource model's `step_kinds`, all DEFAULT values at
-v3.161.2, citing tools v4.6.0:
+v4.10.1, citing tools v4.6.0:
 
 | Kind | Runs as | Holds the slot | Default timeout |
 |---|---|---|---|

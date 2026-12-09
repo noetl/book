@@ -17,15 +17,15 @@ are two ways to write one, and both appear above:
 - **nested**: a one-key map whose key is the label (`double`).
 
 The server's validator refuses a nested item with more than one key,
-and an empty list (`validate_tool_definition`, `src/playbook/parser.rs`,
-server v3.161.2).
+and an empty list (`validate_tool_definition`, `orchestrate-core/src/parse.rs`,
+server v4.10.1).
 
 ## What actually runs
 
 The list is **not** dispatched one tool at a time. The server turns
 the whole list into **one command** of kind `task_sequence`
 (`build_tool_from_definition`, `orchestrate-core/src/commands.rs`,
-v3.161.2):
+v4.10.1):
 
 - **One worker** claims that command, and **one slot** is held for the
   whole list.

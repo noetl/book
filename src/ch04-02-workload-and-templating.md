@@ -96,7 +96,7 @@ So `b` stayed literal (no spaces), `c` used the `upper` filter, and
 Here the runtimes really diverge. There are three variable mechanisms
 in the grammar, and each runtime honours a different subset:
 
-| Mechanism | Server (v3.161.2) | Local (CLI v6.4.1) |
+| Mechanism | Server (v4.10.1) | Local (CLI v6.4.1) |
 |---|---|---|
 | top-level `vars:` | parsed; **nothing reads it** | not loaded |
 | step `vars:` (extract from the result) | parsed; **nothing reads it** | **works**: sets `{{ vars.<key> }}` |
@@ -126,7 +126,7 @@ Step `vars:` worked locally (`step_vars=42`). Top-level `vars` and
 
 ```admonish myth
 "Use `vars:` to pass a value to the next step." That is true **only on
-the local runtime**. On a server at v3.161.2, nothing reads step
+the local runtime**. On a server at v4.10.1, nothing reads step
 `vars:` or top-level `vars:`. Use `set:` there, for example
 `set: {ctx.answer: "{{ output.value }}"}`, then read it as
 `{{ answer }}`. No single mechanism works on both runtimes today.

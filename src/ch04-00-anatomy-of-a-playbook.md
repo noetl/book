@@ -72,8 +72,9 @@ moment.
    deliberately permissive in one way: **unknown keys are not
    rejected**. A misspelt optional key, such as `worklaod:`, is
    silently ignored rather than reported.
-2. **The validator** in the server checks *meaning*. At v3.161.2,
-   `validate_playbook` (`src/playbook/parser.rs:164`) requires:
+2. **The validator** in the server checks *meaning*. At v4.10.1,
+   `validate_playbook` (`orchestrate-core/src/parse.rs:531`, called
+   from `src/playbook/parser.rs:35`) requires:
    - `apiVersion` is exactly `noetl.io/v2`, and `kind` is exactly
      `Playbook`;
    - **a step named `start` exists**;

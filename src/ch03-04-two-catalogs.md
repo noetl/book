@@ -25,25 +25,30 @@ in EHDB, and "only user/business result data should stay in Postgres".
 ## Where the internal catalog is stored today
 
 This section is **PARTIAL** because the storage is in transition.
-At **server v3.161.2** (checked in the code):
+At **server v4.10.1** (checked in the code):
 
 - `/api/catalog/*` reads and writes the Postgres table `noetl.catalog`
   (`src/db/queries/catalog.rs`). Every catalog read resolves from it
   by default.
-- An EHDB **catalog log** exists, but only as a **shadow** dual-write:
+- An EHDB **catalog log** exists as a **shadow** dual-write:
   `NOETL_CATALOG_LOG=shadow` also records each registration in an EHDB
-  store, and nothing reads it (`src/handlers/catalog_log.rs`).
-- Serving catalog reads from EHDB is **staged**:
-  `NOETL_CATALOG_READ_SOURCE` can be `postgres` (the default),
-  `verify` (compare both, serve Postgres) or `tier` (serve EHDB). The
-  code calls the cutover "a flag flip, and … an owner decision"
-  (`src/handlers/catalog_read.rs`).
+  store (`src/handlers/catalog_log.rs`). The `INSERT` into
+  `noetl.catalog` is unchanged and remains the source of record.
+- Reading that log is **staged**: `NOETL_CATALOG_READ_SOURCE` can be
+  `postgres` (the default, which never reads the log), `verify` (fold
+  the log, compare it with Postgres, serve Postgres) or `tier` (serve
+  the log's answer, but only when it agrees with Postgres on the
+  resolved version; otherwise serve Postgres). The fold is cached for
+  a short time (`cached_relation`, `src/handlers/catalog_read.rs`;
+  consulted when a playbook is resolved for execution,
+  `src/handlers/execute.rs`). The code calls the cutover "a flag flip,
+  and … an owner decision".
 
 ```admonish not-yet
 The design target is an internal catalog stored in **EHDB only**
 ([Chapter 16](ch16-00-distributed-catalog.md),
-[Part IV](ch13-00-ehdb.md)). At v3.161.2 that is built as a shadow and
-a staged read path, not the default.
+[Part IV](ch13-00-ehdb.md)). At v4.10.1 that is built as a shadow log
+and an opt-in, fail-closed read path, not the default.
 ```
 
 ## Check your understanding

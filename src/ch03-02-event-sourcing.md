@@ -62,9 +62,9 @@ pub struct OrchestrateStateInput {
 (`plugins/orchestrate/src/lib.rs` and `dispatch_orchestrate_command`
 in `src/handlers/execute.rs`, v4.10.1.) The plug-in also has an
 event-slice input, `OrchestrateInput { events, playbook, … }`, which
-folds the state itself. With the opt-in `NOETL_STATE_BUILDER=offserver`
-(default `server`), the worker builds the state from the event stream
-instead of the server. The server keeps an in-process fallback. All of
+folds the state itself. In an opt-in mode, the worker builds the
+state itself from the event stream, with the state the server built
+kept as a fallback. The server keeps an in-process fallback. All of
 these run the same `orchestrate-core` code, which is why it can be
 compiled to WASM at all: it is a pure function of its inputs.
 

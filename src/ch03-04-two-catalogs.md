@@ -35,9 +35,9 @@ At **server v4.10.1** (checked in the code):
   store (`src/handlers/catalog_log.rs`). The `INSERT` into
   `noetl.catalog` is unchanged and remains the source of record.
 - Reading that log is **staged**: `NOETL_CATALOG_READ_SOURCE` can be
-  `postgres` (the default, which never reads the log), `verify` (fold
-  the log, compare it with Postgres, serve Postgres) or `tier` (serve
-  the log's answer, but only when it agrees with Postgres on the
+  `postgres` (the default, which never consults the log when resolving
+  a catalog read), `verify` (fold the log, compare it with Postgres,
+  serve Postgres) or `tier` (serve the log's answer, but only when it agrees with Postgres on the
   resolved version; otherwise serve Postgres). The fold is cached for
   a short time (`cached_relation`, `src/handlers/catalog_read.rs`;
   consulted when a playbook is resolved for execution,

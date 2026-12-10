@@ -69,8 +69,9 @@ these run the same `orchestrate-core` code, which is why it can be
 compiled to WASM at all: it is a pure function of its inputs.
 
 The cache and the snapshots are only shortcuts: drop them and the
-state can be rebuilt from the events. Nothing outside the log carries
-state from one decision to the next. Even a `set:` value survives
+state can be rebuilt from the events. Nothing outside the log is
+authoritative: whatever the cache or a snapshot holds is a fold of the
+events and gives way to them. Even a `set:` value survives
 between steps only because it is written into the log as a
 `ctx.updated` event ([4.2](ch04-02-workload-and-templating.md)).
 

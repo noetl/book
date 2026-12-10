@@ -1,5 +1,5 @@
 # Chapter 6.3: a parallel loop. The server dispatches ALL items at once;
-# max_in_flight is parsed but nothing reads it (server v3.161.2).
+# max_in_flight is parsed but nothing reads it (server v4.10.1).
 apiVersion: noetl.io/v2
 kind: Playbook
 metadata:

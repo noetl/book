@@ -8,7 +8,7 @@ prompt.distractors = ["10", "1", "As many as there are free slots."]
 answer.answer = "400"
 context = """
 Parallel mode dispatches every item at once, and `max_in_flight` has no
-reader at server v3.161.2. Slots then decide how many RUN at once, but all
+reader at server v4.10.1. Slots then decide how many RUN at once, but all
 400 are queued.
 """
 id = "623e6c5d-c981-49c2-8942-de68d1737040"

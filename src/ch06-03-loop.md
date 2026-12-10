@@ -27,11 +27,11 @@ and also as plain `{{ <iterator> }}`, together with `{{ iter._index }}`
 and `{{ iter._total }}`, which are also available plain as `_index` and
 `_total`. The same values are injected into the tool's `args`
 (`build_iteration_command`, `orchestrate-core/src/commands.rs`,
-v3.161.2). There is no `loop.index`.
+v4.10.1). There is no `loop.index`.
 
 ## Sequential and parallel
 
-These were checked in `orchestrator.rs` at v3.161.2:
+These were checked in `orchestrator.rs` at v4.10.1:
 
 - **`sequential`** dispatches item 0. Each time an item completes and
   nothing else of the loop is in flight, it dispatches the next. One
@@ -44,7 +44,7 @@ These were checked in `orchestrator.rs` at v3.161.2:
 
 ```admonish myth
 "`max_in_flight` limits how many items of a parallel loop run at once."
-It does not. At server v3.161.2, `loop.spec.max_in_flight` is parsed
+It does not. At server v4.10.1, `loop.spec.max_in_flight` is parsed
 into the grammar and **nothing reads it**: not the orchestrator, not
 the server, not the worker. The server's resource model says the same:
 "max_in_flight is parsed but has no reader, so it does not throttle

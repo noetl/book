@@ -14,7 +14,7 @@ places, and they are evaluated at different moments.
 
 An arc's `when` is evaluated only in an orchestration pass, and a pass
 is triggered by a completion event such as `command.completed`
-(`orchestrator.rs`, v3.161.2). So the guard can use the result of the
+(`orchestrator.rs`, v4.10.1). So the guard can use the result of the
 step it leaves:
 
 ```yaml
@@ -44,7 +44,7 @@ available too.
 
 A step's own `when` is checked when an arc is about to dispatch it,
 against the context that arc would give it, its `set` included. When
-it is false, the server (v3.161.2, `orchestrator.rs`):
+it is false, the server (v4.10.1, `orchestrator.rs`):
 
 1. records a `step.skipped` event for the step;
 2. **follows the skipped step's own `next`**, taking only the first

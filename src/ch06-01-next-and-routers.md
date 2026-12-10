@@ -3,8 +3,9 @@
 <span class="status status-real">REAL</span>
 
 `next` says where control goes when a step finishes. It has **four
-forms**. The server tries them in this order when it parses the YAML
-(`NextSpec`, `orchestrate-core/src/playbook.rs`, v3.161.2):
+forms**. The server tells them apart by the shape of the YAML when it
+parses it: a string, a list (of names or of targets) or a map
+(`NextSpec`, `orchestrate-core/src/playbook.rs`, v4.10.1):
 
 | # | Form | Example | Taken on the server |
 |---|---|---|---|
@@ -49,7 +50,7 @@ example that CI validates against the schema):
 ## Exclusive and inclusive
 
 Forms 3 and 4 decide which targets to take by **mode**
-(`evaluator.rs`, v3.161.2):
+(`evaluator.rs`, v4.10.1):
 
 - **`exclusive`** (the default): take the **first** target, in the
   order written, whose `when` is true or absent. Later targets are not

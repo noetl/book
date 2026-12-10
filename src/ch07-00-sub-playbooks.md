@@ -11,7 +11,7 @@ This chapter covers what such a call creates
 ([7.1](ch07-01-child-executions.md)) and what it costs
 ([7.2](ch07-02-what-a-hop-costs.md)). The cost is often more than the work
 inside the child. Facts are from **tools v4.6.0** (the tool library
-worker v6.15.0 uses) and the resource model at **server v3.161.2**.
+worker v6.15.0 uses) and the resource model at **server v4.10.1**.
 
 ## Check your understanding
 

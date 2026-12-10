@@ -153,7 +153,7 @@ used up, and from step-level re-runs through `next` arcs and back-edges.
 
 The worker sets **no** wall-clock limit on a command (resource model
 `no_global_timeout`, DEFAULT). Each tool kind brings its own default,
-from the resource model at v3.161.2:
+from the resource model at v4.10.1:
 
 | Kind | Default timeout |
 |---|---|
@@ -171,7 +171,7 @@ indefinitely.
 ## What a failure does
 
 When a step's command fails (`command.failed`), the server
-(`orchestrator.rs`, v3.161.2):
+(`orchestrator.rs`, v4.10.1):
 
 - **does not follow the failed step's `next` arcs**: there is no
   "on failure, go to …" arc;

@@ -23,7 +23,7 @@ Every completion event triggers a pass that re-evaluates the arcs of
 every completed step, so the orchestrator must tell a real loop from a
 stale arc. An arc from `src` to `target` is treated as a back-edge, and
 re-dispatches `target`, only when all three of these hold
-(`orchestrator.rs`, v3.161.2):
+(`orchestrator.rs`, v4.10.1):
 
 1. `target` has already finished;
 2. `target` can reach `src` through the workflow, so there is a cycle;
@@ -40,7 +40,7 @@ wait for a loop's earlier iterations.
 
 ```admonish myth
 "The server stops a runaway loop after some number of iterations." It
-does not. At v3.161.2 there is **no cap** on how many times a
+does not. At v4.10.1 there is **no cap** on how many times a
 back-edge can re-run a step, and none on how many items a `loop:` can
 have. A search of the server, worker and tools for iteration or
 re-entry limits finds only the tool-list cap, which counts sub-tasks

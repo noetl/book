@@ -11,7 +11,7 @@ appear below as TARGET.
 ## Measured
 
 From the resource model (`step_kinds`, `kind: playbook`, server
-v3.161.2), all **MEASURED** on prod:
+v4.10.1), all **MEASURED** on prod:
 
 | Figure | What | When | Source |
 |---|---|---|---|

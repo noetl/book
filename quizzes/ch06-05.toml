@@ -1,6 +1,6 @@
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = "A step sets `spec: {on_error: retry, timeout: 30s}`. At server v3.161.2, what do these do?"
+prompt.prompt = "A step sets `spec: {on_error: retry, timeout: 30s}`. At server v4.10.1, what do these do?"
 prompt.distractors = [
   "Retry the step up to 3 times, each limited to 30 s.",
   "Retry once; the timeout is applied by the worker.",

@@ -13,14 +13,14 @@
       "read_by": "server",
       "default": "false",
       "what": "fail (playbook.failed) a RUNNING execution whose outstanding claim belongs to a dead worker",
-      "source": "server v4.10.1 src/config/app.rs:712-739"
+      "source": "server v4.10.1 src/config/app.rs:709-739"
     },
     {
       "var": "NOETL_NONCONVERGENCE_SWEEP_ENABLED",
       "read_by": "server",
       "default": "false",
       "what": "fail an execution whose newest event has not moved for a grace period while nothing can move it",
-      "source": "server v4.10.1 src/config/app.rs:792-812"
+      "source": "server v4.10.1 src/config/app.rs:787-812"
     },
     {
       "var": "NOETL_EVENT_INGEST_PUBLISH_ONLY",
@@ -48,7 +48,7 @@
       "read_by": "server",
       "default": "off",
       "what": "shadow: also record each registration in the EHDB catalog tier",
-      "source": "server v4.10.1 src/handlers/catalog_log.rs:26-27, src/services/catalog.rs:166"
+      "source": "server v4.10.1 src/handlers/catalog_log.rs:26-27, src/services/catalog.rs:166-170"
     },
     {
       "var": "NOETL_DSL_KB",
@@ -195,7 +195,7 @@
       "read_by": "server",
       "default": "off (anything but `chain`)",
       "what": "`chain`: read execution history from the chain store (needs the other two gates)",
-      "source": "server v4.10.1 src/db/queries/event_chain.rs:218-262"
+      "source": "server v3.161.2 src/db/queries/event_chain.rs:218-262"
     },
     {
       "var": "NOETL_EHDB_ELECTION",

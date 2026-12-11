@@ -1,6 +1,6 @@
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """Where is the trace of one NoETL run, at server v3.161.2?"""
+prompt.prompt = """Where is the trace of one NoETL run, at server v4.10.1?"""
 prompt.distractors = [
   "In an OpenTelemetry backend the server exports spans to.",
   "In the gateway's request log.",

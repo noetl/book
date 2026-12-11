@@ -136,7 +136,7 @@ default ([15.6](ch15-06-operations.md)).
 A file newer than this build, or a field this build does not know,
 makes open **refuse**, with a message that names the file. The server's
 pin comment says the `/ehgraph/noetl-cluster` routes then answer 503
-(`Cargo.toml:241-246`). The graph does not silently drop the fields it
+(`Cargo.toml:243-248`). The graph does not silently drop the fields it
 does not understand. The recovery is to roll the server forward, or to
 restore a backup the older build took.
 

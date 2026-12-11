@@ -6,28 +6,28 @@
       "read_by": "server",
       "default": "true",
       "what": "run each drive pass as the `__orchestrate__` WASM command on the system pool; false drives in process",
-      "source": "server v3.161.2 src/config/app.rs:70-87"
+      "source": "server v4.10.1 src/config/app.rs:70-87"
     },
     {
       "var": "NOETL_ORPHAN_SWEEP_ENABLED",
       "read_by": "server",
       "default": "false",
       "what": "fail (playbook.failed) a RUNNING execution whose outstanding claim belongs to a dead worker",
-      "source": "server v3.161.2 src/config/app.rs:600-627"
+      "source": "server v4.10.1 src/config/app.rs:712-739"
     },
     {
       "var": "NOETL_NONCONVERGENCE_SWEEP_ENABLED",
       "read_by": "server",
       "default": "false",
       "what": "fail an execution whose newest event has not moved for a grace period while nothing can move it",
-      "source": "server v3.161.2 src/config/app.rs:680-700"
+      "source": "server v4.10.1 src/config/app.rs:792-812"
     },
     {
       "var": "NOETL_EVENT_INGEST_PUBLISH_ONLY",
       "read_by": "server",
       "default": "false",
       "what": "publish ingested events to the EHDB events feed (the gateway's SSE source); off, the feed receives nothing",
-      "source": "server v3.161.2 src/config/app.rs:118-125, src/handlers/event_write.rs:304-318"
+      "source": "server v4.10.1 src/config/app.rs:230-237, src/handlers/event_write.rs:304-318"
     },
     {
       "var": "NOETL_CATALOG_MODEL",
@@ -41,35 +41,35 @@
       "read_by": "server",
       "default": "postgres",
       "what": "where the catalog's latest version resolves from: postgres, verify, or tier",
-      "source": "server v3.161.2 src/handlers/catalog_read.rs:3-13, 37"
+      "source": "server v4.10.1 src/handlers/catalog_read.rs:3-13, 37"
     },
     {
       "var": "NOETL_CATALOG_LOG",
       "read_by": "server",
       "default": "off",
       "what": "shadow: also record each registration in the EHDB catalog tier",
-      "source": "server v3.161.2 src/handlers/catalog_log.rs:26-27, src/services/catalog.rs:163"
+      "source": "server v4.10.1 src/handlers/catalog_log.rs:26-27, src/services/catalog.rs:166"
     },
     {
       "var": "NOETL_DSL_KB",
       "read_by": "server",
       "default": "false",
       "what": "mount the DSL knowledge-base routes",
-      "source": "server v3.161.2 src/main.rs:1064"
+      "source": "server v4.10.1 src/main.rs:1136-1139, src/handlers/dsl.rs:51-61"
     },
     {
       "var": "NOETL_INTERNAL_API_TOKEN",
       "read_by": "server, worker, gateway, catalog",
       "default": "unset",
       "what": "bearer for internal routes; the gateway's push ingress is refused without it; catalog 473b2d5 returns 503 on a write when it is unset or blank; since server v4.7.0 the instance-enrollment admin routes (mint, list, revoke) require it as a bearer in every gate mode, and NOETL_INSTANCE_TRUST=enroll refuses to start without it",
-      "source": "server v3.161.2 src/auth_gate.rs:47; server v4.9.0 src/instances/mod.rs:1992-2004, 2190-2209; gateway v3.22.1 src/main.rs:419-434; noetl/catalog 473b2d5 crates/catalog-api/src/lib.rs:41-68, src/main.rs:16-21"
+      "source": "server v4.10.1 src/auth_gate.rs:65; server v4.9.0 src/instances/mod.rs:1992-2004, 2190-2209; gateway v3.22.1 src/main.rs:419-434; noetl/catalog 473b2d5 crates/catalog-api/src/lib.rs:41-68, src/main.rs:16-21"
     },
     {
       "var": "NOETL_COMMAND_BUS",
       "read_by": "server, worker",
       "default": "none (required)",
       "what": "the command bus; only the EHDB bus is accepted, NATS is refused",
-      "source": "server v3.161.2 src/command_bus.rs:47-90; worker v6.15.0 src/command_bus.rs:85-115"
+      "source": "server v4.10.1 src/command_bus.rs:47-90; worker v6.15.0 src/command_bus.rs:85-115"
     },
     {
       "var": "NOETL_COMMAND_BUS_HOST",
@@ -188,14 +188,14 @@
       "read_by": "server",
       "default": "off (same allow-list; an OffFlag with the shared parse since v4.9.0)",
       "what": "advance each execution's chain head as events arrive",
-      "source": "server v3.161.2 src/chain_advance.rs:47; server v4.9.0 src/env_flag.rs (CHAIN_ADVANCE)"
+      "source": "server v4.10.1 src/chain_advance.rs:47, 52-54; server v4.9.0 src/env_flag.rs (CHAIN_ADVANCE)"
     },
     {
       "var": "NOETL_CHAIN_SOURCE",
       "read_by": "server",
       "default": "off (anything but `chain`)",
       "what": "`chain`: read execution history from the chain store (needs the other two gates)",
-      "source": "server v3.161.2 src/db/queries/event_chain.rs:218-262"
+      "source": "server v4.10.1 src/db/queries/event_chain.rs:218-262"
     },
     {
       "var": "NOETL_EHDB_ELECTION",
@@ -230,7 +230,7 @@
       "read_by": "server",
       "default": "off (1/true/yes/on enables; an OffFlag with the shared parse since v4.9.0)",
       "what": "confirm the prune-floor holder with an exact read, so a bloom false positive cannot pin the floor",
-      "source": "server v3.161.2 src/services/event_archive.rs:2059, 2428-2440; server v4.9.0 src/env_flag.rs (EHDB_FLOOR_EXACT)"
+      "source": "server v4.10.1 src/services/event_archive.rs:2069, 2448-2453; server v4.9.0 src/env_flag.rs (EHDB_FLOOR_EXACT)"
     },
     {
       "var": "NOETL_EHDB_SEAL_MAX_AGE_MS",
@@ -244,28 +244,28 @@
       "read_by": "server",
       "default": "unset (off)",
       "what": "seal the server store's active part once it is this old (checked every NOETL_EHDB_SEAL_TICK_SECS, 60)",
-      "source": "server v3.161.2 src/handlers/ehdb_embedded.rs:734, 916"
+      "source": "server v4.10.1 src/handlers/ehdb_embedded.rs:733, 910"
     },
     {
       "var": "NOETL_EHDB_TAIL_REPLICATION",
       "read_by": "server",
       "default": "off",
       "what": "copy the unsealed tail off the node on a timer (B3; tick default 15 s)",
-      "source": "server v3.161.2 src/handlers/ehdb_embedded.rs:1015-1033"
+      "source": "server v4.10.1 src/handlers/ehdb_embedded.rs:1009-1027"
     },
     {
       "var": "NOETL_EHDB_TAIL_CLEANUP",
       "read_by": "server",
       "default": "on",
       "what": "clean up replicated tail objects; false keeps every tail object",
-      "source": "server v3.161.2 src/handlers/ehdb_embedded.rs:1004"
+      "source": "server v4.10.1 src/handlers/ehdb_embedded.rs:998"
     },
     {
       "var": "NOETL_DISABLE_METRICS",
       "read_by": "server",
       "default": "false",
       "what": "remove the unauthenticated `/metrics` route",
-      "source": "server v3.161.2 src/config/app.rs:38-40, src/main.rs:100-104"
+      "source": "server v4.10.1 src/config/app.rs:38-40, src/main.rs:100-105"
     },
     {
       "var": "WORKER_METRICS_BIND",
@@ -293,42 +293,42 @@
       "read_by": "server",
       "default": "none (required)",
       "what": "master key for the credential and keychain stores' KEK; the server refuses to start without it (also `_FILE`)",
-      "source": "server v3.161.2 src/main.rs:1119-1163"
+      "source": "server v4.10.1 src/main.rs:1191-1235"
     },
     {
       "var": "NOETL_ALLOW_INSECURE_DEFAULT_KEY",
       "read_by": "server",
       "default": "false",
       "what": "start with a random per-process key when no encryption key is set; data is unreadable after a restart",
-      "source": "server v3.161.2 src/main.rs:1139-1171"
+      "source": "server v4.10.1 src/main.rs:1211-1243"
     },
     {
       "var": "NOETL_KMS_PROVIDER",
       "read_by": "server",
       "default": "local",
       "what": "where the KEK lives: `local`, or `gcp-kms` (Cloud KMS); any other value fails start-up",
-      "source": "server v3.161.2 src/crypto/mod.rs:33-61"
+      "source": "server v4.10.1 src/crypto/mod.rs:33-61"
     },
     {
       "var": "NOETL_GCP_KMS_KEY",
       "read_by": "server",
       "default": "none",
       "what": "the Cloud KMS key, required when `NOETL_KMS_PROVIDER=gcp-kms`",
-      "source": "server v3.161.2 src/crypto/mod.rs:62"
+      "source": "server v4.10.1 src/crypto/mod.rs:62"
     },
     {
       "var": "NOETL_INTERNAL_AUTH_MODE",
       "read_by": "server",
       "default": "shadow",
       "what": "bearer gate on internal and credential routes: shadow counts, only `enforce` rejects; since server v4.7.0 NOETL_INSTANCE_TRUST=enroll refuses to start unless it is `enforce`",
-      "source": "server v3.161.2 src/auth_gate.rs:25-93; server v4.9.0 src/instances/mod.rs:1992-2004"
+      "source": "server v4.10.1 src/auth_gate.rs:25-145; server v4.9.0 src/instances/mod.rs:1992-2004"
     },
     {
       "var": "NOETL_SECRET_AUDIT_REQUIRED",
       "read_by": "server",
       "default": "false",
       "what": "parsed, but has no effect at this release: nothing constructs the audit service",
-      "source": "server v3.161.2 src/services/secret_audit.rs:216-222"
+      "source": "server v4.10.1 src/services/secret_audit.rs:216-222"
     },
     {
       "var": "NOETL_SERVER_REGION",
@@ -342,21 +342,21 @@
       "read_by": "server",
       "default": "none",
       "what": "server certificate; with `NOETL_TLS_KEY` turns on HTTPS (one without the other fails start-up)",
-      "source": "server v3.161.2 src/tls.rs:47"
+      "source": "server v4.10.1 src/tls.rs:47"
     },
     {
       "var": "NOETL_TLS_KEY",
       "read_by": "server",
       "default": "none",
       "what": "server private key for HTTPS",
-      "source": "server v3.161.2 src/tls.rs:48"
+      "source": "server v4.10.1 src/tls.rs:48"
     },
     {
       "var": "NOETL_TLS_CLIENT_CA",
       "read_by": "server",
       "default": "none",
       "what": "CA for client certificates; set with the cert and key, turns on mTLS",
-      "source": "server v3.161.2 src/tls.rs:49"
+      "source": "server v4.10.1 src/tls.rs:49"
     },
     {
       "var": "NOETL_TLS_CLIENT_CERT",
@@ -398,70 +398,70 @@
       "read_by": "server",
       "default": "false",
       "what": "accept and validate the worker-stamped canonical result URI (shadow; not yet resolved by)",
-      "source": "server v3.161.2 src/config/app.rs:442-470"
+      "source": "server v4.10.1 src/config/app.rs:554-582"
     },
     {
       "var": "NOETL_EHGRAPH_EMBEDDED",
       "read_by": "server",
       "default": "false",
       "what": "open the embedded ehgraph `noetl-cluster` graph and mount it under /ehgraph/noetl-cluster",
-      "source": "server v3.161.2 src/ehgraph_embedded.rs:77, Cargo.toml:233-235"
+      "source": "server v4.10.1 src/ehgraph_embedded.rs:77, Cargo.toml:235-237"
     },
     {
       "var": "NOETL_EHGRAPH_TOPOLOGY_WRITER",
       "read_by": "server",
       "default": "off (must be exactly `true`)",
       "what": "project the instance registry into the embedded graph; also needs a token file with a write grant",
-      "source": "server v3.161.2 src/instances/graph.rs:28-33, 42"
+      "source": "server v4.10.1 src/instances/graph.rs:28-33, 42"
     },
     {
       "var": "NOETL_EHGRAPH_CONFIG",
       "read_by": "server",
       "default": "unset",
       "what": "path to the ehgraph TOML. Required once the embedded graph is armed",
-      "source": "server v3.161.2 src/ehgraph_embedded.rs:81"
+      "source": "server v4.10.1 src/ehgraph_embedded.rs:81"
     },
     {
       "var": "NOETL_EHGRAPH_HOST_REPLICAS",
       "read_by": "server",
       "default": "unset (unset refuses)",
       "what": "how many server replicas run this configuration. Must be 1 or the embedded graph refuses to open",
-      "source": "server v3.161.2 src/ehgraph_embedded.rs:83, 170-174"
+      "source": "server v4.10.1 src/ehgraph_embedded.rs:83, 170-174"
     },
     {
       "var": "NOETL_EHGRAPH_HOST_ORDINAL",
       "read_by": "server",
       "default": "derived from HOSTNAME when unset",
       "what": "this pod's StatefulSet ordinal. Only 0 may write the embedded graph",
-      "source": "server v3.161.2 src/ehgraph_embedded.rs:85, 139-143"
+      "source": "server v4.10.1 src/ehgraph_embedded.rs:85, 139-143"
     },
     {
       "var": "NOETL_EHGRAPH_TOPOLOGY_TOKEN_FILE",
       "read_by": "server",
       "default": "unset",
       "what": "file holding the bearer token the topology writer uses. The writer does not start without a readable, non-empty file",
-      "source": "server v3.161.2 src/instances/graph.rs:43, 227-233"
+      "source": "server v4.10.1 src/instances/graph.rs:43, 227-233"
     },
     {
       "var": "NOETL_EHGRAPH_TOPOLOGY_NAMESPACE",
       "read_by": "server",
       "default": "topology",
       "what": "namespace the instance-registry projection writes",
-      "source": "server v3.161.2 src/instances/graph.rs:44-45"
+      "source": "server v4.10.1 src/instances/graph.rs:44-45"
     },
     {
       "var": "NOETL_SHARD_COUNT",
       "read_by": "server",
       "default": "unset (treated as 1)",
       "what": "total server shard count. The embedded ehgraph refuses to open when it is greater than 1",
-      "source": "server v3.161.2 src/config/app.rs:177-185; src/ehgraph_embedded.rs:159-163"
+      "source": "server v4.10.1 src/config/app.rs:289-297; src/ehgraph_embedded.rs:159-163"
     },
     {
       "var": "NOETL_EXECUTION_AFFINITY",
       "read_by": "server",
       "default": "false",
       "what": "route each execution's events to the replica that owns it. The embedded ehgraph refuses to open when this is true",
-      "source": "server v3.161.2 src/config/app.rs:569-574; src/ehgraph_embedded.rs:165-168"
+      "source": "server v4.10.1 src/config/app.rs:681-686; src/ehgraph_embedded.rs:165-168"
     },
     {
       "var": "NOETL_CATALOG_PEERS",

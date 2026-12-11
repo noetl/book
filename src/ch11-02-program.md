@@ -72,7 +72,7 @@ time starting the CLI and paying for the step. Now imagine making each
 addition its own step, for example with a `loop:` over a million items
 on the distributed runtime. A parallel `loop:` dispatches one command
 per item and needs a free slot for each (resource model guidance,
-server v3.161.2). At ~0.2 s of overhead per step, the overhead alone is
+server v4.10.1). At ~0.2 s of overhead per step, the overhead alone is
 measured in hours. Never put a hot loop's iterations into steps.
 
 ## When to reach for a program

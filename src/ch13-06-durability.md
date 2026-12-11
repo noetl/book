@@ -30,8 +30,8 @@ The project's own framing of what the server store's replicas buy is
 a "bounded-loss consistent prefix of sealed history, not 'no data
 loss'" (ai-meta wiki Home, the #460 block).
 
-Tail replication is in the **server's** embedded store only (server v3.161.2
-`src/handlers/ehdb_embedded.rs:1015-1033`), and was live on prod with a
+Tail replication is in the **server's** embedded store only (server v4.10.1
+`src/handlers/ehdb_embedded.rs:1008-1027`), and was live on prod with a
 60 s tick from 2026-10-10 (Sessions-Log, "B3+D2 live on prod"). It
 bounds the loss; it does not make writes synchronously durable.
 

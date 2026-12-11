@@ -16,8 +16,8 @@ never *no* for one that is.
 Retention deletes old parts, but it must not delete events an
 execution still needs. The **floor** is the lowest sequence that must
 be kept: the minimum over every execution not yet safe to prune, such
-as one still running or not yet archived (server v3.161.2
-`src/services/event_archive.rs:246, 863-875`). Everything below the
+as one still running or not yet archived (server v4.10.1
+`src/services/event_archive.rs:250, 873-885`). Everything below the
 floor can go.
 
 The floor is found with the blooms: a part whose bloom says *maybe*

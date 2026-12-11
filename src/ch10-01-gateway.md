@@ -88,7 +88,7 @@ event it looks up which client started that execution and pushes it to
 that client's `GET /events` stream (`src/event_feed.rs`).
 
 ```admonish warning title="The feed only carries what the server publishes"
-At server v3.161.2 the server publishes an event to that feed only when
+At server v4.10.1 the server publishes an event to that feed only when
 `NOETL_EVENT_INGEST_PUBLISH_ONLY=true` (code default `false`) and the
 execution is not a `system/` playbook (`should_publish`,
 `src/handlers/event_write.rs:304-318`). With code defaults the SSE

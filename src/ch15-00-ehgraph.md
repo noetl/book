@@ -4,8 +4,8 @@
 
 ehgraph is the NoETL ecosystem's labeled-property graph database, for
 topology: what is connected to what. It runs as its own server, or
-embedded in noetl-server. Server **v3.161.2** embeds git **`f200516`**
-(2026-11-10, `Cargo.toml:250`). ehgraph has **no release tag**. The
+embedded in noetl-server. Server **v4.10.1** embeds git **`f200516`**
+(2026-11-10, `Cargo.toml:252`). ehgraph has **no release tag**. The
 embedded graph stays off unless `NOETL_EHGRAPH_EMBEDDED` is exactly
 `true`. On production it is embedded and idle (dated record,
 2026-11-22; [15.1](ch15-01-three-stores.md)).

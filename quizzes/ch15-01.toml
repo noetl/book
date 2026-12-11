@@ -1,6 +1,6 @@
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """At server v3.161.2, which store is the system of record for an execution's events?"""
+prompt.prompt = """At server v4.10.1, which store is the system of record for an execution's events?"""
 prompt.distractors = [
   "EHDB, because the buses run on it.",
   "ehgraph, because it keeps history.",

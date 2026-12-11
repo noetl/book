@@ -54,6 +54,6 @@ prompt.distractors = [
   "Audit rows expire after an hour.",
   "You need `NOETL_SECRET_AUDIT_REQUIRED=true`.",
 ]
-answer.answer = "Nothing writes the table at v3.161.2; it is created and readable but has no writer."
+answer.answer = "Nothing writes the table at v4.10.1; it is created and readable but has no writer."
 context = """That flag is parsed and has no effect at this release."""
 id = "15e4c71d-af11-4f5a-bb37-a5b69a42d769"

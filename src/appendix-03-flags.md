@@ -6,7 +6,7 @@
      change the generator or the pin (tools/SERVER_SCHEMA_PIN) and regenerate. -->
 
 ```admonish note title="Generated"
-Generated from `noetl/server` **v4.1.3** (commit `5d1cd6fdbe33`, 2026-12-04), files `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
+Generated from `noetl/server` **v4.10.1** (commit `f5400ea74b68`, 2026-12-08), files `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
 ```
 
 The flags and environment variables the DSL artifacts name: the gates on tool kinds and DSL features, and the limits a worker reads, followed by the runtime flags the chapters cite. It is **not** every environment variable the server and worker read.

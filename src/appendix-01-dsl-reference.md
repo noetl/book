@@ -6,12 +6,12 @@
      change the generator or the pin (tools/SERVER_SCHEMA_PIN) and regenerate. -->
 
 ```admonish note title="Generated"
-Generated from `noetl/server` **v4.1.3** (commit `5d1cd6fdbe33`, 2026-12-04), file `orchestrate-core/schema/playbook.schema.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
+Generated from `noetl/server` **v4.10.1** (commit `f5400ea74b68`, 2026-12-08), file `orchestrate-core/schema/playbook.schema.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
 ```
 
 Every key of a NoETL playbook (`https://noetl.ai/schema/v2/playbook.schema.json`), as the grammar defines it. Chapters 4–6 teach these keys; the *Taught in* column links to the chapter.
 
-> NoETL playbook grammar (noetl.io/v2), generated from the Rust authoring types in noetl-orchestrate-core 0.2.1. Permissive like the parser (unknown keys are not rejected); `tool.kind` is closed to the kinds this server accepts. Semantic rules (a `start` step, unique step names, existing `next` targets) are enforced by the shared validator (noetl-orchestrate-core `parse`, used by the server and the CLI), not by this schema.
+> NoETL playbook grammar (noetl.io/v2), generated from the Rust authoring types in noetl-orchestrate-core 0.3.4. Permissive like the parser (unknown keys are not rejected); `tool.kind` is closed to the kinds this server accepts. Semantic rules (a `start` step, unique step names, existing `next` targets) are enforced by the shared validator (noetl-orchestrate-core `parse`, used by the server and the CLI), not by this schema.
 
 ## Top-level keys
 
@@ -100,13 +100,13 @@ Taught in [Ch. 6.3](ch06-03-loop.md).
 
 | Key | Type | Required | Default | Description | Taught in |
 |---|---|---|---|---|---|
-| `heartbeat_seconds` | number \| null |  |  |  | [Ch. 6.3](ch06-03-loop.md) |
-| `lease_seconds` | number \| null |  |  |  | [Ch. 6.3](ch06-03-loop.md) |
-| `max_bytes` | integer \| null |  |  |  | [Ch. 6.3](ch06-03-loop.md) |
-| `max_rows` | integer \| null |  |  | Max rows claimed per frame (the claim SQL's `LIMIT { { __frame_max_rows } }`). | [Ch. 6.3](ch06-03-loop.md) |
-| `max_seconds` | number \| null |  |  |  | [Ch. 6.3](ch06-03-loop.md) |
+| `heartbeat_seconds` | number \| string \| string \| null |  |  | Parsed but not yet enforced by the orchestrator; a templated value is accepted but not validated. | [Ch. 6.3](ch06-03-loop.md) |
+| `lease_seconds` | number \| string \| string \| null |  |  | Parsed but not yet enforced by the orchestrator; a templated value is accepted but not validated. | [Ch. 6.3](ch06-03-loop.md) |
+| `max_bytes` | integer \| string \| null |  |  | Parsed but not yet enforced by the orchestrator; a templated value is accepted but not validated. | [Ch. 6.3](ch06-03-loop.md) |
+| `max_rows` | integer \| string \| null |  |  | Max rows claimed per frame (the claim SQL's `LIMIT { { __frame_max_rows } }`). | [Ch. 6.3](ch06-03-loop.md) |
+| `max_seconds` | number \| string \| string \| null |  |  | Parsed but not yet enforced by the orchestrator; a templated value is accepted but not validated. | [Ch. 6.3](ch06-03-loop.md) |
 | `process` | string \| null |  |  | `row` (default) binds `iter.<name>` to one row; `frame` is reserved. | [Ch. 6.3](ch06-03-loop.md) |
-| `row_concurrency` | integer \| null |  |  | Rows of one frame to dispatch concurrently (1 = sequential within frame). | [Ch. 6.3](ch06-03-loop.md) |
+| `row_concurrency` | integer \| string \| null |  |  | Rows of one frame to dispatch concurrently (1 = sequential within frame). | [Ch. 6.3](ch06-03-loop.md) |
 
 ### KeychainDef
 
@@ -162,7 +162,7 @@ Taught in [Ch. 6.3](ch06-03-loop.md).
 | Key | Type | Required | Default | Description | Taught in |
 |---|---|---|---|---|---|
 | `frame` | FrameSpec \| null |  |  | Frame sizing/leasing policy (cursor mode only). | [Ch. 6.3](ch06-03-loop.md) |
-| `max_in_flight` | integer \| null |  |  | Maximum concurrent iterations in parallel mode / frames in cursor mode. | [Ch. 6.3](ch06-03-loop.md) |
+| `max_in_flight` | integer \| string \| null |  |  | Maximum concurrent iterations in parallel mode / frames in cursor mode. Parsed but not yet enforced by the orchestrator; a templated value is accepted but not validated. | [Ch. 6.3](ch06-03-loop.md) |
 | `mode` | LoopMode |  | `"sequential"` | Execution mode: sequential, parallel, or cursor. | [Ch. 6.3](ch06-03-loop.md) |
 
 ### Metadata

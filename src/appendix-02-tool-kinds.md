@@ -6,7 +6,7 @@
      change the generator or the pin (tools/SERVER_SCHEMA_PIN) and regenerate. -->
 
 ```admonish note title="Generated"
-Generated from `noetl/server` **v4.1.3** (commit `5d1cd6fdbe33`, 2026-12-04), files `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
+Generated from `noetl/server` **v4.10.1** (commit `f5400ea74b68`, 2026-12-08), files `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
 ```
 
 Every `tool.kind` the server's tool-kind manifest lists, whether the server admits it, how it executes on a worker, how long it holds a worker slot, and its default timeout. Chapter 5 teaches tools.

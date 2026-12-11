@@ -128,7 +128,7 @@ hang on.
 
 ```admonish partial title="Three features that ship inert"
 - **Secret audit.** The `noetl.secret_audit` table is created at every
-  start and has a read endpoint, but at v3.161.2 nothing writes to it:
+  start and has a read endpoint, but at v4.10.1 nothing writes to it:
   the audit service has no caller outside its own module. Expect it to
   be empty. `NOETL_SECRET_AUDIT_REQUIRED` is parsed and has no effect.
 - **Residency.** Region tags, a residency policy and a cross-region

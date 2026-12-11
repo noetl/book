@@ -27,7 +27,7 @@ contract. Cypher is an extra interface over the same store.
 The server's embedded instance serves the HTTP and MCP routes under
 `/ehgraph/noetl-cluster` (server `src/ehgraph_embedded.rs:90`) and
 does **not** open a Bolt listener: there is no Bolt code in the server
-at v3.161.2. Bolt exists in the standalone `ehgraph` server, and the
+at v4.10.1. Bolt exists in the standalone `ehgraph` server, and the
 listener has no TLS yet (TARGET), so the docs advise loopback or a TLS
 proxy in front.
 ```

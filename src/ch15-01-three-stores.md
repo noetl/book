@@ -31,7 +31,7 @@ seal. But ehgraph only borrows the *design*. Its README states that the
 repository does not depend on EHDB and "never stores graph data in an
 EHDB dataset" (`noetl/ehgraph` `f200516`, `README.md`), and its crates
 do not link it. The server's own pin comment says the same: ehgraph
-"does not link EHDB" (server v3.161.2 `Cargo.toml:248`).
+"does not link EHDB" (server v4.10.1 `Cargo.toml:250`).
 
 The practical consequence is the one that matters in an incident. The
 two stores fail, back up and restore independently. An EHDB problem
@@ -58,7 +58,7 @@ It is deliberately small:
 ## Off by default, and idle where it is on
 
 ```admonish warning title="Built, embedded, and not yet used"
-In server v3.161.2 the embedded graph is off unless
+In server v4.10.1 the embedded graph is off unless
 `NOETL_EHGRAPH_EMBEDDED=true`, and the topology writer needs
 `NOETL_EHGRAPH_TOPOLOGY_WRITER=true` plus a token file with a write
 grant (`src/ehgraph_embedded.rs:77`, `src/instances/graph.rs:28-33`).

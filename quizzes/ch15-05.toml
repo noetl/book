@@ -30,7 +30,7 @@ prompt.distractors = [
   "Whatever main of ehgraph is today.",
   "The newest tag, v0.1.0.",
 ]
-answer.answer = "f200516, the rev server v3.161.2 pins in Cargo.toml. The chapter says the Embedding page is stale."
+answer.answer = "f200516, the rev server v4.10.1 pins in Cargo.toml. The chapter says the Embedding page is stale."
 context = """This chapter did not diff 760f572 against f200516 commit by commit."""
 id = "d0ab9910-3f0f-444b-bf1f-7cc233423c46"
 

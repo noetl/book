@@ -6,7 +6,7 @@ prompt.distractors = [
   "The server has dropped the ehgraph pin.",
   "The openCypher subset was removed at f200516.",
 ]
-answer.answer = "ehgraph has no release tag (server v3.161.2 pins git f200516), and the embedded graph is off unless NOETL_EHGRAPH_EMBEDDED is exactly true."
+answer.answer = "ehgraph has no release tag (server v4.10.1 pins git f200516), and the embedded graph is off unless NOETL_EHGRAPH_EMBEDDED is exactly true."
 context = """15.1 and the code facts are real at that pin. 15.7 is TARGET. The chapter badge follows the untagged, default-off subject."""
 id = "e09b24f6-e97a-4bdc-9994-5e68675e9f04"
 

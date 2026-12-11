@@ -117,7 +117,7 @@ that one edge, and the instance's own record still commits
 (`graph.rs:24-26`).
 
 As [15.1](ch15-01-three-stores.md) records from a search of server
-`src` at v3.161.2, no server code calls `graph.query`,
+`src` at v4.10.1, no server code calls `graph.query`,
 `graph.neighbors`, `graph.path`, or `graph.cypher`. The writer can
 project the registry. Nothing in that tree reads the projection back.
 
@@ -142,8 +142,8 @@ restore a backup the older build took.
 
 ```admonish note title="Embedding.md still names pin 760f572"
 `docs/wiki/Embedding.md` at `f200516` says noetl-server pins this repo
-at `760f572` (noetl/server#557, 2026-11-07). Server v3.161.2 pins
-**`f200516`** (`Cargo.toml:250`), the revision this chapter describes.
+at `760f572` (noetl/server#557, 2026-11-07). Server v4.10.1 pins
+**`f200516`** (`Cargo.toml:252`), the revision this chapter describes.
 The page lists what that older pin already contained: GCS backups,
 bounded idempotency keys, memory budgets, compaction left off, and the
 read/write path fixes. Those are in the tree at `f200516`. This chapter

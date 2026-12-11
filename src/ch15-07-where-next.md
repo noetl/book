@@ -32,7 +32,7 @@ would be fed from the registry and from events, and the draft calls it
 "never authoritative". §8.3 would add `handed_to` and `replied_to`
 edges from the new interstate events, described as an extension of the
 `delegated_to` edge the server's projection already knows how to write
-(`src/instances/graph.rs:17` at v3.161.2). Those new edge types are
+(`src/instances/graph.rs:17` at v4.10.1). Those new edge types are
 TARGET. The events they would be drawn from are TARGET too.
 
 ```admonish note title="RFC #586 says the instance graph is written on prod"

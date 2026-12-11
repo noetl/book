@@ -12,7 +12,7 @@ how, and what the validator can and cannot tell you.
 The source is [`noetl/quantum`](https://github.com/noetl/quantum) at
 commit **`9208fa2`**: `vqcc/dsl_validate.py`,
 `scripts/validate_playbooks.py` and `.github/workflows/ci.yml`. The
-server side is `src/handlers/dsl.rs` at server **v3.161.2**. The public
+server side is `src/handlers/dsl.rs` at server **v4.10.1**. The public
 endpoint was read on **2026-11-17**, when it reported server 3.165.1.
 
 ## The API
@@ -53,10 +53,12 @@ On 2026-11-17 that returned:
 ## Two verdicts, because registration does not parse
 
 The response has two verdicts because they can disagree
-(`validate_document`, `src/handlers/dsl.rs:230-300`):
+(`validate_document`, `src/handlers/dsl.rs:230-327`):
 
 - `register_verdict` comes from the same functions catalog registration
-  calls: identity, tool kinds and inline secrets.
+  calls: identity, tool kinds, inline secrets and the shape of a tool's
+  `retry:` block (server v4.10.1; the retry check was not in the
+  v3.165.1 build observed on 2026-11-17).
 - `execute_verdict` adds the playbook parser, which registration does not
   run. The parser checks the `start` step, unique step names, `next`
   targets and similar rules.
@@ -71,7 +73,7 @@ would fail ([Appendix F](appendix-06-myths.md)).
 The probe had a second error as well, a `next` target that does not
 exist, but the response reported only the first. Registration checks
 each report their own findings. The parser stops at its first error
-(`parse_verdict`, server `src/services/catalog.rs:598-607`). So fix the
+(`parse_verdict`, server `src/services/catalog.rs:604-613`). So fix the
 finding, validate again, and repeat until `findings` is empty.
 
 ## The grammar moves, so pin what you validated against
@@ -85,8 +87,8 @@ claim about last week's server.
 
 The server can also tell you when your pin is stale: send the digest
 you generated against as `x-noetl-schema-digest`, and if it differs
-the response gains a `schema_drift` field (`validate_response`, `src/handlers/dsl.rs:302-329`
-at v3.161.2; still present at v3.165.1). The project sends that header
+the response gains a `schema_drift` field (`validate_response`, `src/handlers/dsl.rs:329-354`
+at v4.10.1; also present at v3.165.1). The project sends that header
 (`vqcc/dsl_validate.py:55`).
 
 ```admonish warning title="The drift field did not arrive"

@@ -1,6 +1,6 @@
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """Which ehdb version do server v3.161.2 and worker v6.15.0 run?"""
+prompt.prompt = """Which ehdb version do server v4.10.1 and worker v6.15.0 run?"""
 prompt.distractors = [
   "Whatever `Cargo.toml` says, 3.112.3.",
   "The latest ehdb release at build time.",

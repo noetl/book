@@ -11,7 +11,7 @@ can be read by following links (ehdb v0.15.1
 ## Three gates
 
 The server reads from the chain only when **all three** are set
-(server v3.161.2 `src/db/queries/event_chain.rs:218-262`):
+(server v4.10.1 `src/db/queries/event_chain.rs:218-262`):
 
 | Gate | Off when |
 |---|---|

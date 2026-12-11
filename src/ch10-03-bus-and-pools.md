@@ -55,7 +55,7 @@ the first command (`src/handlers/execute.rs:1976-1983`):
 
 ```admonish myth
 "Each step can choose its pool." There is no step-level pool field in
-the playbook model at v3.161.2. Every step of an execution goes to the
+the playbook model at v4.10.1. Every step of an execution goes to the
 same pool, and the drive passes between steps go to `system`
 ([10.2](ch10-02-server.md#where-the-drive-runs)).
 ```

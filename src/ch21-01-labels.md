@@ -5,7 +5,7 @@
 Every figure in the resource model carries a **label**, and the label
 decides what you may do with the number. The server's tests refuse a
 number without one (`orchestrate-core/src/resource_model.rs`, server
-v3.161.2). The definitions are the file's own (`labels`, `as_of`
+v4.10.1). The definitions are the file's own (`labels`, `as_of`
 2026-11-11):
 
 | Label | Means | Before you reuse it |

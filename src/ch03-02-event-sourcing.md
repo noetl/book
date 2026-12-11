@@ -82,7 +82,7 @@ v4.10.1, among others:
 
 | Event | Records |
 |---|---|
-| `playbook.started` | the execution began |
+| `playbook_started` | the execution began |
 | `step.enter` | a step was entered (dispatched) |
 | `command.issued` | a command for a step was put on the command bus |
 | `command.claimed`, `command.started` | a worker took it and began |

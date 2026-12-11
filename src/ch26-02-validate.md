@@ -56,7 +56,9 @@ The response has two verdicts because they can disagree
 (`validate_document`, `src/handlers/dsl.rs:230-327`):
 
 - `register_verdict` comes from the same functions catalog registration
-  calls: identity, tool kinds and inline secrets.
+  calls: identity, tool kinds, inline secrets and the shape of a tool's
+  `retry:` block (server v4.10.1; the retry check was not in the
+  v3.165.1 build observed on 2026-11-17).
 - `execute_verdict` adds the playbook parser, which registration does not
   run. The parser checks the `start` step, unique step names, `next`
   targets and similar rules.

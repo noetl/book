@@ -38,7 +38,7 @@ This note records facts for the section; it is not the section.
   file, while `--require-signed` is added to the environment's setting
   (either one turns it on). Under `run`, `serve` and `subscribe` an
   invalid environment setting is a startup error; where no command has
-  set the policy, it refuses every bundle (`src/bundle/sign.rs`,
+  set the policy, an invalid environment setting refuses every bundle (`src/bundle/sign.rs`,
   `src/lib.rs`).
 - **Capabilities** (recording of tool kinds and `http` hosts predates
   v9.21.0; enforcement and `mcp` hosts: v9.21.0). The manifest records every tool kind and

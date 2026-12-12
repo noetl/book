@@ -105,6 +105,147 @@ default, worker `src/executor/command.rs:55-63`). Anything listed there
 is visible to every step on that pool. The production manifests use it
 for one platform token on the system pools only.
 
+```admonish note title="Since tools v6.3.0 (2026-12-11): partly enforced"
+Code now narrows one path. A `shell`, `python` or `agent` child
+process no longer inherits the names listed in
+`NOETL_KEYCHAIN_ENV_VARS`, nor that variable itself, in any mode
+(tools v6.3.0 `src/subprocess_env.rs:104-112`, `:263-267`). The worker
+runs that code from worker v7.0.7, which pins `noetl-tools = "=6.4.0"`.
+The values still reach every step's secrets as described above. The
+rest of this section is still worker v6.15.0 and was not re-checked.
+See the next section.
+```
+
+## Since tools v6.3.0 and worker v7.0.7: what a step process can see
+
+Four changes shipped on 2026-12-11. Code facts are noetl/tools
+**v6.3.0** and **v6.4.1**, and worker **v7.0.6** and **v7.0.7**.
+
+### Tool subprocesses get a filtered environment
+
+The `shell`, `python` and `agent` (`framework: claude-code`) tools used
+to pass the worker's whole environment to the child process. From tools
+v6.3.0, each spawn starts empty (`env_clear()`), adds the filtered
+worker environment, and applies the step's own `env:` entries **last**
+(`src/tools/shell.rs:196-202`, `src/tools/python.rs:677-683`,
+`src/tools/agent.rs:929-931`). A step `env:` entry may set any name.
+The filter governs only what is inherited.
+
+These names are never inherited, in any mode (`src/subprocess_env.rs:104-112`).
+The check ignores case.
+
+| Removed | Rule |
+|---|---|
+| `NOETL_INTERNAL_API_TOKEN` and every name that starts with it | prefix |
+| every name that starts with `NATS_` | prefix |
+| every name that starts with the worker's mTLS client prefix (`NOETL_TLS_CLIENT_CERT`, `NOETL_TLS_CLIENT_KEY`, …) | prefix |
+| the worker's server-URL variable | exact |
+| `NOETL_KEYCHAIN_ENV_VARS`, and every name listed in its value | exact |
+| the filter's own two control variables | exact |
+
+A tools environment setting selects the mode (`src/subprocess_env.rs:199-237`):
+
+| Mode | What the child inherits |
+|---|---|
+| **inherit-minus-deny** (DEFAULT: setting unset or empty) | the worker environment minus the table above |
+| **allowlist** | a baseline of system variables (`PATH`, `HOME`, `USER`, `LANG`, `LC_*`, `TZ`, `TMPDIR`, `XDG_*`, CA-bundle and proxy variables, Windows basics and a few more; `src/subprocess_env.rs:115-158`), plus the names in a second passthrough setting, minus the table above |
+| any other value | a warning, once per process, and **allowlist** |
+
+The passthrough list works only in allowlist mode, and it can never
+re-admit a denied name. The claude-code agent also drops
+`ANTHROPIC_API_KEY` and `ANTHROPIC_AUTH_TOKEN`, as before
+(`src/tools/agent.rs:1062`).
+
+```admonish warning title="The default still passes most secrets through"
+The deny list covers worker credentials only. `NOETL_ENCRYPTION_KEY`,
+`POSTGRES_PASSWORD`, `GOOGLE_APPLICATION_CREDENTIALS` and `AWS_*` are
+inherited in the default mode, in a process that has them. Only
+allowlist mode drops them. The filter is not an isolation boundary
+either: a child with the worker's UID can still read the parent's
+`/proc/<pid>/environ` and secret files (tools v6.3.0
+`src/subprocess_env.rs:11-17`).
+```
+
+A step that read a keychain-listed name straight from its environment
+now sees it unset. Pass the value through the step's `env:` from a
+keychain template instead.
+
+### The internal token leaves the worker's environment at start-up
+
+Worker v7.0.7 reads `NOETL_INTERNAL_API_TOKEN` once, in `main`, after
+the `_FILE` hydration and before the multi-thread runtime starts
+(`src/main.rs:31-43`). It copies the value, overwrites the value's
+bytes in the process environment with zeros on Unix, and then removes
+the variable (`src/secrets/internal_token.rs:213-226`). The zeroing
+keeps the value out of `/proc/<pid>/environ` on Linux; removal alone
+would not. The copy goes to the control-plane client, the materializer
+and the projector. A step subprocess started later cannot inherit the
+token, whatever the tools filter does.
+
+An empty or whitespace-only value counts as no token. A value that is
+not a legal HTTP header, such as one with an embedded newline, stops
+start-up with an error instead of a panic (`internal_token.rs:28-38`,
+`:166`).
+
+The token's `Debug` output is `"[REDACTED]"`
+(`internal_token.rs:112-116`). `MaterializerConfig` and
+`ProjectorConfig` have hand-written `Debug` impls that print the token
+that way, redact the server URL, and, for the materializer, the NATS
+password (`src/materializer.rs:192-206`, `src/projector.rs:143-148`).
+
+### Error text is scrubbed, not only results
+
+The result scrubber above replaces a string only when the whole value
+looks like a secret. Worker v7.0.6 adds `scrub_secrets_in_text`
+(`src/scrub.rs:631`), which redacts inside free text and keeps the
+words around it. It rewrites URLs so their userinfo is not echoed,
+and it removes the step's own secret values of 8 bytes or more, `password=`/`token=`-style
+assignments, `Bearer`/`Basic` credentials, credential headers, JWTs,
+known vendor token prefixes and PEM private-key blocks.
+
+It runs on the error text written to `call.error` and `command.failed`
+(`src/executor/command.rs:1840`, `:1856`), on a `case` `fail` message
+(`:1351`), on a provider-error summary (`:1065`), on container-job poll
+reasons (`:1713`, `:1732`), and on hosted-agent tool results
+(`src/executor/agent_host.rs`). The step's secret values come from its
+secrets and its credential-named keychain fields
+(`command.rs:2200-2211`). The same caveat applies: it matches shapes
+and the values it was given, not every secret.
+
+### HTTP response headers are redacted (tools v6.4.1)
+
+The `http` tool copied every response header into the step result. From
+tools v6.4.1 a sensitive header keeps its key, and its value becomes
+`"REDACTED"` (`src/redact.rs:32`, `:272-299`). Names are compared in
+lower case, with `_` read as `-`:
+
+- the exact names `set-cookie`, `set-cookie2`, `cookie`,
+  `authorization`, `proxy-authorization`, `www-authenticate`,
+  `proxy-authenticate`, `authentication-info`,
+  `proxy-authentication-info`, `x-auth-token`, `x-access-token`,
+  `x-refresh-token`, `x-session-token`, `x-csrf-token`, `x-xsrf-token`,
+  `x-api-key`, `apikey`, `x-apikey`, `x-amz-security-token`,
+  `x-goog-upload-url`, `mcp-session-id`, `session-id`, `sessionid`,
+  `x-session-id` and `x-sessionid` (`src/redact.rs:186-212`);
+- any longer name ending in `-token`, `-secret`, `-password`,
+  `-api-key`, `-session-id` or `-authorization` (`:219-226`), so a
+  pagination header such as `x-next-page-token` is redacted too.
+
+A step that needs one of those values opts in with
+`expose_response_headers`: a list of header names, or one
+comma-separated string (`src/tools/http.rs:104`, `:247-273`). An
+exposed header sent several times keeps every value, joined with a
+newline. Exposed values are stored unredacted in the event log.
+
+```admonish warning title="Not yet in a worker release, and URLs pass through"
+Worker v7.0.7 pins `noetl-tools = "=6.4.0"` (`Cargo.toml:299`). Header
+redaction is tools **v6.4.1**, so no worker release covered here runs
+it yet. URL-bearing headers (`Location`, `Content-Location`, `Link`,
+`Refresh`, `Operation-Location`, `Azure-AsyncOperation`) are never
+redacted, and they can carry signed URLs or tokens
+(`src/tools/http.rs:275-282`).
+```
+
 ## Bootstrap secrets: files, not the wallet
 
 Three secrets cannot live in the credential store, because the store

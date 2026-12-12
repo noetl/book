@@ -5,15 +5,16 @@
 > Not yet written. Goals, sources and the quiz plan for this section are in
 > [`docs/BOOK-PLAN.md`](https://github.com/noetl/book/blob/main/docs/BOOK-PLAN.md).
 
-```admonish partial title="What has shipped so far (CLI v9.18.0–v9.21.0)"
+```admonish partial title="What has shipped so far (CLI v9.17.0–v9.21.0)"
 Checked at `noetl/cli` v9.21.0 (`c661fa4`), `src/bundle/` and `src/lib.rs`.
 This note records facts for the section; it is not the section.
 
 - `noetl compile flow.yaml` (or `noetl compile playbooks/ --entry
-  main.yaml -o app.noetl`) writes a `.noetl` **bundle**, and
-  `noetl run app.noetl` runs it from memory (v9.18.0, cli#169).
+  main.yaml -o app.noetl`) writes a `.noetl` **bundle** (v9.17.0,
+  cli#167), and `noetl run app.noetl` runs it from memory (v9.18.0,
+  cli#169).
 - A bundle is a deterministic, uncompressed tar: `manifest.json` first,
-  then every playbook in the closure as YAML under `src/`, byte for
+  then `signature.json` if the bundle is signed, then every playbook in the closure as YAML under `src/`, byte for
   byte. **It holds no WebAssembly**: the playbooks are still interpreted
   when the bundle runs. The bundle id is the sha256 of the manifest,
   which pins every other file by sha256.
@@ -33,9 +34,14 @@ This note records facts for the section; it is not the section.
   `signature.json` does not get round the list. `--require-signed`
   without trusted keys is an error, and so is a file that lists no
   publisher. With neither, any bundle runs. Both settings can also come
-  from the environment; a flag wins, and an invalid environment setting
-  refuses every bundle (`src/bundle/sign.rs`).
-- **Capabilities** (v9.21.0). The manifest records every tool kind and
+  from the environment: `--trusted-keys` overrides the environment's
+  file, while `--require-signed` is added to the environment's setting
+  (either one turns it on). Under `run`, `serve` and `subscribe` an
+  invalid environment setting is a startup error; where no command has
+  set the policy, it refuses every bundle (`src/bundle/sign.rs`,
+  `src/lib.rs`).
+- **Capabilities** (recording of tool kinds and `http` hosts predates
+  v9.21.0; enforcement and `mcp` hosts: v9.21.0). The manifest records every tool kind and
   every literal host of a `kind: http` `url` or a `kind: mcp` `endpoint`
   (`*` for a templated URL). When a playbook runs from a bundle, each
   step's kind, and for `http` and `mcp` its host after rendering, is

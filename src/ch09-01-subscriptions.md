@@ -40,11 +40,12 @@ subscription runtime uses:
 | `timer` | a clock: one message every `every` (at least 100 ms), with `payload` merged into each |
 
 `kafka` and `pubsub` are optional build features of the tool library
-(`#[cfg(feature = …)]`), and both are in its default features. The CLI
-depends on the tool library with those defaults, and its release build
-does not turn them off, so a released CLI v9.21.0 includes Kafka and
-Pub/Sub (`Cargo.toml`, `.github/workflows/release.yml`; tools v6.4.0
-`Cargo.toml`). This book ran only the `timer` source.
+(`#[cfg(feature = …)]`), and both are in its default features
+(tools v6.4.0 `Cargo.toml`). CLI v9.21.0 depends on the tool library
+with its default features (`Cargo.toml`), and nothing in its build sets
+`--no-default-features`: the Linux binaries in its release workflow are
+built with `cargo build --release --bins --features duckdb-integration`
+(`.github/workflows/release.yml`), so they include Kafka and Pub/Sub. This book ran only the `timer` source.
 
 Source credentials come from explicit fields or from `auth: <alias>`
 plus `--credential <file>`. In local mode an alias is resolved from
@@ -109,7 +110,8 @@ Adapted from the CLI's `examples/pubsub/publish_extend_ack.yaml`:
     ack_deadline_seconds: 120       # 0..=600; 0 releases for redelivery
 ```
 
-The limits, from tools v6.4.0 (`src/tools/source/pubsub.rs`):
+The limits, from tools v6.4.0 (`src/tools/subscription.rs` and
+`src/tools/source/pubsub.rs`):
 
 - `topic` and `subscription` are a full `projects/<p>/…` path, or a
   short name plus `project`.
@@ -125,12 +127,15 @@ The limits, from tools v6.4.0 (`src/tools/source/pubsub.rs`):
 - An `http://` endpoint, or `PUBSUB_EMULATOR_HOST`, is an emulator, and
   no `Authorization` header is ever sent to it.
 
-```admonish warning title="A failed publish is never retried"
-A `publish` that times out, or is answered with a 5xx, 408 or 499, may
-already have been published. The tool reports it as `ToolError::AmbiguousSideEffect`,
-which a `retry:` block never retries, so a retry cannot publish the
-message twice (tools v6.4.0 `src/error.rs`). If you retry it yourself,
-make the consumers idempotent. `extend` and `ack` keep their retries.
+```admonish warning title="A publish that may have gone through is never retried"
+A `publish` that times out, is answered with a 5xx, 408 or 499, or gets
+a 2xx whose message ids cannot be read, may already have been published.
+The tool reports it as `ToolError::AmbiguousSideEffect`, which a `retry:`
+block never retries, so a retry cannot publish the message twice
+(tools v6.4.0 `src/tools/source/pubsub.rs`, `src/error.rs`). A
+definitive rejection (any other 4xx) is `ExecutionFailed` and is retried
+as usual. If you retry an ambiguous publish yourself, make the consumers
+idempotent. `extend` and `ack` keep their retries.
 ```
 
 A `poll` whose own acknowledge fails no longer fails: it succeeds with

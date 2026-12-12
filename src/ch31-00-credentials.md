@@ -274,7 +274,10 @@ hang on.
   be empty. `NOETL_SECRET_AUDIT_REQUIRED` is parsed and has no effect.
 - **Residency.** Region tags, a residency policy and a cross-region
   broker exist, but with `NOETL_SERVER_REGION` unset the server runs in
-  "legacy mode" and checks nothing (`src/secrets/mod.rs:96-108`).
+  "legacy mode": an entry that names no region of its own is never
+  checked, while one that does name a region and sets a residency policy
+  is still checked, and `strict` denies it
+  (`src/secrets/mod.rs:98-110`, `src/secrets/residency.rs:58-105`).
 - **KEK rotation** is an internal endpoint
   (`POST /api/internal/wallet/rotate-kek`); it runs only when someone
   calls it.

@@ -193,9 +193,9 @@
     {
       "var": "NOETL_CHAIN_SOURCE",
       "read_by": "server",
-      "default": "off (anything but `chain`)",
-      "what": "`chain`: read execution history from the chain store (needs the other two gates)",
-      "source": "server v3.161.2 src/db/queries/event_chain.rs:218-262"
+      "default": "off (an unrecognised value resolves to off)",
+      "what": "`chain` (or `chain_store`): read execution history from the chain store (needs the other two gates); `postgres` (or `pg`): read the chain from Postgres (needs only `NOETL_CHAIN_ADVANCE`)",
+      "source": "server v4.10.1 src/db/queries/event_chain.rs:219-266"
     },
     {
       "var": "NOETL_EHDB_ELECTION",
@@ -334,8 +334,8 @@
       "var": "NOETL_SERVER_REGION",
       "read_by": "server",
       "default": "empty (legacy mode)",
-      "what": "the server's region for secret residency; empty means no residency checks",
-      "source": "server v3.161.2 src/secrets/mod.rs:96-108"
+      "what": "the server's home region for secret residency, used for a keychain entry that declares no region; empty (legacy mode) means an entry with no region of its own is not checked, but an entry that declares a region and a residency policy still is, and `strict` denies it",
+      "source": "server v4.10.1 src/secrets/mod.rs:98-110, src/secrets/resolver.rs:145-152, src/secrets/residency.rs:58-105"
     },
     {
       "var": "NOETL_TLS_CERT",

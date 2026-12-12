@@ -11,13 +11,13 @@ can be read by following links (ehdb v0.15.1
 ## Three gates
 
 The server reads from the chain only when **all three** are set
-(server v4.10.1 `src/db/queries/event_chain.rs:218-262`):
+(server v4.10.1 `src/db/queries/event_chain.rs:219-266`):
 
 | Gate | Off when |
 |---|---|
 | `NOETL_CHAIN_POPULATE` | unset (an allow-list: `1`, `true`, `yes`, `on`) |
 | `NOETL_CHAIN_ADVANCE` | unset (same) |
-| `NOETL_CHAIN_SOURCE=chain` | any other value, or unset |
+| `NOETL_CHAIN_SOURCE=chain` (or `chain_store`) | unset or unrecognised; `postgres` (or `pg`) selects a Postgres chain source instead of the chain store |
 
 All three are **off by default**, so the chain store serves nothing
 unless a deployment arms them. Without the populator, the source

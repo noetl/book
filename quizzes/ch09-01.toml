@@ -13,3 +13,11 @@ prompt.distractors = ["`{{ message.order_id }}`", "`{{ event.order_id }}`", "`{{
 answer.answer = "`{{ workload.order_id }}`"
 context = "The message envelope becomes the run's workload, with the `payload_from` fields merged to the top level."
 id = "aa90eb57-812e-4380-a892-82c64d0b1289"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "A `kind: subscription` step with `operation: publish` and `retry: {max_retries: 3}` times out. What does the retry block do (tools v6.4.0)?"
+prompt.distractors = ["It publishes again, up to three more times.", "It retries once, then fails.", "It switches the step to `extend`."]
+answer.answer = "Nothing: the error is `AmbiguousSideEffect`, which is never retried, so the message is not published twice."
+context = "A publish that timed out or got a 5xx, 408 or 499 may already have been committed, so the tool reports `AmbiguousSideEffect`, which `is_retryable` excludes (tools v6.4.0 `src/tools/source/pubsub.rs`, `src/error.rs`). A definitive rejection (another 4xx) is `ExecutionFailed` and is retried."
+id = "3f8c1d2e-7b4a-4e91-a6d5-9c02b7e4f1a8"

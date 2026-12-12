@@ -10,6 +10,39 @@ type, so the message cannot drift from it. Three of them (`auth`,
 `provider`, `sink`) do not exist on a server
 ([Appendix B](appendix-02-tool-kinds.md)).
 
+```admonish note title="From CLI v9.21.0: fourteen kinds, including `wasm`"
+The list grew after v6.4.1. At **v9.21.0** it has fourteen kinds:
+`shell`, `http`, `playbook`, `duckdb`, `postgres`, `auth`, `sink`,
+`rhai`, `provider`, `agent`, `mcp`, `noop`, `subscription` and `wasm`
+(`RuntimeCapabilities::local()`, `executor/src/playbook.rs`). `wasm` is
+new in v9.21.0 (cli#181); v9.20.0 had the other thirteen. The examples
+on this page still run on v6.4.1, the version the book's CI pins.
+
+A local `kind: wasm` step runs a module file in-process with the
+`noetl-wasm-host` 0.2.0 crate, the wasmtime host taken out of the
+worker's code so both can share it (`src/wasm_step.rs`,
+`wasm-host/README.md`):
+
+- `module:` is a `.wasm` file, or WebAssembly text in a `.wat` file,
+  relative to the playbook (at most 64 MiB). `entry:` names the export
+  to call (default `run`). The rendered `input:` is passed as JSON bytes.
+- The result is the module's output: JSON as JSON, other UTF-8 as a
+  string, anything else as `{"output_b64": …}`.
+- The module gets **no host capabilities**. Fuel, timeout and memory
+  limits use the same variables and defaults as on a worker
+  ([21.3](ch21-03-limits.md)).
+- `plugin: {path, version}` (a module in the server's registry) is
+  refused locally; it needs `--runtime distributed`.
+- A tool `retry:` block does **not** apply. The CLI has no retry loop of
+  its own: it hands `retry:` to the tool library, and `wasm` steps do not
+  go through it.
+- Each process compiles a module once and keeps it by path and sha256,
+  so an edited file is compiled again. `noetl-wasm-host` 0.2.0 also has
+  an on-disk cache of compiled modules (`src/disk_cache.rs`), but it is
+  off unless a program calls `enable_disk_cache`, and the v9.21.0 `noetl`
+  binary does not. A new process compiles the module again.
+```
+
 ## Everything else is refused, before anything runs
 
 Any other kind fails the whole run **before the first step**, with every

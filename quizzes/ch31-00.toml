@@ -57,3 +57,15 @@ prompt.distractors = [
 answer.answer = "Nothing writes the table at v4.10.1; it is created and readable but has no writer."
 context = """That flag is parsed and has no effect at this release."""
 id = "15e4c71d-af11-4f5a-bb37-a5b69a42d769"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """From tools v6.3.0, in the default mode, which of these does a `shell` step still inherit from a worker process that has it set?"""
+prompt.distractors = [
+  "`NOETL_INTERNAL_API_TOKEN`.",
+  "A variable whose name is listed in `NOETL_KEYCHAIN_ENV_VARS`.",
+  "`NATS_PASSWORD`.",
+]
+answer.answer = "`POSTGRES_PASSWORD`: the default deny list covers worker credentials only."
+context = """Only allowlist mode drops other secrets. A step's own `env:` entries are applied last and may set any name."""
+id = "3c7a1d52-9e4b-4f0a-8b6d-2e5f71c9a804"

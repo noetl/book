@@ -105,6 +105,17 @@ steps no longer show output line by line. `PYTHONUNBUFFERED=1` and
 print the step's output before the step exits. A step that runs for a
 long time is silent in the CLI's step result until it returns.
 
+```admonish note title="Since tools v6.3.0 (2026-12-11): a filtered environment"
+From noetl/tools v6.3.0, the `shell` tool starts its child process with
+an empty environment, adds a filtered copy of the parent's, and applies
+the step's `env:` entries last (tools v6.3.0 `src/tools/shell.rs:196-202`).
+By default only the worker's own credentials are dropped. A step that
+read one of those from its inherited environment now sees it unset.
+CLI v5.3.2, the runtime this section describes, predates that release.
+The deny list and the allowlist mode are in
+[Chapter 31](ch31-00-credentials.md#tool-subprocesses-get-a-filtered-environment).
+```
+
 A trivial local `shell` step cost ~3.3 ms in this book's measurement
 on CLI 6.4.1 (2026-11-19, n = 10; [11.2](ch11-02-program.md)). That
 figure is a one-line command on a later CLI. It is not a measurement

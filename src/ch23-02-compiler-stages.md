@@ -17,7 +17,8 @@ This note records facts for the section; it is not the section.
   then `signature.json` if the bundle is signed, then every playbook in the closure as YAML under `src/`, byte for
   byte. **It holds no WebAssembly**: the playbooks are still interpreted
   when the bundle runs. The bundle id is the sha256 of the manifest,
-  which pins every other file by sha256.
+  which pins every `src/` file by sha256 (`signature.json` is not
+  pinned, so the id is the same signed or unsigned).
 - `noetl compile` refuses a `kind: wasm` step ("a bundle does not carry
   module files"), and the runner refuses one in a hand-built bundle.
 - **Signing** (v9.21.0, cli#181). `noetl key new --publisher -o
@@ -37,7 +38,8 @@ This note records facts for the section; it is not the section.
   from the environment: `--trusted-keys` overrides the environment's
   file, while `--require-signed` is added to the environment's setting
   (either one turns it on). Under `run`, `serve` and `subscribe` an
-  invalid environment setting is a startup error; where no command has
+  invalid environment setting (one the flags do not override) is a
+  startup error; where no command has
   set the policy, an invalid environment setting refuses every bundle (`src/bundle/sign.rs`,
   `src/lib.rs`).
 - **Capabilities** (recording of tool kinds and `http` hosts predates
@@ -52,7 +54,8 @@ This note records facts for the section; it is not the section.
   never checked, and the host check is not a network sandbox: redirects
   and the endpoints of other kinds are not checked (`src/bundle/caps.rs`).
 - **Bundles built by 9.20 or older** recorded no `mcp` hosts, so under
-  enforcement an `mcp` step with a literal endpoint is refused. The error
+  enforcement an `mcp` step with a literal endpoint is refused, unless
+  the bundle declares the `*` host (any templated `http` URL records it). The error
   names the noetl that built the bundle and says to recompile it;
   `noetl compile` records `mcp` hosts from 9.21.0.
 ```

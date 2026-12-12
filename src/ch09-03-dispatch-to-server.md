@@ -63,7 +63,10 @@ metadata:
         kind: google_oidc
         service_accounts: [orders-push@example-project.iam.gserviceaccount.com]
         audience: https://orders.example.com/hooks/orders/events
-      timeout: 30
+      timeout: 30                  # keep below the ack deadline
+      input_schema:                # required on every route; checks the decoded data
+        type: object
+        required: [order_id]
 ```
 
 The route accepts a request only with a Google-signed ID token in
@@ -92,7 +95,8 @@ template-rendered:
 | `workload.message.ordering_key`, `delivery_attempt` | when present |
 | `workload.subscription` | `subscription` (required) |
 
-`input_schema:`, if the route has one, checks the decoded data. Pub/Sub
+`input_schema:` is required, as on every webhook route, and checks the
+decoded data, not the envelope (`src/serve/webhook.rs`). Pub/Sub
 treats `102`, `200`, `201`, `202` and `204` as an ack and anything else as
 a nack, which it redelivers:
 

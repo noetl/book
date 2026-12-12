@@ -7,7 +7,7 @@ prompt.distractors = [
   "No: the chain store is TARGET-only.",
 ]
 answer.answer = "No: all three gates are needed, and without the populator the source resolves to off."
-context = """`event_chain.rs:218-262`."""
+context = """`event_chain.rs:218-267`."""
 id = "9e9f3ab3-4fdc-40de-8fec-bd6a4e11496a"
 
 [[questions]]

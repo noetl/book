@@ -267,14 +267,19 @@ hang on.
 
 ## Built but not doing anything yet
 
-```admonish partial title="Three features that ship inert"
+```admonish partial title="Three features that ship inert or opt-in"
 - **Secret audit.** The `noetl.secret_audit` table is created at every
   start and has a read endpoint, but at v4.10.1 nothing writes to it:
   the audit service has no caller outside its own module. Expect it to
   be empty. `NOETL_SECRET_AUDIT_REQUIRED` is parsed and has no effect.
-- **Residency.** Region tags, a residency policy and a cross-region
-  broker exist, but with `NOETL_SERVER_REGION` unset the server runs in
-  "legacy mode" and checks nothing (`src/secrets/mod.rs:96-108`).
+- **Residency** is opt-in per entry. Region tags, a residency policy and
+  a cross-region broker exist, but with `NOETL_SERVER_REGION` unset the
+  server runs in "legacy mode": an entry that names no region of its own
+  is never checked. A provider-backed keychain entry that names its own
+  `region` and sets `residency: advisory` or `strict` is still checked
+  (`advisory` logs and proceeds; `strict` denies), whether or not the
+  server region is set (`src/secrets/mod.rs:98-110`,
+  `src/secrets/residency.rs:58-106`).
 - **KEK rotation** is an internal endpoint
   (`POST /api/internal/wallet/rotate-kek`); it runs only when someone
   calls it.

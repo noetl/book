@@ -100,11 +100,11 @@ Taught in [Ch. 6.3](ch06-03-loop.md).
 
 | Key | Type | Required | Default | Description | Taught in |
 |---|---|---|---|---|---|
-| `heartbeat_seconds` | number \| string \| string \| null |  |  | Parsed but not yet enforced by the orchestrator; a templated value is accepted but not validated. | [Ch. 6.3](ch06-03-loop.md) |
-| `lease_seconds` | number \| string \| string \| null |  |  | Parsed but not yet enforced by the orchestrator; a templated value is accepted but not validated. | [Ch. 6.3](ch06-03-loop.md) |
+| `heartbeat_seconds` | number \| string \| null |  |  | Parsed but not yet enforced by the orchestrator; a templated value is accepted but not validated. | [Ch. 6.3](ch06-03-loop.md) |
+| `lease_seconds` | number \| string \| null |  |  | Parsed but not yet enforced by the orchestrator; a templated value is accepted but not validated. | [Ch. 6.3](ch06-03-loop.md) |
 | `max_bytes` | integer \| string \| null |  |  | Parsed but not yet enforced by the orchestrator; a templated value is accepted but not validated. | [Ch. 6.3](ch06-03-loop.md) |
 | `max_rows` | integer \| string \| null |  |  | Max rows claimed per frame (the claim SQL's `LIMIT { { __frame_max_rows } }`). | [Ch. 6.3](ch06-03-loop.md) |
-| `max_seconds` | number \| string \| string \| null |  |  | Parsed but not yet enforced by the orchestrator; a templated value is accepted but not validated. | [Ch. 6.3](ch06-03-loop.md) |
+| `max_seconds` | number \| string \| null |  |  | Parsed but not yet enforced by the orchestrator; a templated value is accepted but not validated. | [Ch. 6.3](ch06-03-loop.md) |
 | `process` | string \| null |  |  | `row` (default) binds `iter.<name>` to one row; `frame` is reserved. | [Ch. 6.3](ch06-03-loop.md) |
 | `row_concurrency` | integer \| string \| null |  |  | Rows of one frame to dispatch concurrently (1 = sequential within frame). | [Ch. 6.3](ch06-03-loop.md) |
 

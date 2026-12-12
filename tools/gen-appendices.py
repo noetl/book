@@ -89,10 +89,10 @@ def jtype(p):
     if "$ref" in p:
         return p["$ref"].split("/")[-1]
     if "anyOf" in p:
-        parts = [jtype(x) for x in p["anyOf"]]
+        parts = list(dict.fromkeys(jtype(x) for x in p["anyOf"]))
         return " \\| ".join(x for x in parts if x) or "any"
     if "oneOf" in p:
-        parts = [jtype(x) for x in p["oneOf"]]
+        parts = list(dict.fromkeys(jtype(x) for x in p["oneOf"]))
         return " \\| ".join(x for x in parts if x) or "any"
     if "const" in p:
         return f'"{p["const"]}"'

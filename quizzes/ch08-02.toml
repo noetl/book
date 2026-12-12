@@ -21,3 +21,15 @@ prompt.distractors = [
 answer.answer = "The step has no result unless it sets `return_result: true`."
 context = "Same opt-in as the cluster's `kind: playbook`; `examples/ch08/sub-playbook` sets it."
 id = "47a62a57-fece-4079-a3b5-070a2ed66912"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "On CLI v9.21.0, a local `kind: wasm` step with a `retry:` block traps. What happens?"
+prompt.distractors = [
+  "The CLI retries it up to the block's limit.",
+  "The step is skipped and the run ends `ok`.",
+  "The run is refused before the first step, because `wasm` is not a local kind.",
+]
+answer.answer = "The step fails once: `retry:` is not applied to local `wasm` steps."
+context = "The CLI has no retry loop; it hands `retry:` to the tool library, and local `wasm` steps run in the CLI's own runner (`src/playbook_runner.rs`, `src/wasm_step.rs`)."
+id = "c5e27a91-0d3f-4b68-8e1c-4a7f9b2d6e03"

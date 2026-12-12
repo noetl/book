@@ -40,9 +40,11 @@ subscription runtime uses:
 | `timer` | a clock: one message every `every` (at least 100 ms), with `payload` merged into each |
 
 `kafka` and `pubsub` are optional build features of the tool library
-(`#[cfg(feature = …)]`). This book ran only the `timer` source, so
-whether a given CLI build includes Kafka or Pub/Sub support is
-something to check on your binary.
+(`#[cfg(feature = …)]`), and both are in its default features. The CLI
+depends on the tool library with those defaults, and its release build
+does not turn them off, so a released CLI v9.21.0 includes Kafka and
+Pub/Sub (`Cargo.toml`, `.github/workflows/release.yml`; tools v6.4.0
+`Cargo.toml`). This book ran only the `timer` source.
 
 Source credentials come from explicit fields or from `auth: <alias>`
 plus `--credential <file>`. In local mode an alias is resolved from
@@ -69,6 +71,75 @@ The `timer` source's rules (tools v4.6.0 `source/timer.rs`):
 
 Useful flags: `--once` (drain once and exit), `--max-messages N`,
 `--playbook-dir`, `--events`, `--spool-dir`, `-v`.
+
+## Pub/Sub publish and extend in a playbook (CLI v9.21.0)
+
+A playbook step can also use the tool directly: `kind: subscription`
+runs one bounded operation. With `source: pubsub`, tools v6.4.0 adds two
+operations to `poll`, `ack`, `nack` (or `nak`) and `term`
+(cli#183; tools v6.4.0 `src/tools/subscription.rs`):
+
+| `operation:` | Pub/Sub call | What it does |
+|---|---|---|
+| `publish` | `topics:publish` | publishes one message (`data`, `attributes`, `ordering_key`) or a batch (`messages`) to `topic` |
+| `extend` (aliases `modify_ack_deadline`, `lease_extend`) | `subscriptions:modifyAckDeadline` | resets the lease on `ack_ids` (or one `ack_id`) from an `ack: defer` poll to `ack_deadline_seconds` |
+
+Adapted from the CLI's `examples/pubsub/publish_extend_ack.yaml`:
+
+```yaml
+- step: emit
+  tool:
+    kind: subscription
+    source: pubsub
+    operation: publish
+    project: example-project      # short names need it; full paths do not
+    topic: orders-topic           # required; publish needs no subscription
+    data: { order_id: 42, status: created }
+    attributes: { kind: order.created }
+    ordering_key: customer-7
+
+- step: keep_lease
+  tool:
+    kind: subscription
+    source: pubsub
+    operation: extend
+    project: example-project
+    subscription: orders-worker
+    ack_ids: "{{ drain.ack_ids }}"  # from a poll with ack: defer
+    ack_deadline_seconds: 120       # 0..=600; 0 releases for redelivery
+```
+
+The limits, from tools v6.4.0 (`src/tools/source/pubsub.rs`):
+
+- `topic` and `subscription` are a full `projects/<p>/…` path, or a
+  short name plus `project`.
+- `data_encoding` is `utf8` (the default; also `utf-8`, `text`), `json`
+  or `base64` (the string is already base64).
+- At most 100 `attributes`, with string values. `messages` is an array
+  of 1 to 1,000 entries, exclusive with `data`; one request is at most
+  10 MB.
+- `ack_deadline_seconds` is required for `extend` and must be in
+  `0..=600`.
+- `timeout_ms` is the request deadline: by default 30 s for `publish`
+  and 10 s for `extend`, capped at 600 s.
+- An `http://` endpoint, or `PUBSUB_EMULATOR_HOST`, is an emulator, and
+  no `Authorization` header is ever sent to it.
+
+```admonish warning title="A failed publish is never retried"
+A `publish` that times out, or is answered with a 5xx, 408 or 499, may
+already have been published. The tool reports it as `ToolError::AmbiguousSideEffect`,
+which a `retry:` block never retries, so a retry cannot publish the
+message twice (tools v6.4.0 `src/error.rs`). If you retry it yourself,
+make the consumers idempotent. `extend` and `ack` keep their retries.
+```
+
+A `poll` whose own acknowledge fails no longer fails: it succeeds with
+`acked: false`, the `ack_ids` and an `ack_error` (tools v6.4.0,
+`PollOutcome.ack_error`). A step `retry:` does not see it. In a playbook
+step the CLI logs a warning, and the messages are delivered again unless
+you `ack` them. `noetl subscribe` acknowledges the batch once more before
+it dispatches; if that also fails, the batch is still processed and is
+delivered again (`src/subscribe/runtime.rs`).
 
 ## Check your understanding
 

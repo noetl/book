@@ -6,7 +6,7 @@
      change the generator or the pin (tools/SERVER_SCHEMA_PIN) and regenerate. -->
 
 ```admonish note title="Generated"
-Generated from `noetl/server` **v4.10.1** (commit `f5400ea74b68`, 2026-12-08), file `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
+Generated from `noetl/server` **v4.10.2** (commit `51c8e58cfdf8`, 2026-12-12), file `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
 ```
 
 The NoETL resource model: what a playbook costs in time, worker slots, memory, fuel and tool calls, with every figure labelled. The same file is published at `noetl.ai/dsl/resource-model.json`. Chapter 21 explains how to use it.
@@ -38,18 +38,18 @@ Model version **2**, figures as of **2026-11-11**. Purpose: Plan a playbook's ti
 
 | Label | What | Value | Source | Note | Cost | Costs | Deployed | Env | Gates | Parallel | Unit |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| DEFAULT |  | 10000000000 | noetl/worker@d1c9584 src/plugin.rs:41 | 0 / off / none / unlimited removes the limit; an unparseable value keeps the default; a trip increments noetl_worker_plugin_limit_trips_total{limit} |  |  |  | NOETL_WASM_FUEL |  |  | fuel units per invocation |
-| DEFAULT |  | 30000 | noetl/worker@d1c9584 src/plugin.rs:44 | 10 ms deadline granularity |  |  |  | NOETL_WASM_TIMEOUT_MS |  |  | ms wall clock per invocation |
-| DEFAULT |  | 1024 | noetl/worker@d1c9584 src/plugin.rs:47 |  |  |  |  | NOETL_WASM_MAX_MEMORY_MB |  |  | MiB linear memory |
-| DEFAULT |  | 32 | noetl/worker@d1c9584 src/executor/agent_host.rs:50 | positive integers only; the model cannot raise it; exceeding it ends the step with agent.final refused: tool_call_budget |  |  |  | NOETL_AGENT_MAX_TOOL_CALLS |  |  | tool calls per agent step |
-| DEFAULT |  | 180 | noetl/worker@d1c9584 src/executor/agent_host.rs:51 |  |  |  |  | NOETL_AGENT_TOOL_TIMEOUT_SECS |  |  | s per playbook-bound child |
-| DEFAULT |  | 4 | noetl/worker@d1c9584 src/config.rs:115-118 |  |  |  |  | WORKER_MAX_CONCURRENT |  |  | slots per worker process |
-| DEFAULT |  | 102400 | noetl/worker@d1c9584 src/executor/command.rs:1843, 1857-1865 | a step result above it is spilled to the result store and replaced by a reference: a downstream read then costs a fetch |  |  |  | NOETL_EVENT_RESULT_CONTEXT_MAX_BYTES |  |  | bytes |
+| DEFAULT |  | 10000000000 | noetl/worker@v7.0.5 src/plugin.rs:41 | 0 / off / none / unlimited removes the limit; an unparseable value keeps the default; a trip increments noetl_worker_plugin_limit_trips_total{limit} |  |  |  | NOETL_WASM_FUEL |  |  | fuel units per invocation |
+| DEFAULT |  | 30000 | noetl/worker@v7.0.5 src/plugin.rs:44 | 10 ms deadline granularity |  |  |  | NOETL_WASM_TIMEOUT_MS |  |  | ms wall clock per invocation |
+| DEFAULT |  | 1024 | noetl/worker@v7.0.5 src/plugin.rs:47 |  |  |  |  | NOETL_WASM_MAX_MEMORY_MB |  |  | MiB linear memory |
+| DEFAULT |  | 32 | noetl/worker@v7.0.5 src/executor/agent_host.rs:50 | positive integers only; the model cannot raise it; exceeding it ends the step with agent.final refused: tool_call_budget |  |  |  | NOETL_AGENT_MAX_TOOL_CALLS |  |  | tool calls per agent step |
+| DEFAULT |  | 180 | noetl/worker@v7.0.5 src/executor/agent_host.rs:51 |  |  |  |  | NOETL_AGENT_TOOL_TIMEOUT_SECS |  |  | s per playbook-bound child |
+| DEFAULT |  | 4 | noetl/worker@v7.0.5 src/config.rs:115-118 |  |  |  |  | WORKER_MAX_CONCURRENT |  |  | slots per worker process |
+| DEFAULT |  | 102400 | noetl/worker@v7.0.5 src/executor/command.rs:2042, 2056-2064 | a step result above it is spilled to the result store and replaced by a reference: a downstream read then costs a fetch |  |  |  | NOETL_EVENT_RESULT_CONTEXT_MAX_BYTES |  |  | bytes |
 | DEFAULT |  | 524288 | noetl/server src/config/app.rs:242-246 | a command context above it is offloaded as a __context_ref__ |  |  |  | NOETL_COMMAND_CONTEXT_MAX_BYTES |  |  | bytes |
 | DEFAULT | request body limit on /api/execute and /api/events | 2097152 | noetl/server src/main.rs:640-645 (the axum default; no explicit layer) |  |  |  |  |  |  |  | bytes |
 | DEFAULT | GET /api/executions/{id} events returned | 2000 | noetl/server src/services/execution.rs:694 |  |  |  |  |  |  |  | most recent events |
-| DEFAULT |  | 120 | noetl/worker@d1c9584 src/client/control_plane.rs:125, 133-140 | extra retry window for event emits during a server outage; the slot stays held |  |  |  | NOETL_EVENT_EMIT_OUTAGE_BUDGET_SECS |  |  | s |
-| DEFAULT |  | 150 | noetl/worker@d1c9584 src/worker.rs:1139 | on SIGTERM a worker finishes in-flight commands within this budget |  |  |  | NOETL_WORKER_DRAIN_TIMEOUT_SECS |  |  | s |
+| DEFAULT |  | 120 | noetl/worker@v7.0.5 src/client/control_plane.rs:150, 158-165 | extra retry window for event emits during a server outage; the slot stays held |  |  |  | NOETL_EVENT_EMIT_OUTAGE_BUDGET_SECS |  |  | s |
+| DEFAULT |  | 150 | noetl/worker@v7.0.5 src/worker.rs:1192 | on SIGTERM a worker finishes in-flight commands within this budget |  |  |  | NOETL_WORKER_DRAIN_TIMEOUT_SECS |  |  | s |
 | DEFAULT | catalog URI fetch (source: references) | off; the allowlist is empty by default, which fetches nothing (fail closed, HTTP 403) |  |  |  | label: DEFAULT; source: noetl/server src/services/catalog_peer.rs:218-221; unit: s; value: 15; what: http(s) fetch timeout, redirects disabled, label: DEFAULT; source: noetl/server src/services/catalog_sources.rs:46-47; value: 10 s / 15 s; what: db:// connect / query timeout; the connection is opened for one read, label: DEFAULT; source: noetl/server src/services/catalog_sources.rs:49-50, 312, 320; value: worst case 64,000 records scanned; what: ehdb:// read: linear scan, 16 records per page, at most 4000 pages, 60 s per page, label: DEFAULT; source: noetl/server src/services/catalog_peer.rs:76; unit: bytes; value: 1048576; what: fetched body cap (UTF-8 only), label: DEFAULT; source: noetl/server src/services/catalog_peer.rs:591-593, 863-867; value: none: every locate fetches again; the imported body is deduplicated by digest; what: fetch cache, label: DEFAULT; source: noetl/server src/services/catalog_peer.rs:896-951; value: none; what: retries, label: NOT_YET_MEASURED; value: none; what: latency of a URI fetch | label: DEPLOYED; source: prod cluster read, as_of; value: off on prod (no catalog CAS / pinning / discovery / URI flags in the server env) |  | NOETL_CATALOG_URI_FETCH, NOETL_CATALOG_URI_ALLOW |  |  |
 | DEFAULT | version pinning and hot reload | off. With pinning on, a root execution records a catalog watermark before its first event and every bare-path lookup in its tree resolves at or below it; hot_reload only applies to paths the ROOT lists (at most 64 globs) and referenced explicitly as @latest | noetl/server orchestrate-core/src/catalog.rs:338-353, 406-416, 505-529; src/handlers/execute.rs:687-699 |  | pinning adds no fetch: resolution is a bounded catalog lookup. Without pinning, /api/execute reads the latest catalog row on every request (no cache) |  | label: DEPLOYED; source: prod cluster read, as_of; value: off on prod |  | NOETL_CATALOG_PINNING, NOETL_CATALOG_HOT_RELOAD |  |  |
 | DEFAULT | loops and back-edges (goto) | No server cap on iterations, steps, back-edge repeats or sub-playbook depth. A back-edge re-dispatches its target until the arc's when: guard goes false; the playbook's own guard is the only bound. | noetl/server orchestrate-core/src/orchestrator.rs:150-198, 1119-1240, 1783-1820; src/playbook.rs:778-780 |  | every iteration and every back-edge pass is a full step: it pays the per-step orchestration cost below and holds a slot |  |  |  |  | loop.spec.mode: parallel dispatches every item at once. loop.spec.max_in_flight is parsed but has no reader, so it does not throttle anything |  |
@@ -98,13 +98,13 @@ Model version **2**, figures as of **2026-11-11**. Purpose: Plan a playbook's ti
 ### routing
 
 - **label**: DEFAULT
-- **source**: noetl/worker@d1c9584 src/worker.rs:233-244
+- **source**: noetl/worker@v7.0.5 src/worker.rs:233-244
 - **text**: A worker claims only its pool's subject (commands.<pool>.>); a step reaches a pool through the pool its command is published to. Orchestration of system/* drives runs on the system pool.
 
 ### slot_model
 
 - **label**: DEFAULT
-- **source**: noetl/worker@d1c9584 src/worker.rs:313, 748-754
+- **source**: noetl/worker@v7.0.5 src/worker.rs:313, 750-756
 - **text**: A worker process has WORKER_MAX_CONCURRENT slots (a semaphore). A slot is acquired before the worker pulls a command and released when that command's tool returns. A pool's capacity is replicas x slots; commands beyond it queue on the command bus.
 
 ## Heuristics
@@ -131,7 +131,7 @@ Model version **2**, figures as of **2026-11-11**. Purpose: Plan a playbook's ti
 
 - **events_note**: agent.* events come only from the hosted loop (NOETL_WORKER_AGENT_PLAYBOOK_TOOLS=true). Token usage is in call.done result data, not on agent.* events.
 - **server_prometheus_source**: noetl/server src/metrics.rs, served at GET /metrics
-- **worker_prometheus_source**: noetl/worker@d1c9584 src/metrics.rs, served on WORKER_METRICS_BIND, else 0.0.0.0:$PORT, else 0.0.0.0:9090
+- **worker_prometheus_source**: noetl/worker@v7.0.5 src/metrics.rs, served on WORKER_METRICS_BIND, else 0.0.0.0:$PORT, else 0.0.0.0:9090
 
 ### apis
 
@@ -140,11 +140,11 @@ Model version **2**, figures as of **2026-11-11**. Purpose: Plan a playbook's ti
 
 ### events
 
-- fields: result.context: status, duration_ms, error, exit_code, child_execution_id; an agent step's result data carries usage {input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens}, turns, model, stop_reason; source: noetl/worker@d1c9584 src/executor/command.rs:1097-1110; noetl/tools@v4.6.0 (the version noetl/worker pins) src/result.rs:62-135, src/tools/agent.rs:838-851; type: call.done
-- fields: created_at on each event: the difference is the step's wall clock including slot wait after claim; source: noetl/worker@d1c9584 src/executor/command.rs:545-557, 1352-1361; type: command.started / command.completed / command.failed
-- fields: turn, outcome (tool_calls \| final), tool_calls \[{id, name}\]; source: noetl/worker@d1c9584 src/executor/agent_host.rs:226-254; type: agent.turn
-- fields: turn, tool_use_id, tool, binding, playbook, child_execution_id, is_error, duration_ms, input and result previews (2 KiB); source: noetl/worker@d1c9584 src/executor/agent_host.rs:307-321; type: agent.tool_call
-- fields: turns, tool_calls, child_execution_ids, duration_ms; or refused: tool_call_budget; source: noetl/worker@d1c9584 src/executor/agent_host.rs:231-240, 259-262; type: agent.final
+- fields: result.context: status, duration_ms, error, exit_code, child_execution_id; an agent step's result data carries usage {input_tokens, output_tokens, cache_read_input_tokens, cache_creation_input_tokens}, turns, model, stop_reason; source: noetl/worker@v7.0.5 src/executor/command.rs:1112-1116, 1132-1153; noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/result.rs:62-135, src/tools/agent.rs:838-851; type: call.done
+- fields: created_at on each event: the difference is the step's wall clock including slot wait after claim; source: noetl/worker@v7.0.5 src/executor/command.rs:552-563, 1409-1437; type: command.started / command.completed / command.failed
+- fields: turn, outcome (tool_calls \| final), tool_calls \[{id, name}\]; source: noetl/worker@v7.0.5 src/executor/agent_host.rs:245-273; type: agent.turn
+- fields: turn, tool_use_id, tool, binding, playbook, child_execution_id, is_error, duration_ms, input and result previews (2 KiB); source: noetl/worker@v7.0.5 src/executor/agent_host.rs:326-340; type: agent.tool_call
+- fields: turns, tool_calls, child_execution_ids, duration_ms; or refused: tool_call_budget; source: noetl/worker@v7.0.5 src/executor/agent_host.rs:250-259, 278-281; type: agent.final
 
 ### not_available
 

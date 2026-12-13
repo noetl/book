@@ -6,7 +6,7 @@
      change the generator or the pin (tools/SERVER_SCHEMA_PIN) and regenerate. -->
 
 ```admonish note title="Generated"
-Generated from `noetl/server` **v4.10.1** (commit `f5400ea74b68`, 2026-12-08), files `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
+Generated from `noetl/server` **v4.10.2** (commit `51c8e58cfdf8`, 2026-12-12), files `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
 ```
 
 The flags and environment variables the DSL artifacts name: the gates on tool kinds and DSL features, and the limits a worker reads, followed by the runtime flags the chapters cite. It is **not** every environment variable the server and worker read.
@@ -34,17 +34,17 @@ The flags and environment variables the DSL artifacts name: the gates on tool ki
 
 | Variable | Default | Unit | Note | Source |
 |---|---|---|---|---|
-| `NOETL_AGENT_MAX_TOOL_CALLS` | 32 (DEFAULT) | tool calls per agent step | positive integers only; the model cannot raise it; exceeding it ends the step with agent.final refused: tool_call_budget | noetl/worker@d1c9584 src/executor/agent_host.rs:50 |
-| `NOETL_AGENT_TOOL_TIMEOUT_SECS` | 180 (DEFAULT) | s per playbook-bound child |  | noetl/worker@d1c9584 src/executor/agent_host.rs:51 |
+| `NOETL_AGENT_MAX_TOOL_CALLS` | 32 (DEFAULT) | tool calls per agent step | positive integers only; the model cannot raise it; exceeding it ends the step with agent.final refused: tool_call_budget | noetl/worker@v7.0.5 src/executor/agent_host.rs:50 |
+| `NOETL_AGENT_TOOL_TIMEOUT_SECS` | 180 (DEFAULT) | s per playbook-bound child |  | noetl/worker@v7.0.5 src/executor/agent_host.rs:51 |
 | `NOETL_COMMAND_CONTEXT_MAX_BYTES` | 524288 (DEFAULT) | bytes | a command context above it is offloaded as a __context_ref__ | noetl/server src/config/app.rs:242-246 |
-| `NOETL_EVENT_EMIT_OUTAGE_BUDGET_SECS` | 120 (DEFAULT) | s | extra retry window for event emits during a server outage; the slot stays held | noetl/worker@d1c9584 src/client/control_plane.rs:125, 133-140 |
-| `NOETL_EVENT_RESULT_CONTEXT_MAX_BYTES` | 102400 (DEFAULT) | bytes | a step result above it is spilled to the result store and replaced by a reference: a downstream read then costs a fetch | noetl/worker@d1c9584 src/executor/command.rs:1843, 1857-1865 |
+| `NOETL_EVENT_EMIT_OUTAGE_BUDGET_SECS` | 120 (DEFAULT) | s | extra retry window for event emits during a server outage; the slot stays held | noetl/worker@v7.0.5 src/client/control_plane.rs:150, 158-165 |
+| `NOETL_EVENT_RESULT_CONTEXT_MAX_BYTES` | 102400 (DEFAULT) | bytes | a step result above it is spilled to the result store and replaced by a reference: a downstream read then costs a fetch | noetl/worker@v7.0.5 src/executor/command.rs:2042, 2056-2064 |
 | `NOETL_RECONCILE_MAX_NOOPS` | 225 (DEFAULT) | consecutive no-progress polls at an 8 s tick (~30 min) | how long a stuck execution is re-driven before the server stops | noetl/server src/config/app.rs:702-726 |
-| `NOETL_WASM_FUEL` | 10000000000 (DEFAULT) | fuel units per invocation | 0 / off / none / unlimited removes the limit; an unparseable value keeps the default; a trip increments noetl_worker_plugin_limit_trips_total{limit} | noetl/worker@d1c9584 src/plugin.rs:41 |
-| `NOETL_WASM_MAX_MEMORY_MB` | 1024 (DEFAULT) | MiB linear memory |  | noetl/worker@d1c9584 src/plugin.rs:47 |
-| `NOETL_WASM_TIMEOUT_MS` | 30000 (DEFAULT) | ms wall clock per invocation | 10 ms deadline granularity | noetl/worker@d1c9584 src/plugin.rs:44 |
-| `NOETL_WORKER_DRAIN_TIMEOUT_SECS` | 150 (DEFAULT) | s | on SIGTERM a worker finishes in-flight commands within this budget | noetl/worker@d1c9584 src/worker.rs:1139 |
-| `WORKER_MAX_CONCURRENT` | 4 (DEFAULT) | slots per worker process |  | noetl/worker@d1c9584 src/config.rs:115-118 |
+| `NOETL_WASM_FUEL` | 10000000000 (DEFAULT) | fuel units per invocation | 0 / off / none / unlimited removes the limit; an unparseable value keeps the default; a trip increments noetl_worker_plugin_limit_trips_total{limit} | noetl/worker@v7.0.5 src/plugin.rs:41 |
+| `NOETL_WASM_MAX_MEMORY_MB` | 1024 (DEFAULT) | MiB linear memory |  | noetl/worker@v7.0.5 src/plugin.rs:47 |
+| `NOETL_WASM_TIMEOUT_MS` | 30000 (DEFAULT) | ms wall clock per invocation | 10 ms deadline granularity | noetl/worker@v7.0.5 src/plugin.rs:44 |
+| `NOETL_WORKER_DRAIN_TIMEOUT_SECS` | 150 (DEFAULT) | s | on SIGTERM a worker finishes in-flight commands within this budget | noetl/worker@v7.0.5 src/worker.rs:1192 |
+| `WORKER_MAX_CONCURRENT` | 4 (DEFAULT) | slots per worker process |  | noetl/worker@v7.0.5 src/config.rs:115-118 |
 
 ## Agent budgets
 

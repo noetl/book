@@ -6,7 +6,7 @@
      change the generator or the pin (tools/SERVER_SCHEMA_PIN) and regenerate. -->
 
 ```admonish note title="Generated"
-Generated from `noetl/server` **v4.10.1** (commit `f5400ea74b68`, 2026-12-08), files `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
+Generated from `noetl/server` **v4.10.2** (commit `51c8e58cfdf8`, 2026-12-12), files `orchestrate-core/schema/dsl-manifest.json`, `orchestrate-core/schema/resource-model.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
 ```
 
 Every `tool.kind` the server's tool-kind manifest lists, whether the server admits it, how it executes on a worker, how long it holds a worker slot, and its default timeout. Chapter 5 teaches tools.
@@ -53,10 +53,10 @@ Kinds the local runtime accepts that the server's parser does not: `auth`, `prov
 
 > Profiled: the kinds whose execution was read in the worker and tools code. Also accepted by the parser and not profiled here: artifact, nats, workbook (see the tool-kind manifest); nothing is measured for them. Retired kinds (no worker executes them) are not profiled; the manifest lists them with their replacements.
 
-- **slot rule** (DEFAULT): Every command holds one worker slot from claim until its tool returns, including case evaluation and its lifecycle event emits; a slot is released early only on a failed or refused claim. Waiting inside a tool (an awaited sub-playbook, a polled Kubernetes Job, an LLM call) keeps the slot. *Source: noetl/worker@d1c9584 src/worker.rs:748-754, 848-897 (permit moved into the spawned task)*
-- **no global timeout** (DEFAULT): The worker sets no wall-clock timeout per command. A step is bounded only by its own tool's timeout; kinds listed with timeout none can hold a slot indefinitely unless the step sets one. *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/registry.rs:241-259*
-- **retry config inert** (DEFAULT): DEPRECATED key: read tool_retry. Despite this key's name, a tool's retry: block is no longer inert: the tools registry applies it (noetl-tools >= the release carrying noetl/tools#127; older workers parse it but run the tool once), and the server validates its shape at registration. Budget retried steps as described under tool_retry. *Source: noetl/tools#127 src/retry.rs (RetryConfig::from_value; newer than the v4.6.0 noetl/worker pins)*
-- **tool retry** (DEFAULT): A tool's retry: block is applied by the tools registry (noetl-tools >= the release carrying noetl/tools#127; older workers parse it but run the tool once). The server validates its shape at registration and in /api/dsl/validate: retry: must be a mapping (not true or an integer) with keys max_retries \| max_attempts (max_attempts = total runs), initial_delay_ms \| initial_delay \| backoff_seconds \| numeric backoff (seconds), backoff strategy (exponential, linear, fixed), max_delay_ms \| max_delay (seconds), backoff_multiplier (>= 1), retry_on_status (HTTP codes), retry_on (timeout, http, database, io, process, execution, connection, connection_error); at most one key per \| group, the same rules noetl-tools applies. The worker caps max_retries at 10 and max_delay at 60 s. retry: is refused on kind playbook and agent (it would dispatch a second child execution) and warned on append-mode transfer (a retry after a partial write duplicates rows). Budget each retried step as up to max_attempts full tool runs plus backoff, all holding the slot. *Source: noetl/tools#127 src/retry.rs (RetryConfig::from_value; newer than the v4.6.0 noetl/worker pins)*
+- **slot rule** (DEFAULT): Every command holds one worker slot from claim until its tool returns, including case evaluation and its lifecycle event emits; a slot is released early only on a failed or refused claim. Waiting inside a tool (an awaited sub-playbook, a polled Kubernetes Job, an LLM call) keeps the slot. *Source: noetl/worker@v7.0.5 src/worker.rs:750-756, 851-950 (permit moved into the spawned task)*
+- **no global timeout** (DEFAULT): The worker sets no wall-clock timeout per command. A step is bounded only by its own tool's timeout; kinds listed with timeout none can hold a slot indefinitely unless the step sets one. *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/registry.rs:207-246*
+- **retry config inert** (DEFAULT): DEPRECATED key: read tool_retry. Despite this key's name, a tool's retry: block is no longer inert: the tools registry applies it (noetl-tools >= the release carrying noetl/tools#127; older workers parse it but run the tool once), and the server validates its shape at registration. Budget retried steps as described under tool_retry. *Source: noetl/tools#127 src/retry.rs (RetryConfig::from_value; included in tools v6.1.3, first released in v5.0.0)*
+- **tool retry** (DEFAULT): A tool's retry: block is applied by the tools registry (noetl-tools >= the release carrying noetl/tools#127; older workers parse it but run the tool once). The server validates its shape at registration and in /api/dsl/validate: retry: must be a mapping (not true or an integer) with keys max_retries \| max_attempts (max_attempts = total runs), initial_delay_ms \| initial_delay \| backoff_seconds \| numeric backoff (seconds), backoff strategy (exponential, linear, fixed), max_delay_ms \| max_delay (seconds), backoff_multiplier (>= 1), retry_on_status (HTTP codes), retry_on (timeout, http, database, io, process, execution, connection, connection_error); at most one key per \| group, the same rules noetl-tools applies. The worker caps max_retries at 10 and max_delay at 60 s. retry: is refused on kind playbook and agent (it would dispatch a second child execution) and warned on append-mode transfer (a retry after a partial write duplicates rows). Budget each retried step as up to max_attempts full tool runs plus backoff, all holding the slot. *Source: noetl/tools#127 src/retry.rs (RetryConfig::from_value; included in tools v6.1.3, first released in v5.0.0)*
 
 ## Retired kinds
 
@@ -82,12 +82,12 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Execution: in-process loop; every model call is a remote HTTP request; mcp_servers / agents entries are answered inside the loop
 - Holds slot: the whole loop, including every model call and every awaited playbook-bound child
 - Durability: the hosted loop lives in one command: if its worker dies the step restarts from turn 1 and children that already ran run again
-- Timeout (DEFAULT): 300 s. model HTTP client timeout per request (ToolConfig.timeout default) *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/agent.rs:79-85*
-- Limit: label: DEFAULT; source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/agent.rs:429-433; value: 8; what: max_turns
-- Limit: label: DEFAULT; source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/agent.rs:464; value: 4096; what: max_tokens per model call
-- Limit: label: DEFAULT; meaning: clamped 1-600; source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/agent.rs:697-700; unit: s; value: 60; what: mcp_servers\[\].timeout
-- Limit: env: NOETL_AGENT_MAX_TOOL_CALLS; label: DEFAULT; source: noetl/worker@d1c9584 src/executor/agent_host.rs:50, 94-96; unit: tool calls per agent step (hosted loop); value: 32
-- Limit: env: NOETL_AGENT_TOOL_TIMEOUT_SECS; label: DEFAULT; source: noetl/worker@d1c9584 src/executor/agent_host.rs:51, 97; unit: s per playbook-bound child; value: 180
+- Timeout (DEFAULT): 300 s. model HTTP client timeout per request (ToolConfig.timeout default) *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/agent.rs:429-433*
+- Limit: label: DEFAULT; source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/agent.rs:79-81, 165-166, 697-700; value: 8; what: max_turns
+- Limit: label: DEFAULT; source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/agent.rs:83-85, 167-168, 727-733, 1000-1008; value: 4096; what: max_tokens per model call
+- Limit: label: DEFAULT; meaning: clamped 1-600; source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/agent.rs:130-132, 464; unit: s; value: 60; what: mcp_servers\[\].timeout
+- Limit: env: NOETL_AGENT_MAX_TOOL_CALLS; label: DEFAULT; source: noetl/worker@v7.0.5 src/executor/agent_host.rs:50, 94-96; unit: tool calls per agent step (hosted loop); value: 32
+- Limit: env: NOETL_AGENT_TOOL_TIMEOUT_SECS; label: DEFAULT; source: noetl/worker@v7.0.5 src/executor/agent_host.rs:51, 97; unit: s per playbook-bound child; value: 180
 - NOT_YET_MEASURED: a hosted LLM (OpenAI / Anthropic) call inside a real playbook step: **** (, ; source: )
 - MEASURED: candidate small language model, unoptimised local serving, 2 generations per turn: **p50 9.2 s / p95 13.1 s per turn** (local, ; source: noetl/travel wiki Travel-SLM-Journey)
 - Local runtime: accepted by the parser (Chapter 8 covers what it does there).
@@ -102,7 +102,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 
 - Execution: remote Kubernetes Job; returns at once with a pending callback
 - Holds slot: no: the slot is freed after the Job is created (the callback pattern)
-- Timeout (DEFAULT): none. the Job's timeout_seconds; none by default *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/container.rs:12-21, 164*
+- Timeout (DEFAULT): none. the Job's timeout_seconds; none by default *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/container.rs:12-21, 164*
 
 ### kind-duckdb
 
@@ -112,7 +112,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Holds slot: whole query
 - Memory class: runs inside the worker process: a large query spends the pod's memory limit
 - Aliases: `ducklake`
-- Timeout (DEFAULT): none. none *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/duckdb.rs:360*
+- Timeout (DEFAULT): none. none *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/duckdb.rs:360*
 - Local runtime: accepted by the parser (Chapter 8 covers what it does there).
 
 ### kind-ducklake
@@ -140,8 +140,8 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Execution: in-process (reqwest)
 - Holds slot: whole request
 - Memory class: the response body is held in memory
-- Timeout (DEFAULT): 30 s. client default; per-request timeout_seconds overrides it *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/http.rs:81, 167-168*
-- Limit: label: DEFAULT; meaning: none: the body is read in full; source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/http.rs:249-259; value: none; what: response body cap
+- Timeout (DEFAULT): 30 s. client default; per-request timeout_seconds overrides it *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/http.rs:81, 168-169, 233-234*
+- Limit: label: DEFAULT; meaning: none: the body is read in full; source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/http.rs:250-260; value: none; what: response body cap
 - Local runtime: accepted by the parser (Chapter 8 covers what it does there).
 
 ### kind-iterator
@@ -159,7 +159,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Availability: Runs on any noetl/worker: noetl-tools McpTool, wrapped by the worker's WorkerMcpTool for auth headers. Only the server gate is needed.
 - Execution: remote JSON-RPC over HTTP
 - Holds slot: whole call
-- Timeout (DEFAULT): 60 s, env `NOETL_MCP_REQUEST_TIMEOUT_SECONDS`. used when the step sets no timeout; clamped to NOETL_WORKER_COMMAND_TIMEOUT_SECONDS (default 180 s, read only here) *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/mcp.rs:78-82, 782-810*
+- Timeout (DEFAULT): 60 s, env `NOETL_MCP_REQUEST_TIMEOUT_SECONDS`. used when the step sets no timeout; clamped to NOETL_WORKER_COMMAND_TIMEOUT_SECONDS (default 180 s, read only here) *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/mcp.rs:78-82, 782-810*
 - Local runtime: accepted by the parser (Chapter 8 covers what it does there).
 
 ### kind-nats
@@ -182,7 +182,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Execution: remote: POST /api/execute starts a separate child execution on whatever pool its steps target
 - Holds slot: only for the start request by default (async: returns {status, execution_id}); with return_result: true or return_step the parent's slot is held, polling every 2 s, until the child finishes
 - Deadlock note: an awaited child needs a free slot on its own pool while the parent holds one; if both target the same small pool, enough concurrent awaiting parents can occupy every slot
-- Timeout (DEFAULT): 30 s. start request; the await wait is the step's timeout, else 180 s (return_result) / 300 s (return_step) *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/playbook.rs:42-69, 237-242, 402-405, 433-488*
+- Timeout (DEFAULT): 30 s. start request; the await wait is the step's timeout, else 180 s (return_result) / 300 s (return_step) *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/playbook.rs:46-73, 279-284, 472-475, 503-606*
 - MEASURED: orchestration cost of one kind: playbook hop, regardless of the work inside it: **~9 s** (prod, 2026-08-24; source: noetl/travel wiki playbook-itinerary-planner (#286); noetl/ai-meta wiki Sessions-Log 2026-08-24)
 - MEASURED: child-playbook hop vs the same work inline (Firestore read: 369 ms of work took 11.4 s as a child; Places: 663 ms of work took 1.5 s inline): **~10-15 s per hop** (prod, 2026-08; source: noetl/travel wiki playbook-itinerary-planner#latency)
 - MEASURED: paired A/B: provider children inlined into the planner as python (4 places turns each): **median 34.7 s -> 19.4 s (-44%)** (prod, 2026-06-29; source: noetl/ai-meta wiki Sessions-Log 2026-06-29)
@@ -201,7 +201,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 
 - Execution: in-process (deadpool-postgres, a pool per connection string)
 - Holds slot: whole query
-- Timeout (DEFAULT): none. none set by the tool *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/postgres.rs:202-224*
+- Timeout (DEFAULT): none. none set by the tool *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/postgres.rs:202-224*
 
 ### kind-python
 
@@ -210,8 +210,8 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Execution: subprocess
 - Holds slot: whole run
 - Memory class: the subprocess shares the worker pod's memory limit; stdout is collected whole
-- Timeout (DEFAULT): none. none unless the step sets timeout_seconds *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/python.rs:637, 675-700*
-- Limit: label: DEFAULT; source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/python.rs:23; unit: s; value: 30; what: remote script-source loader
+- Timeout (DEFAULT): none. none unless the step sets timeout_seconds *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/python.rs:675-707, 809-812*
+- Limit: label: DEFAULT; source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/python.rs:23; unit: s; value: 30; what: remote script-source loader
 - MEASURED: test/simple_python playbook end to end on idle kind: **0.66 s warm / 1.20 s cold** (kind, 2026-05; source: noetl/ai-meta handoffs/archive/2026-05-23-gke-provision-validation/round-01-prompt.md)
 - MEASURED: provider dispatch moved from a kind: playbook child to inline python (HotelBeds hotels): **9.3 s -> 3.0 s** (prod, 2026-08-24; source: noetl/travel wiki playbook-itinerary-planner (#286); noetl/ai-meta wiki Sessions-Log 2026-08-24)
 
@@ -221,7 +221,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 
 - Execution: in-process (spawn_blocking)
 - Holds slot: whole script
-- Timeout (DEFAULT): none. none, and no operation limits are set *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/rhai.rs:46, 76-81*
+- Timeout (DEFAULT): none. none, and no operation limits are set *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/rhai.rs:45, 66-71*
 - Local runtime: accepted by the parser (Chapter 8 covers what it does there).
 
 ### kind-script
@@ -230,7 +230,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 
 - Execution: remote Kubernetes Job, polled inline every 2 s
 - Holds slot: until the Job finishes
-- Timeout (DEFAULT): 600 s. job.timeout default, also the Job's activeDeadlineSeconds *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/script.rs:110-121, 565-611*
+- Timeout (DEFAULT): 600 s. job.timeout default, also the Job's activeDeadlineSeconds *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/script.rs:119-121, 514, 565-611*
 
 ### kind-secrets
 
@@ -245,7 +245,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 
 - Execution: subprocess
 - Holds slot: whole run
-- Timeout (DEFAULT): none. none unless the step sets timeout_seconds *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/shell.rs:156-163*
+- Timeout (DEFAULT): none. none unless the step sets timeout_seconds *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/shell.rs:244-255, 355-357, 384*
 - Local runtime: accepted by the parser (Chapter 8 covers what it does there).
 
 ### kind-snowflake
@@ -254,7 +254,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 
 - Execution: remote REST
 - Holds slot: whole statement
-- Timeout (DEFAULT): 60 s. statement timeout sent in the request body; the HTTP client sets none *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/snowflake.rs:182-185, 435*
+- Timeout (DEFAULT): 60 s. statement timeout sent in the request body; the HTTP client sets none *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/snowflake.rs:182-185, 435*
 
 ### kind-snowflake_transfer
 
@@ -269,7 +269,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 
 - Execution: in-process bounded drain (nats / pubsub / kafka / timer)
 - Holds slot: one bounded drain
-- Timeout (DEFAULT): 1000 ms. timeout_ms default, cap 5000; batch default 100, cap 1000 *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/source/mod.rs:59-86*
+- Timeout (DEFAULT): 1000 ms. timeout_ms default (1000 ms; Pub/Sub backend 5000 ms), cap 5000; batch default 100, cap 1000 *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/source/mod.rs:59-86, 89-93, 337-339*
 
 ### kind-task_sequence
 
@@ -277,8 +277,8 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 
 - Execution: in-process; runs its sub-tasks in order through a fresh default registry (so no worker mcp override and no agent)
 - Holds slot: all sub-tasks
-- Timeout (DEFAULT): none. per sub-task *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/task_sequence.rs:213-218*
-- Limit: env: NOETL_TASK_SEQUENCE_MAX_ITERATIONS; label: DEFAULT; source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/task_sequence.rs:253-257; unit: iterations; value: 1000000
+- Timeout (DEFAULT): none. per sub-task *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/task_sequence.rs:414-420, 437*
+- Limit: env: NOETL_TASK_SEQUENCE_MAX_ITERATIONS; label: DEFAULT; source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/task_sequence.rs:295-299; unit: iterations; value: 1000000
 
 ### kind-transfer
 
@@ -286,7 +286,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 
 - Execution: in-process (snowflake / postgres / http / duckdb)
 - Holds slot: whole transfer
-- Timeout (DEFAULT): none. HTTP client sets none; chunk_size default 1000 rows *Source: noetl/tools@v4.6.0 (the version noetl/worker pins) src/tools/transfer.rs:262-264, 308*
+- Timeout (DEFAULT): none. HTTP client sets none; chunk_size default 1000 rows *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/transfer.rs:1557-1559, 1622-1627; src/http_client.rs:35-38*
 
 ### kind-wasm
 
@@ -295,9 +295,9 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Availability: Runs on a noetl/worker built with its `wasm-plugin` cargo feature (on by default and in the shipped image), which routes it to the plug-in host instead of the tool registry. Step: `plugin: { path: <string>, version: <integer>, entry: <export, default run> }` plus optional `input` (sent to the plug-in as `args`). The module is loaded from the catalog. Since noetl/worker v6.13.0 every call runs under fuel, wall-clock and memory limits that are ON by default; see the manifest's worker_runtime.wasm_limits.
 - Execution: in-process (wasmtime); one module runs at a time per worker process (the dispatcher sits behind a mutex)
 - Holds slot: whole invocation, plus any wait for the per-process wasm lock
-- Timeout (DEFAULT): 30000 ms, env `NOETL_WASM_TIMEOUT_MS` *Source: noetl/worker@d1c9584 src/plugin.rs:44, 132-137*
-- Limit: env: NOETL_WASM_FUEL; label: DEFAULT; source: noetl/worker@d1c9584 src/plugin.rs:41, 131; unit: fuel units; value: 10000000000
-- Limit: env: NOETL_WASM_MAX_MEMORY_MB; label: DEFAULT; source: noetl/worker@d1c9584 src/plugin.rs:47, 138-143; unit: MiB linear memory; value: 1024
+- Timeout (DEFAULT): 30000 ms, env `NOETL_WASM_TIMEOUT_MS` *Source: noetl/worker@v7.0.5 src/plugin.rs:44, 132-137*
+- Limit: env: NOETL_WASM_FUEL; label: DEFAULT; source: noetl/worker@v7.0.5 src/plugin.rs:41, 131; unit: fuel units; value: 10000000000
+- Limit: env: NOETL_WASM_MAX_MEMORY_MB; label: DEFAULT; source: noetl/worker@v7.0.5 src/plugin.rs:47, 138-143; unit: MiB linear memory; value: 1024
 - MEASURED: first dispatch of a ~1.6 MB module on a fresh pod (Cranelift compile ~99%, fetch ~1%); later hops hit the digest cache, and the drive pool pre-compiles at boot behind /readyz: **~1.5 s once** (kind (fresh system-pool pod), 2026-06; source: noetl/worker wiki deployment-specification (boot warmup))
 
 ### kind-workbook

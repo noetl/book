@@ -6,12 +6,12 @@
      change the generator or the pin (tools/SERVER_SCHEMA_PIN) and regenerate. -->
 
 ```admonish note title="Generated"
-Generated from `noetl/server` **v4.10.1** (commit `f5400ea74b68`, 2026-12-08), file `orchestrate-core/schema/playbook.schema.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
+Generated from `noetl/server` **v4.10.2** (commit `51c8e58cfdf8`, 2026-12-12), file `orchestrate-core/schema/playbook.schema.json`. The server's own tests fail if these files drift from the code that defines the grammar, so this page is as current as the pin.
 ```
 
 Every key of a NoETL playbook (`https://noetl.ai/schema/v2/playbook.schema.json`), as the grammar defines it. Chapters 4–6 teach these keys; the *Taught in* column links to the chapter.
 
-> NoETL playbook grammar (noetl.io/v2), generated from the Rust authoring types in noetl-orchestrate-core 0.3.4. Permissive like the parser (unknown keys are not rejected); `tool.kind` is closed to the kinds this server accepts. Semantic rules (a `start` step, unique step names, existing `next` targets) are enforced by the shared validator (noetl-orchestrate-core `parse`, used by the server and the CLI), not by this schema.
+> NoETL playbook grammar (noetl.io/v2), generated from the Rust authoring types in noetl-orchestrate-core 0.3.6. Permissive like the parser (unknown keys are not rejected); `tool.kind` is closed to the kinds this server accepts. Semantic rules (a `start` step, unique step names, existing `next` targets) are enforced by the shared validator (noetl-orchestrate-core `parse`, used by the server and the CLI), not by this schema.
 
 ## Top-level keys
 

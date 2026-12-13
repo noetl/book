@@ -30,14 +30,15 @@ server v4.1.3).
 | `task_sequence` | in process, sub-tasks in order | all sub-tasks | per sub-task |
 | `noop` | in process | briefly | it still pays the per-step orchestration cost |
 
-(Each row cites tools v4.6.0 or worker `d1c9584`, which is in v6.15.0;
-the per-kind citations are in [Appendix B](appendix-02-tool-kinds.md).)
+(Each row cites tools v6.1.3 or worker v7.0.5, the versions the v4.10.2
+resource model cites; the per-kind citations are in
+[Appendix B](appendix-02-tool-kinds.md).)
 
 ## Two rules that hold for every kind
 
 - **No global timeout.** "The worker sets no wall-clock timeout per
-  command" (`step_kinds.no_global_timeout`, tools v4.6.0
-  `src/registry.rs:241-259`). A kind with no default timeout can hold a
+  command" (`step_kinds.no_global_timeout`, tools v6.1.3
+  `src/registry.rs:207-246`). A kind with no default timeout can hold a
   slot indefinitely unless the step sets one.
 - **A tool `retry:` block multiplies the slot time.** From noetl-tools
   v5.0.0 (noetl/tools#127; worker v7.0.0 and later pin v6.0.2) the

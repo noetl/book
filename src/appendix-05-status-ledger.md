@@ -50,7 +50,7 @@ this table is stale.
 | [Control Flow](ch06-00-control-flow.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#60) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[`next`, Arcs and Routers](ch06-01-next-and-routers.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#60) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[`when` Guards](ch06-02-when-guards.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#60) |
-| &nbsp;&nbsp;&nbsp;&nbsp;[`loop:` — Sequential, Parallel, Cursor](ch06-03-loop.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#60) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[`loop:` — Sequential, Parallel, Cursor](ch06-03-loop.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; loop-args rhai note: server v4.10.2 (`51c8e58`, server#655), tools v6.4.2 | 2026-11-13 (#60) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Back-Edges: Loops as Goto](ch06-04-back-edges.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#60) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Errors, Timeouts and Retries — What Is Enforced](ch06-05-errors-timeouts-retries.md) | **PARTIAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#60) |
 | [Composition: Sub-Playbooks](ch07-00-sub-playbooks.md) | **REAL** | written | tools v4.6.0 `src/tools/playbook.rs`; resource model @ server v3.161.2; ai-meta PR #556 (open) | 2026-11-14 (#17) |

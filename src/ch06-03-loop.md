@@ -25,9 +25,23 @@ NoETL has **two** ways to repeat work, and both are real:
 Inside the loop body each item is available as `{{ iter.<iterator> }}`
 and also as plain `{{ <iterator> }}`, together with `{{ iter._index }}`
 and `{{ iter._total }}`, which are also available plain as `_index` and
-`_total`. The same values are injected into the tool's `args`
-(`build_iteration_command`, `orchestrate-core/src/commands.rs`,
-v4.10.1). There is no `loop.index`.
+`_total`. For every tool kind except `rhai`, the same values are also
+injected into the tool's `args` map (`build_iteration_command`,
+`orchestrate-core/src/commands.rs`, server v4.10.2). There is no
+`loop.index`.
+
+A looped `rhai` step is the exception. Up to server v4.10.1 the
+iteration command put `_index` and `_total` (JSON numbers) into the
+tool's `args`, but the rhai tool reads `args` as a map of strings
+(`RhaiConfig.args: HashMap<String, String>`, `src/tools/rhai.rs`,
+tools v6.4.2), so every looped rhai step failed with
+``Invalid rhai config: invalid type: integer `0`, expected a string``.
+Fixed in server v4.10.2 (server#655): for `rhai` the iteration command no longer adds the item, `_index` or
+`_total` to `args`, and authored `args` are left as written. The
+script gets those values as typed variables from the command's context
+instead, so `_index` and `_total` are integers and an item keeps its
+type from the rendered `in:` list (floats in a templated `in:` list
+currently arrive as strings). Do not read them from `args` in a rhai step.
 
 ## Sequential and parallel
 

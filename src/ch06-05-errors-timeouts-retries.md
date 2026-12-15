@@ -7,14 +7,14 @@ grammar are parsed and then ignored. The grammar describes more than
 the engine does. The table below separates the two, checked at
 **server v3.161.2**, **worker v6.15.0** and **tools v4.6.0** by
 searching for every reader of each key. The tool-level `retry:` row is
-newer: it is checked at **tools v6.0.2** and **worker v7.0.2**.
+newer: it is checked at **tools v6.0.2** and **worker v7.0.2** (for `wasm`: worker v7.0.10).
 
 | Key | In the grammar | Applied? |
 |---|---|---|
 | `spec.on_error` (`fail` / `continue` / `retry`) | yes (`StepSpec`) | **no**: no reader in server, worker or tools |
 | `spec.timeout` (`"30s"`, `"5m"`) | yes (`StepSpec`) | **no**: no reader; step commands carry no timeout |
 | `tool.eval` (`continue` / `retry` / `break` / `jump` / `fail`, with `attempts`, `backoff`, `delay`) | yes, but **deprecated** (server v4.10.0); the validator checks the action names | **no**: copied into the command, and no worker or tool reads it |
-| a tool's own `retry:` block | yes (`ToolConfig.retry`) | **yes**, from noetl-tools v5.0.0 (worker v7.0.0 and later), except kinds `playbook`, `agent` and, on a worker, `wasm`; older workers parse it and run the tool once. [Below](#a-tools-own-retry-block). |
+| a tool's own `retry:` block | yes (`ToolConfig.retry`) | **yes**, from noetl-tools v5.0.0 (worker v7.0.0 and later), except kinds `playbook` and `agent`, and `wasm` before worker v7.0.9; older workers parse it and run the tool once. [Below](#a-tools-own-retry-block). |
 | `spec.policy.rules` on a sub-task of a **tool list** | yes | **yes**: inside `task_sequence` only |
 | a tool's own `timeout_seconds` | per kind | **yes**, for the kinds that read it |
 
@@ -118,12 +118,35 @@ At tools v6.0.2 (`src/retry.rs`, `src/registry.rs`):
   would start a second child execution. The server's resource model at
   v4.10.0 (`tool_retry`) says it refuses `retry:` on those kinds at
   registration, and warns on append-mode `transfer`.
-- Kind `wasm` is not covered on the worker. Worker v7.0.0 to v7.0.3
-  build the `wasm-plugin` feature by default and send `kind: wasm` to
-  the plug-in host (`dispatch_wasm`), not to the registry, so its
-  `retry:` is never read (worker v7.0.2 `src/executor/command.rs`). The
-  server does not refuse `retry:` on `wasm` at v4.10.0
-  (`src/services/catalog.rs`, `RETRY_CHILD_KINDS`); the tool runs once.
+- Kind `wasm` is covered on the worker from **v7.0.9**
+  (noetl/worker#420). Worker v7.0.0 to v7.0.8 build the `wasm-plugin`
+  feature by default and send `kind: wasm` to the plug-in host
+  (`dispatch_wasm`), not to the registry, so its `retry:` was never read
+  (worker v7.0.2 `src/executor/command.rs`). The server does not refuse
+  `retry:` on `wasm` at v4.10.0 (`src/services/catalog.rs`,
+  `RETRY_CHILD_KINDS`); on those workers the tool runs once. From v7.0.9
+  `dispatch_wasm_with_retry` runs the dispatch through
+  `noetl_tools::retry::execute_with_retry`, the function the registry
+  uses, so the defaults, backoff, caps and budget above apply
+  (worker v7.0.10 `src/executor/command.rs:2831`, `:2845`). A step with
+  no `retry:` block still runs once. The failure decides what is retried
+  (`:3721`):
+  - **Retried:** a catalog transport failure (connect, reset, body read)
+    and a catalog HTTP 429 or 5xx while the host loads the module. With
+    `retry_on:` set, the transport failure matches `io` or `connection`,
+    and the 429 or 5xx matches `http` or `connection`.
+  - **Not retried:** a guest trap or memory fault, fuel exhaustion, a
+    memory-limit trip, a host setup failure, a compile or instantiate
+    failure, a missing export, a catalog 4xx other than 429, and a
+    catalog answer without an ETag.
+  - **Wall-clock limit** (`NOETL_WASM_TIMEOUT_MS`): terminal, unless
+    `retry_on:` lists `timeout` (`:3668`, `:3682`).
+
+  A failed guest run drops the writes it had queued (`result_put`,
+  `object_put`, `event_publish`), so a retry does not repeat them
+  (`:2822`). A failure while applying those writes after a successful
+  run is not retried, and some of them may already have been applied
+  (`:2828-2830`).
 - Sub-tasks of a tool list are covered: `task_sequence` moves each
   sub-task's `retry:` into its `ToolConfig` and runs it through the same
   registry.

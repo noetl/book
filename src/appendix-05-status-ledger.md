@@ -43,7 +43,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[`workflow`: Steps](ch04-03-steps.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#58) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[`keychain`: Credentials by Reference](ch04-04-keychain.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#58) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[`workbook`: Reusable Tasks](ch04-05-workbook.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#58) |
-| [Tools](ch05-00-tools.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; resource model | 2026-11-13 (#59) |
+| [Tools](ch05-00-tools.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; resource model; wasm retry note: worker v7.0.9 and v7.0.10 | 2026-11-13 (#59) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[The Tool Kinds](ch05-01-tool-kinds.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; resource model | 2026-11-13 (#59) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[The Ordered Tool List: One Command, One Slot](ch05-02-ordered-tool-list.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; resource model | 2026-11-13 (#59) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Results, References and Size Limits](ch05-03-results-and-references.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; resource model | 2026-11-13 (#59) |
@@ -52,7 +52,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[`when` Guards](ch06-02-when-guards.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#60) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[`loop:` — Sequential, Parallel, Cursor](ch06-03-loop.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; loop-args rhai note: server v4.10.2 (`51c8e58`, server#655), tools v6.4.2 | 2026-11-13 (#60) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Back-Edges: Loops as Goto](ch06-04-back-edges.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#60) |
-| &nbsp;&nbsp;&nbsp;&nbsp;[Errors, Timeouts and Retries — What Is Enforced](ch06-05-errors-timeouts-retries.md) | **PARTIAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#60) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Errors, Timeouts and Retries — What Is Enforced](ch06-05-errors-timeouts-retries.md) | **PARTIAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; wasm retry note: worker v7.0.9 and v7.0.10 `src/executor/command.rs`, tools v6.4.2 `src/retry.rs` | 2026-11-13 (#60) |
 | [Composition: Sub-Playbooks](ch07-00-sub-playbooks.md) | **REAL** | written | tools v4.6.0 `src/tools/playbook.rs`; resource model @ server v3.161.2; ai-meta PR #556 (open) | 2026-11-14 (#17) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[`kind: playbook` and Child Executions](ch07-01-child-executions.md) | **REAL** | written | tools v4.6.0 `src/tools/playbook.rs`; resource model @ server v3.161.2; ai-meta PR #556 (open) | 2026-11-14 (#17) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[What a Hop Costs](ch07-02-what-a-hop-costs.md) | **REAL** | written | tools v4.6.0 `src/tools/playbook.rs`; resource model @ server v3.161.2; ai-meta PR #556 (open) | 2026-11-14 (#17) |
@@ -62,7 +62,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[Iterating Without `loop:` — Arcs, SQL and Rhai](ch08-03-local-iteration.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[The Local Event Buffer and `noetl push`](ch08-04-event-buffer.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
 | [The Daemon: `noetl subscribe` and `noetl serve`](ch09-00-daemon.md) | **REAL** | written | CLI v6.4.1 (`src/subscribe/`, `noetl serve --help`, a timer run); tools v4.6.0 `source/` | 2026-11-14 (#19) |
-| &nbsp;&nbsp;&nbsp;&nbsp;[Subscriptions: NATS, Pub/Sub, Kafka](ch09-01-subscriptions.md) | **REAL** | written | CLI v6.4.1 (`src/subscribe/`, `noetl serve --help`, a timer run); tools v4.6.0 `source/` | 2026-11-14 (#19) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Subscriptions: NATS, Pub/Sub, Kafka](ch09-01-subscriptions.md) | **REAL** | written | CLI v6.4.1 (`src/subscribe/`, `noetl serve --help`, a timer run); tools v4.6.0 `source/`; Pub/Sub poll floor note: tools v6.4.2, worker v7.0.10 | 2026-11-14 (#19) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Spooling and the Event Trail](ch09-02-spool-and-trail.md) | **REAL** | written | CLI v6.4.1 (`src/subscribe/`, `noetl serve --help`, a timer run); tools v4.6.0 `source/` | 2026-11-14 (#19) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Dispatching to a Server](ch09-03-dispatch-to-server.md) | **REAL** | written | CLI v6.4.1 (`src/subscribe/`, `noetl serve --help`, a timer run); tools v4.6.0 `source/` | 2026-11-14 (#19) |
 | [The Distributed Runtime](ch10-00-distributed-runtime.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, gateway v3.22.1 | 2026-11-15 (#77) |
@@ -130,7 +130,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;Flags and the Staged Rollout | TARGET | not written | | |
 | [The Resource Model](ch21-00-resource-model.md) | **REAL** | written | resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0 | 2026-11-15 (#79) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Labels: MEASURED, DEPLOYED, DEFAULT, GUIDANCE, TARGET](ch21-01-labels.md) | **REAL** | written | resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0 | 2026-11-15 (#79) |
-| &nbsp;&nbsp;&nbsp;&nbsp;[Per-Step-Kind Costs](ch21-02-step-kind-costs.md) | **REAL** | written | resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0 | 2026-11-15 (#79) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Per-Step-Kind Costs](ch21-02-step-kind-costs.md) | **REAL** | written | resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0; wasm retry note: worker v7.0.9 and v7.0.10 | 2026-11-15 (#79) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Limits: WASM Fuel, Agent Caps, Context Sizes](ch21-03-limits.md) | **REAL** | written | resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0 | 2026-11-15 (#79) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[The Slot and Pool Model](ch21-04-slot-model.md) | **REAL** | written | resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0 | 2026-11-15 (#79) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Estimating a Playbook Before You Run It](ch21-05-estimating.md) | **REAL** | written | resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0 | 2026-11-15 (#79) |
@@ -163,7 +163,7 @@ this table is stale.
 | [Releases and Version Pinning](ch28-00-releases.md) | **REAL** | written | semantic-release.yml, release.yml, .releaserc.json on main of server, worker, tools, cli, gateway (read 2026-11-15); run logs; commit-analyzer default rules; image-tag section: server release.yml at v4.9.0 (`added5b`); GHCR digests checked 2026-12-06 11:48 AM PT: `:latest` equals `:4.9.0` after assemble 47691988956 (it had lagged on 3.165.5) | 2026-11-15 |
 | [Rollout and Rollback Discipline](ch29-00-rollout-rollback.md) | **REAL** | written | ai-meta playbooks 516, 517 at `0e835fd`; noetl/e2e prod_regression_validate.py; dated record (ai-meta#202, #203, #504, #511, #517, #523; wiki Sessions-Log 2026-09-30) | 2026-11-15 |
 | [Observability and Alerting](ch30-00-observability.md) | **REAL** | written | server v3.161.2, worker v6.15.0, gateway v3.22.1, CLI v6.4.1; noetl/ops `3f63656`; dated record ai-meta#471 | 2026-11-15 |
-| [Credentials and Secrets](ch31-00-credentials.md) | **REAL** | written | server v3.161.2, worker v6.15.0; noetl/ops `6c55cbe` manifests; dated record (ai-meta wiki Umbrella-Secrets-Wallet, 2026-08-28) | 2026-11-15 |
+| [Credentials and Secrets](ch31-00-credentials.md) | **REAL** | written | server v3.161.2, worker v6.15.0; noetl/ops `6c55cbe` manifests; dated record (ai-meta wiki Umbrella-Secrets-Wallet, 2026-08-28); worker v7.0.7 to v7.0.10 and tools v6.3.0 to v6.4.2 (env filter, token scrub, header redaction, keychain allow-list) | 2026-11-15 |
 | Representation Drift: Keeping What You Know True | REAL | not written | | |
 | Case Study: The Travel Playbooks | REAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;From Screen to Playbook to Firestore | REAL | not written | | |

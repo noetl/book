@@ -105,7 +105,7 @@
   },
   "ch05-00-tools.md": {
     "landed": "2026-11-13 (#59)",
-    "verified": "server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; resource model"
+    "verified": "server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; resource model; wasm retry note: worker v7.0.9 and v7.0.10"
   },
   "ch05-01-tool-kinds.md": {
     "landed": "2026-11-13 (#59)",
@@ -141,7 +141,7 @@
   },
   "ch06-05-errors-timeouts-retries.md": {
     "landed": "2026-11-13 (#60)",
-    "verified": "server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1"
+    "verified": "server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; wasm retry note: worker v7.0.9 and v7.0.10 `src/executor/command.rs`, tools v6.4.2 `src/retry.rs`"
   },
   "ch07-00-sub-playbooks.md": {
     "landed": "2026-11-14 (#17)",
@@ -181,7 +181,7 @@
   },
   "ch09-01-subscriptions.md": {
     "landed": "2026-11-14 (#19)",
-    "verified": "CLI v6.4.1 (`src/subscribe/`, `noetl serve --help`, a timer run); tools v4.6.0 `source/`"
+    "verified": "CLI v6.4.1 (`src/subscribe/`, `noetl serve --help`, a timer run); tools v4.6.0 `source/`; Pub/Sub poll floor note: tools v6.4.2, worker v7.0.10"
   },
   "ch09-02-spool-and-trail.md": {
     "landed": "2026-11-14 (#19)",
@@ -357,7 +357,7 @@
   },
   "ch21-02-step-kind-costs.md": {
     "landed": "2026-11-15 (#79)",
-    "verified": "resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0"
+    "verified": "resource model at server v3.161.2 (as_of 2026-11-11); code checks worker v6.15.0, tools v4.6.0; wasm retry note: worker v7.0.9 and v7.0.10"
   },
   "ch21-03-limits.md": {
     "landed": "2026-11-15 (#79)",
@@ -433,7 +433,7 @@
   },
   "ch31-00-credentials.md": {
     "landed": "2026-11-15",
-    "verified": "server v3.161.2, worker v6.15.0; noetl/ops `6c55cbe` manifests; dated record (ai-meta wiki Umbrella-Secrets-Wallet, 2026-08-28)"
+    "verified": "server v3.161.2, worker v6.15.0; noetl/ops `6c55cbe` manifests; dated record (ai-meta wiki Umbrella-Secrets-Wallet, 2026-08-28); worker v7.0.7 to v7.0.10 and tools v6.3.0 to v6.4.2 (env filter, token scrub, header redaction, keychain allow-list)"
   },
   "ch33-05-regression.md": {
     "landed": "2026-12-01 (#95)",

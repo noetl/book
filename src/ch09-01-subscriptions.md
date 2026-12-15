@@ -146,6 +146,30 @@ you `ack` them. `noetl subscribe` acknowledges the batch once more before
 it dispatches; if that also fails, the batch is still processed and is
 delivered again (`src/subscribe/runtime.rs`).
 
+```admonish note title="Since tools v6.4.2 (2026-12-13): a poll on real Pub/Sub always waits 5 s"
+`timeout_ms` on a `poll` is the pull wait, capped at 5000 ms. Up to tools
+v6.4.1 a caller could ask for less, and the worker's continuous runtime
+did (its generic default is 1000 ms). On real Pub/Sub a short
+synchronous pull can lease messages and release them undelivered: the
+poll returned an empty drain, the backlog stayed, and nothing errored
+(noetl/tools#57). From tools v6.4.2 `PubSubSource::poll` raises any
+value below 5000 ms to 5000 ms on real Pub/Sub, whoever calls it
+(`src/tools/source/mod.rs:103-121`); a longer value is cut to 5000. An
+emulator keeps the configured value, `0` included. A plaintext
+value (`http://` or bare `host:port`) counts as the emulator, whether it
+comes from `endpoint` or, when there is no `endpoint`, from
+`PUBSUB_EMULATOR_HOST`; an `https://` value counts as real Pub/Sub
+(`src/tools/source/pubsub.rs:153`, `:959`). NATS, Kafka and the timer are
+unaffected.
+
+The cost is only on an empty subscription: it waits the full window, so
+an idle subscription is probed about every 5 to 6 s. Messages that
+arrive are returned at once. Worker v7.0.10 is the first worker release
+that pins tools v6.4.2 (`Cargo.toml:313`). The CLI examples in this
+chapter ran the `timer` source only, and this page does not check which
+CLI release links tools v6.4.2.
+```
+
 ## Check your understanding
 
 {{#quiz ../quizzes/ch09-01.toml}}

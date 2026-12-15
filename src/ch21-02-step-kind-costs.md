@@ -46,9 +46,11 @@ resource model cites; the per-kind citations are in
   inside one command that holds the slot. Budget up to
   `max_retries + 1` runs (capped at 11) plus backoff; the retry loop
   stops starting attempts after `NOETL_TOOL_RETRY_BUDGET_MS`, 60 s by
-  default. Kinds `playbook` and `agent` run once, and so does `wasm`,
-  which worker v7 sends to its plug-in host instead of the registry
-  (worker v7.0.2 `src/executor/command.rs`). Workers on
+  default. Kinds `playbook` and `agent` run once. So did `wasm` up to worker
+  v7.0.8: worker v7 sends it to its plug-in host instead of the registry
+  (worker v7.0.2 `src/executor/command.rs`). From v7.0.9 the host applies
+  `retry:` too, inside the same command, so the attempts hold the slot
+  as well (v7.0.10 `src/executor/command.rs:2831`). Workers on
   noetl-tools 4.x parse `retry:` and run the tool once
   (`step_kinds.tool_retry`; [6.5](ch06-05-errors-timeouts-retries.md),
   [Appendix B](appendix-02-tool-kinds.md)).

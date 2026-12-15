@@ -48,3 +48,15 @@ fails the execution. There is no failure arc; handle expected errors inside
 the step (policy rules) so it completes.
 """
 id = "8aca4125-92fe-4f7a-aaf0-d232ecce1460"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A `kind: wasm` step sets `retry: {max_retries: 3}`. Its plug-in hits an `unreachable` trap on every run. On worker v7.0.10, how many times does the guest run?"""
+prompt.distractors = [
+  "Four times: the first run plus three retries.",
+  "Three times: `max_retries` counts the first run.",
+  "Never: the worker does not read `retry:` on `wasm`.",
+]
+answer.answer = "Once: a guest trap is terminal, so the retry loop does not run it again."
+context = """From worker v7.0.9 a `wasm` step goes through the same retry engine as other kinds (worker v7.0.10 `src/executor/command.rs:2831`), but only catalog transport failures and catalog 429 or 5xx answers are retried. A guest trap, fuel or memory trip, and a compile or missing-export failure are terminal. The wall-clock limit is terminal unless `retry_on:` lists `timeout`. On worker v7.0.8 and earlier the `retry:` block was never read and every wasm failure ran once."""
+id = "b8e8568c-858d-4d99-b303-5f8190602605"

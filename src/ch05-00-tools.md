@@ -41,9 +41,10 @@ worker v7.0.2 and server v4.10.0:
    [5.2](ch05-02-ordered-tool-list.md) and
    [6.5](ch06-05-errors-timeouts-retries.md).) The tools registry applies `retry:` from noetl-tools
    v5.0.0 (noetl/tools#127), which worker v7.0.0 and later carry.
-   Kinds `playbook` and `agent` still run once, and worker v7 sends
-   `kind: wasm` to its plug-in host instead of the registry, so `retry:`
-   on a `wasm` tool is not applied either (`src/executor/command.rs`).
+   Kinds `playbook` and `agent` still run once. Worker v7 sends
+   `kind: wasm` to its plug-in host instead of the registry, so a `wasm`
+   tool ran once up to worker v7.0.8; from v7.0.9 the host applies
+   `retry:` through the same engine (`src/executor/command.rs`).
    Older workers parse it and run the tool once (resource model
    `tool_retry`, DEFAULT; the old key `retry_config_inert` is kept as a
    deprecated alias, server v4.10.0). Section

@@ -110,16 +110,21 @@ Code now narrows one path. A `shell`, `python` or `agent` child
 process no longer inherits the names listed in
 `NOETL_KEYCHAIN_ENV_VARS`, nor that variable itself, in any mode
 (tools v6.3.0 `src/subprocess_env.rs:104-112`, `:263-267`). The worker
-runs that code from worker v7.0.7, which pins `noetl-tools = "=6.4.0"`.
-The values still reach every step's secrets as described above. The
-rest of this section is still worker v6.15.0 and was not re-checked.
+runs that code from worker v7.0.7, which pins `noetl-tools = "=6.4.0"`
+(worker v7.0.10 pins `=6.4.2`). The values still reach every step's
+secrets as described above. The rest of this section is still worker
+v6.15.0 and was not re-checked.
 See the next section.
 ```
 
 ## Since tools v6.3.0 and worker v7.0.7: what a step process can see
 
 Four changes shipped on 2026-12-11. Code facts are noetl/tools
-**v6.3.0** and **v6.4.1**, and worker **v7.0.6** and **v7.0.7**.
+**v6.3.0** and **v6.4.1**, and worker **v7.0.6** and **v7.0.7**. Two
+later worker releases change what you see: **v7.0.8** (2026-12-12)
+fixes the keychain allow-list for the internal token, and **v7.0.10**
+(2026-12-13) is the first worker release that redacts response headers.
+Each is noted where it applies.
 
 ### Tool subprocesses get a filtered environment
 
@@ -193,6 +198,33 @@ The token's `Debug` output is `"[REDACTED]"`
 that way, redact the server URL, and, for the materializer, the NATS
 password (`src/materializer.rs:192-206`, `src/projector.rs:143-148`).
 
+#### Naming the token in the keychain allow-list (worker v7.0.8)
+
+A system pool can name the token in `NOETL_KEYCHAIN_ENV_VARS` so that
+its steps can use it as a credential. Worker v7.0.7 did not honour that
+entry. Start-up had already removed the variable, and the allow-list
+read the process environment (`src/executor/command.rs:90`), so the name
+resolved to nothing and no value reached the steps' secrets. The same
+held for a token mounted from a file (the `_FILE` form).
+
+From worker v7.0.8 (`src/executor/command.rs:109`, `:147`), when the
+allow-list names exactly `NOETL_INTERNAL_API_TOKEN`, the worker copies the
+trimmed token it kept at start-up into the step secrets. It does not put
+the variable back into the process environment. Any other spelling, such
+as the name of the `_FILE` variable or a different case, is an ordinary
+environment lookup and does not unlock the token. The token is then in
+the secrets of every step on that pool, like any other allow-listed
+value, and, at 8 bytes or more, the error-text scrubber below removes it
+from error text (`:2320`, `:2330`). A pool that does not name it in the
+list never receives it.
+
+The same release changes how the list is read. An entry that is not an
+environment-variable name (ASCII letters, digits and `_`, not starting
+with a digit) is skipped before any lookup, and the start-up warning
+reports only how many were skipped, so a secret pasted into the list
+does not reach the log (`:192`, `:214`). A name that is unset or empty is
+left out, and one warning lists such names without values (`:202`).
+
 ### Error text is scrubbed, not only results
 
 The result scrubber above replaces a string only when the whole value
@@ -237,10 +269,20 @@ comma-separated string (`src/tools/http.rs:104`, `:247-273`). An
 exposed header sent several times keeps every value, joined with a
 newline. Exposed values are stored unredacted in the event log.
 
-```admonish warning title="Not yet in a worker release, and URLs pass through"
-Worker v7.0.7 pins `noetl-tools = "=6.4.0"` (`Cargo.toml:299`). Header
-redaction is tools **v6.4.1**, so no worker release covered here runs
-it yet. URL-bearing headers (`Location`, `Content-Location`, `Link`,
+```admonish warning title="Worker v7.0.10 is the first release that redacts, and URLs pass through"
+Header redaction is tools **v6.4.1**. Worker v7.0.7, v7.0.8 and v7.0.9
+pin `noetl-tools = "=6.4.0"` (`Cargo.toml:299`), so on those workers the
+`http` tool still copies every response header into the step result.
+Worker **v7.0.10** (2026-12-13) is the first release that pins a tools
+release with the redaction: `noetl-tools = "=6.4.2"` (`Cargo.toml:313`).
+Upgrading a worker to v7.0.10 changes playbook-visible output. A step
+that reads a cookie, a CSRF token, a session id or a pagination header
+such as `x-next-page-token` from the `http` result now gets
+`"REDACTED"` unless it lists that name in `expose_response_headers`.
+This section checks workers only; it does not say which CLI release
+links tools v6.4.1 or later.
+
+URL-bearing headers (`Location`, `Content-Location`, `Link`,
 `Refresh`, `Operation-Location`, `Azure-AsyncOperation`) are never
 redacted, and they can carry signed URLs or tokens
 (`src/tools/http.rs:275-282`).

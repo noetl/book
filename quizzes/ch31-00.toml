@@ -69,3 +69,15 @@ prompt.distractors = [
 answer.answer = "`POSTGRES_PASSWORD`: the default deny list covers worker credentials only."
 context = """Only allowlist mode drops other secrets. A step's own `env:` entries are applied last and may set any name."""
 id = "3c7a1d52-9e4b-4f0a-8b6d-2e5f71c9a804"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """An `http` step reads a `set-cookie` response header from the step result. Which is the first worker release on which it reads `"REDACTED"` unless the step sets `expose_response_headers`?"""
+prompt.distractors = [
+  "Worker v7.0.6, the release that scrubs error text.",
+  "Worker v7.0.7, the release that removes the internal token from the environment.",
+  "Worker v7.0.9, the release that retries `kind: wasm` steps.",
+]
+answer.answer = "Worker v7.0.10, the first to pin noetl-tools 6.4.2."
+context = """Header redaction is tools v6.4.1, but workers v7.0.7, v7.0.8 and v7.0.9 pin `noetl-tools = "=6.4.0"`. Worker v7.0.10 pins `=6.4.2` (`Cargo.toml:313`). Upgrading to it changes what a playbook sees: a step that needs a cookie, token or session header must list its name in `expose_response_headers`."""
+id = "da9d0748-bd2c-4d41-bda0-313d7467325b"

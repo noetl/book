@@ -3,7 +3,7 @@
 <span class="status status-real">REAL</span>
 
 The local runtime is a tree-walking interpreter in
-`src/playbook_runner.rs` (CLI v6.4.1). It reads the YAML, checks the
+`src/playbook_runner.rs` (CLI v6.4.1; the v9.26.0 column was checked on the CLI v9.26.0 release). It reads the YAML, checks the
 kinds, and then **calls** steps: running a step means running its tool
 and then calling `execute_step` on each `next` target it takes. So:
 
@@ -29,11 +29,11 @@ if the behaviour changed.
 | First step | `start` | first in the list | `start`, from v9.0.0 | `examples/ch04/step-order` |
 | Templates | minijinja; undefined → empty | exact `{{ name }}` tokens, 4 filters; unknown left in place | as at v6.4.1 | `examples/ch04/templating` |
 | Passing values | step `set:` | step `vars:` | step `vars:` and step `set:`, from v9.0.0 | `examples/ch04/variables-local` |
-| A step's result | `{{ step.field }}` | `{{ step.result }}` (text) | `{{ step.result }}` (text) | [5.3](ch05-03-results-and-references.md) |
+| A step's result | `{{ step.field }}` | `{{ step.result }}` (text) | `{{ step.result }}` (text); from v9.24.0 a `shell` result is the text of `{exit_code, stdout, stderr}` | [5.3](ch05-03-results-and-references.md) |
 | `next: name`, `next: [a, b]` | taken | **ignored** | taken, from v6.4.6 | `examples/ch06/next-names-ignored-local` |
 | False step `when` | skip, follow its `next` | skip, **branch ends** | skip, follow its `next`, from v9.0.0 | `examples/ch06/when-skip-local` |
 | Undefined name in a guard | false | **true** | false, from v9.0.0 | `examples/ch06/when-undefined-local` |
-| Conditions | full Jinja | `==`, `!=`, `in`, truthy | `==`, `!=`, `in`, truthy | [6.2](ch06-02-when-guards.md) |
+| Conditions | full Jinja | `==`, `!=`, `in`, truthy | `==`, `!=`, `in`, `and`, `or`, `not`; `<`, `>`, `<=` and `>=` are refused with an error | [6.2](ch06-02-when-guards.md) |
 | `loop:` | iterates | **runs once** | sequential loop runs every item, from v9.0.0 | `examples/ch08/loop-runs-once` |
 | Tool list (`task_sequence`) | one command | **parse error** | runs in order, from v9.0.0 | `examples/ch05/pipeline-refused-local` |
 | `shell` field | `command:` | `cmds:` (`command:` ignored) | `cmds:` or `command:`, from v6.4.7 | `examples/ch05/shell-command-local` |

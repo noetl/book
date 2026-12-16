@@ -43,6 +43,71 @@ worker's code so both can share it (`src/wasm_step.rs`,
   binary does not. A new process compiles the module again.
 ```
 
+```admonish note title="From CLI v9.25.0: fifteen kinds, including `python`"
+`python` joined the list in **v9.25.0** (cli#190), so at **v9.26.0** the
+local runtime accepts fifteen kinds (`RuntimeCapabilities::local()`,
+`executor/src/playbook.rs`). A local `kind: python` step follows the
+worker's noetl-tools 6.4.0 `PythonTool` (README, "`kind: python`
+locally"):
+
+- Code comes from `code:` or a `script:` block whose source is inline, a
+  file next to the playbook, a `gs://` URL or an http endpoint. `args:`
+  (alias `input:`) become globals, `python:` names the interpreter
+  (default `$PYTHON_PATH`, else `python3`), `env:` values must be
+  strings, and `cwd:` and `retry:` work as on a worker. So does
+  `timeout_seconds:`, apart from the process-group kill described below.
+- The result is the value the script returns or sets as `result`. If it
+  sets none, the result is `{stdout, stderr}`. A nonzero exit fails the
+  step and shows scrubbed tails of stderr and stdout.
+- On Unix a timeout kills the interpreter's whole process group, not only
+  the interpreter (the tool library kills only the interpreter).
+- In a bundle, `python` is its own capability (`--allow-tool python`),
+  and a `file` script source is refused
+  (`docs/bundle-capabilities.md`).
+
+The `python` refusal shown below is the v6.4.1 behavior, the version CI
+pins. A v9.25.0 or later CLI no longer refuses a `python` step.
+```
+
+```admonish note title="From CLI v9.22.0 to v9.26.0: keychain, shell and http keys, result shapes"
+These releases changed what a local step can do and what it returns
+(cli README at v9.26.0, `docs/keychain.md`):
+
+- **Root `keychain:`** (v9.22.0, cli#184). `{{ keychain.<alias>.<field> }}`
+  resolves locally ([4.4](ch04-04-keychain.md)). From v9.22.1
+  (cli#187) a credential alias named by a `postgres`, `mcp`,
+  `subscription` or `http` tool falls back to the playbook's own
+  `keychain:` too (a bare `auth: <alias>` on `http` from v9.23.0), and a
+  failed local `shell` step shows scrubbed, tail-bounded stdout and
+  stderr.
+- **`shell` and `http` keys** (v9.23.0, cli#188). `shell` honors `cwd:`,
+  `env:`, `timeout_seconds:`, `shell:` (the interpreter) and `capture:`.
+  `http` honors `json:`, `form:`, `timeout_seconds:`, `response_type:`
+  and `follow_redirects:`, and `auth:` takes `type: basic` or a bare
+  alias. These keys were parsed and dropped before.
+- **Results match the worker** (v9.24.0, cli#189). A `shell` step's
+  result is `{exit_code, stdout, stderr}`, not the stdout string. An
+  `http` step's result is `{status_code, headers, data, body}` plus a
+  local `status` alias, and **a non-2xx response now fails the step**
+  (`HTTP <code> response` and a scrubbed body tail), as on a worker. A
+  `duckdb` result is `{columns, rows, row_count}` for a `SELECT` or
+  `WITH`, otherwise `{affected_rows}`. Playbooks that read the old shapes
+  get a `local_runtime` warning, and `--strict` refuses them. The table
+  below describes v6.4.1, so several cells no longer hold: the result
+  cells from v9.24.0, and `shell` `command:`, which runs as one process
+  since v9.0.0.
+  `headers` is always present, and the CLI itself shows
+  `set-cookie`, `cookie`, `authorization`, `proxy-authorization`,
+  `www-authenticate`, `proxy-authenticate`, `x-api-key` and any name
+  containing `token` or `secret` as `[REDACTED]`. (v9.23.0 returned
+  headers only with `expose_response_headers: true`, redacted the same
+  way; from v9.24.0 that key is accepted and does nothing locally.)
+- **`steps.<name>`** (v9.26.0, cli#191). `{{ steps.<name> }}` is bound
+  to the envelope the server stores for the step, so
+  `{{ steps.a.status }}` is `COMPLETED` and the tool's data is at
+  `steps.a.context.result.context.data`.
+```
+
 ## Everything else is refused, before anything runs
 
 Any other kind fails the whole run **before the first step**, with every
@@ -57,10 +122,12 @@ Run it on a cluster instead: noetl run … --runtime distributed
 ```
 
 ```admonish myth
-"The local runtime runs Python and Postgres steps." It runs neither.
-`python`, `postgres`, `workbook` and every other non-local kind are
-refused up front. CI checks `python`, `postgres` and `workbook`
+"The local runtime runs Python and Postgres steps." At CLI v6.4.1 it
+runs neither. `python`, `postgres`, `workbook` and every other non-local
+kind are refused up front. CI checks `python`, `postgres` and `workbook`
 (`examples/ch08/python-refused`, `postgres-refused`, `workbook-refused`).
+Later CLIs run both: `postgres` is in the v9.21.0 list above, and `python`
+joined in v9.25.0. `workbook` is still refused at v9.26.0.
 ```
 
 The check used to skip such steps with a note and still end the run

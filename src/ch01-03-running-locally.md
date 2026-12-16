@@ -91,8 +91,9 @@ cluster runs ([Chapter 8](ch08-04-event-buffer.md)).
 
 ```admonish warning title="What the local runtime cannot run"
 The local runtime runs only some tool kinds, and it ignores some of the
-grammar. It has no `python` and no `postgres`, and it does not execute
-`loop:`, for example. It tells you before running when a kind is
+grammar. At CLI v6.4.1 it has no `python` and no `postgres`, and it does not
+execute `loop:`, for example. Later CLIs run a sequential `loop:` over every
+item (from v9.0.0), `postgres` (by v9.21.0) and `python` (from v9.25.0). It tells you before running when a kind is
 unsupported. [Chapter 8](ch08-00-local-runtime.md) has the full list.
 ```
 

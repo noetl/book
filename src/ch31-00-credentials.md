@@ -279,8 +279,22 @@ Upgrading a worker to v7.0.10 changes playbook-visible output. A step
 that reads a cookie, a CSRF token, a session id or a pagination header
 such as `x-next-page-token` from the `http` result now gets
 `"REDACTED"` unless it lists that name in `expose_response_headers`.
-This section checks workers only; it does not say which CLI release
-links tools v6.4.1 or later.
+No CLI release links tools v6.4.1 or later yet. At every CLI tag from
+v9.21.0 to v9.26.0 (2026-12-14), `Cargo.toml` has
+`noetl-tools = "6.4.0"` and `Cargo.lock` resolves `noetl-tools` 6.4.0;
+`main` is still at that v9.26.0 commit (checked 2026-12-15). So a CLI built from the lock file (the release binaries, or `cargo install --locked`)
+does not take the tools redaction. Its local runtime redacts response headers in its own
+code instead: from v9.23.0 (cli#188) for the headers returned with
+`expose_response_headers: true`, and since v9.24.0 (cli#189) for every
+`http` result. In both, `set-cookie`, `cookie`,
+`authorization`, `proxy-authorization`, `www-authenticate`,
+`proxy-authenticate`, `x-api-key` and any name containing `token` or
+`secret` show as `[REDACTED]`. That is a different list from the tools list
+above (it has no `-password` or session-id rules, for example;
+`executor/src/tools_bridge.rs`), and since v9.24.0
+`expose_response_headers` does nothing there. `6.4.0` is a caret requirement, so a `cargo install`
+without `--locked` ignores `Cargo.lock` and may resolve tools 6.4.2, which
+has the redaction.
 
 URL-bearing headers (`Location`, `Content-Location`, `Link`,
 `Refresh`, `Operation-Location`, `Azure-AsyncOperation`) are never

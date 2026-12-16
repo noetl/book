@@ -130,6 +130,22 @@ $ noetl credential list                 # aliases and types, never values
 At CLI v6.4.1, `credential: <alias>` in `http` and `agent` steps reads
 from this store ([Chapter 8](ch08-00-local-runtime.md)).
 
+From **CLI v9.22.0** (cli#184) the local runtime also resolves the
+playbook's own root `keychain:` list and `{{ keychain.<alias>.<field> }}`
+templates, the way a worker does. The order is the server's: a stored
+credential with that alias wins; otherwise the `keychain:` entry is used.
+An entry with `credential: <ref>` reads another credential from the local
+store, and `provider: gcp` reads Google Secret Manager with Application
+Default Credentials. `aws`, `azure`, `vault` and `k8s` entries are not
+available locally. An alias that cannot be resolved fails the step, as it
+does on a worker started with `NOETL_KEYCHAIN_STRICT=true`, instead of
+rendering empty. From **v9.22.1** (cli#187) a credential alias named by
+a tool falls back to the root `keychain:` in the same order: `auth:` or
+`credential:` on `postgres`, `auth:` on `mcp` and `subscription`, and
+`auth: {type: bearer|api_key, credential: <alias>}` on `http`. From
+**v9.23.0** (cli#188) `http` also resolves `type: basic` and a bare
+`auth: <alias>` that way (`docs/keychain.md` at v9.26.0).
+
 ## Check your understanding
 
 {{#quiz ../quizzes/ch04-04.toml}}

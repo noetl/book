@@ -35,7 +35,8 @@ The root `pyproject.toml` on tag `pypi-v5.3.2` is a different file. It
 says it is not a distribution, and the version written there is
 4.26.2. Installing that checkout would not produce this CLI.
 
-The book's own examples stay on CLI v6.4.1. Claims in this section
+The book's own examples run on the CLI pinned in
+`examples/NOETL_CLI_VERSION`. Claims in this section
 about what a local step does are about CLI v5.3.2, unless they name
 v6.4.1.
 

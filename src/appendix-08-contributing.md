@@ -84,8 +84,9 @@ literal `v` in front (for example `expected.v9.26.0.json`). When the CLI
 that runs the examples is exactly version `<V>`, that file is compared
 instead of the unversioned one, and a chapter can include it to show
 that version's output. The unversioned file is the expectation for CLI
-v6.4.1; once `examples/NOETL_CLI_VERSION` names `<V>`, CI checks the
-versioned file instead. The pinned version is in
+v6.4.1. The versioned file is checked only when the examples are run
+with CLI `<V>`, which CI does once `examples/NOETL_CLI_VERSION` names
+`<V>`. The pinned version is in
 [Appendix E](appendix-05-status-ledger.md).
 
 ## H.4 Quizzes

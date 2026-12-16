@@ -39,7 +39,8 @@ prompt.distractors = [
 ]
 answer.answer = "Nothing runs, the step is not recorded, and the run still ends `ok`."
 context = """
-The local shell tool reads `cmds:` and ignores `command:`, which is the
-worker's field. CI asserts this silent no-op (`examples/ch05/shell-command-local`).
+At CLI v6.4.1 the local shell tool reads `cmds:` and ignores `command:`,
+which is the worker's field (`examples/ch05/shell-command-local`). From
+v6.4.7 the local runtime runs `command:`.
 """
 id = "82fd8248-85ca-4255-b1dc-93e1afa75559"

@@ -199,7 +199,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;The Self-Serve Platform | REAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Federated Governance | PARTIAL | not written | | |
 | [Appendix A: DSL Reference](appendix-01-dsl-reference.md) | **REAL** | written | generated, server v3.161.2 (`983e36e`) | 2026-11-13 (#57, #62) |
-| [Appendix B: Tool Kinds Reference](appendix-02-tool-kinds.md) | **REAL** | written | generated, server v4.10.2 (`51c8e58`); local: CLI v9.26.0 (tools/local-kinds.json; CI examples still run the pinned CLI v6.4.1) | 2026-11-13 (#57, #63) |
+| [Appendix B: Tool Kinds Reference](appendix-02-tool-kinds.md) | **REAL** | written | generated, server v4.10.2 (`51c8e58`); local: CLI v9.26.0 (tools/local-kinds.json; CI examples run the pinned CLI v9.26.0) | 2026-11-13 (#57, #63) |
 | [Appendix C: Feature Flags and Environment Variables](appendix-03-flags.md) | **REAL** | written | generated, server v3.161.2 (`983e36e`) | 2026-11-13 (#57), 2026-11-15 (#81: cited runtime flags) |
 | [Appendix D: The Resource Model, Annotated](appendix-04-resource-model.md) | **REAL** | written | generated, server v3.161.2 (`983e36e`) | 2026-11-13 (#57), 2026-11-15 (#80: Ch. 21 links) |
 | [Appendix E: Status Ledger — REAL vs TARGET by Chapter](appendix-05-status-ledger.md) | **REAL** | written | generated from the pages | 2026-11-13 (#47) |
@@ -218,7 +218,7 @@ the CI job log prints it (`noetl --version`).
 
 | Component | Version | Where it is pinned |
 |---|---|---|
-| NoETL CLI (`noetl run`, local runtime) | **6.4.1** (released 2026-11-15) | `examples/NOETL_CLI_VERSION` |
+| NoETL CLI (`noetl run`, local runtime) | **9.26.0** (released 2026-12-14) | `examples/NOETL_CLI_VERSION` |
 | mdBook | 0.4.40 | `.github/workflows/book.yml` |
 | mdbook-linkcheck | 0.7.7 | `.github/workflows/book.yml` |
 | mdbook-quiz | 0.3.12 | `.github/workflows/book.yml` |

@@ -360,7 +360,7 @@ def appendix_b(manifest, model, pin, links, local):
         L.append("")
     L += ["## Same kind, different fields", "",
           "A kind both runtimes accept can still take different fields. At CLI v6.4.1, "
-          "the version the book's CI pins, `shell` reads `command:` on a worker and `cmds:` locally, and "
+          "`shell` reads `command:` on a worker and `cmds:` locally, and "
           "each ignores or rejects the other's field "
           "([Ch. 5.1](ch05-01-tool-kinds.md#local-kinds-and-fields-that-differ)), and "
           "a tool list (`task_sequence`) cannot be parsed locally at all "

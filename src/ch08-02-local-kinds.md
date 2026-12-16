@@ -16,7 +16,7 @@ The list grew after v6.4.1. At **v9.21.0** it has fourteen kinds:
 `rhai`, `provider`, `agent`, `mcp`, `noop`, `subscription` and `wasm`
 (`RuntimeCapabilities::local()`, `executor/src/playbook.rs`). `wasm` is
 new in v9.21.0 (cli#181); v9.20.0 had the other thirteen. The examples
-on this page still run on v6.4.1, the version the book's CI pins.
+on this page also run on v6.4.1.
 
 A local `kind: wasm` step runs a module file in-process with the
 `noetl-wasm-host` 0.2.0 crate, the wasmtime host taken out of the
@@ -65,8 +65,7 @@ locally"):
   and a `file` script source is refused
   (`docs/bundle-capabilities.md`).
 
-The `python` refusal shown below is the v6.4.1 behavior, the version CI
-pins. A v9.25.0 or later CLI no longer refuses a `python` step.
+The `python` refusal shown below is the v6.4.1 behavior. A v9.25.0 or later CLI no longer refuses a `python` step.
 ```
 
 ```admonish note title="From CLI v9.22.0 to v9.26.0: keychain, shell and http keys, result shapes"
@@ -151,7 +150,7 @@ playbook would need to move to a cluster (comment on
 
 ## Notes on the local kinds
 
-The table describes CLI v6.4.1, the version CI pins. Later CLIs differ
+The table describes CLI v6.4.1. Later CLIs differ
 where the last column says so (cli README at v9.26.0).
 
 | Kind | Locally (CLI v6.4.1) | Later CLIs |

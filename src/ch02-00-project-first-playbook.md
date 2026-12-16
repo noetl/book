@@ -16,8 +16,8 @@ and the playbook schema, fetched at a **pinned commit** of the server
 repository so that the data never changes. That lets the book's CI run
 this exact playbook on every change and compare its result.
 
-Everything here runs on the **local runtime**. The outputs below are
-from CLI v9.26.0, and the text says where CLI v6.4.1 differs. It uses
+Everything here runs on the **local runtime**. The `--json` result below
+is from CLI v9.26.0, and the text says where CLI v6.4.1 differs. It uses
 only kinds the local runtime supports: `duckdb`, `rhai` and `http`.
 
 ## The playbook

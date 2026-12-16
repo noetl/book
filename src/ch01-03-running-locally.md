@@ -61,7 +61,7 @@ file for the CLI version it runs.)
 |---|---|
 | `status` | `ok` if the run finished |
 | `executed_steps` | the steps that ran, in the order they first ran |
-| `step_results` | each step's result, as text (from v9.24.0, a `shell` or `duckdb` result is a JSON object written as text) |
+| `step_results` | each step's result, as text (from v9.24.0, a `shell` result or a `duckdb` `SELECT` result is a JSON object written as text) |
 | `final_result` | the result of the last step that ran |
 
 Passing a value in for one run:

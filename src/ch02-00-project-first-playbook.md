@@ -16,7 +16,8 @@ and the playbook schema, fetched at a **pinned commit** of the server
 repository so that the data never changes. That lets the book's CI run
 this exact playbook on every change and compare its result.
 
-Everything here runs on the **local runtime** of CLI v6.4.1. It uses
+Everything here runs on the **local runtime**. The `--json` result below
+is from CLI v9.26.0, and the text says where CLI v6.4.1 differs. It uses
 only kinds the local runtime supports: `duckdb`, `rhai` and `http`.
 
 ## The playbook
@@ -31,7 +32,15 @@ Run it:
 $ noetl run examples/ch02/fetch-transform-store/playbook.yaml -r local --json
 ```
 
-Its `final_result` is the CSV read back by `check`:
+Its `final_result` is the CSV read back by `check`, as CLI v9.26.0
+returns it:
+
+```json
+{{#include ../examples/ch02/fetch-transform-store/expected.v9.26.0.txt}}
+```
+
+From v9.24.0 a `duckdb` `SELECT` returns `{columns, rows, row_count}`.
+On CLI v6.4.1 the same result is the rows as an array:
 
 ```json
 {{#include ../examples/ch02/fetch-transform-store/expected.txt}}
@@ -56,7 +65,8 @@ replaced before the script runs, so the script the engine sees is
 `["dsl-manifest.json", "playbook.schema.json"][0]`.
 
 **`fetch`** is an `http` step. Its result is a JSON object with the
-response's `status` and `body`.
+response's `status` and `body` (from v9.24.0 also `status_code`,
+`headers` and `data`).
 
 **`load`** inserts one row. The values go in as bound **parameters**
 (`?` in the SQL, `params:` in the step), never pasted into the SQL

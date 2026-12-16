@@ -40,17 +40,28 @@ With `--json`, the CLI prints one JSON object on standard output and
 nothing else there:
 
 ```json
+{{#include ../examples/ch01/hello/expected.v9.26.0.json}}
+```
+
+This is the output of CLI v9.26.0. The `start` step's result is the
+`shell` result shape introduced in v9.24.0: a JSON object with
+`exit_code`, `stdout` and `stderr`, written as text. On CLI v6.4.1,
+`start`'s result is
+the plain text `hello world` instead:
+
+```json
 {{#include ../examples/ch01/hello/expected.json}}
 ```
 
-(The book's CI runs exactly this command and compares this output,
-minus the run's timestamps, duration and file path.)
+(The book's CI runs exactly this command and compares the output,
+minus the run's timestamps, duration and file path, with the expected
+file for the CLI version it runs.)
 
 | Field | Meaning |
 |---|---|
 | `status` | `ok` if the run finished |
 | `executed_steps` | the steps that ran, in the order they first ran |
-| `step_results` | each step's result, as text |
+| `step_results` | each step's result, as text (from v9.24.0, a `shell` result or a `duckdb` `SELECT` result is a JSON object written as text) |
 | `final_result` | the result of the last step that ran |
 
 Passing a value in for one run:
@@ -75,12 +86,14 @@ $ noetl buffer cat <execution_id>
 Each run gets a directory under `$NOETL_LOCAL_DIR` (default
 `~/.noetl/local`), holding `events.feather` (Apache Arrow) and
 `metadata.json`. `noetl buffer cat` prints the events as JSON lines.
-For the hello playbook on CLI v6.4.1 it printed four events, shown
-here trimmed to their key fields. Ids and times differ per run:
+For the hello playbook on CLI v9.26.0 it printed four events, shown
+here trimmed to their key fields. Ids and times differ per run.
+On CLI v6.4.1 the `start` event's `result.data` is the text
+`"hello world"` instead of the `shell` result object:
 
 ```json
 {"event_type":"playbook.started","status":"RUNNING","step":""}
-{"event_type":"step.exit","status":"COMPLETED","step":"start","result":{"data":"hello world"}}
+{"event_type":"step.exit","status":"COMPLETED","step":"start","result":{"data":{"exit_code":0,"stderr":"","stdout":"hello world\n"}}}
 {"event_type":"step.exit","status":"COMPLETED","step":"done","result":{"data":42}}
 {"event_type":"playbook.completed","status":"COMPLETED","step":"","result":{"duration_seconds":0.318}}
 ```

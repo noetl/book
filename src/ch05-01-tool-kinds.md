@@ -133,6 +133,9 @@ CLI v9.26.0, where the `shell` result is `{exit_code, stdout, stderr}`
 {{#include ../examples/ch05/shell-command-local/expected.v9.26.0.json}}
 ```
 
+The text `this never runs locally` is what the command prints now that
+`command:` runs; it was written when the step ran nothing at v6.4.1.
+
 So at CLI v6.4.1 there is no `shell` step that runs on both runtimes,
 and for examples that must run in both places this book uses `rhai`,
 whose `code:` field is the same on both sides. From v6.4.7 a `shell`

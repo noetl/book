@@ -1,0 +1,11 @@
+{
+  "executed_steps": [
+    "start"
+  ],
+  "final_result": "{\"columns\":[\"city\",\"letters\"],\"row_count\":3,\"rows\":[{\"city\":\"Lisbon\",\"letters\":6},{\"city\":\"Oslo\",\"letters\":4},{\"city\":\"Quito\",\"letters\":5}]}",
+  "playbook_name": "iterate_sql",
+  "status": "ok",
+  "step_results": {
+    "start": "{\"columns\":[\"city\",\"letters\"],\"row_count\":3,\"rows\":[{\"city\":\"Lisbon\",\"letters\":6},{\"city\":\"Oslo\",\"letters\":4},{\"city\":\"Quito\",\"letters\":5}]}"
+  }
+}

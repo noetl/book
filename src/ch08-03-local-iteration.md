@@ -18,8 +18,11 @@ v9.26.0, "One playbook language"). `loop.spec.mode: parallel` runs
 sequentially, with a warning, and `loop.spec.mode: cursor` is refused at
 load time because it needs the distributed runtime. On v9.26.0,
 `examples/ch08/loop-runs-once` returns `["x","x","x"]` for its three
-items instead of `"x"`. The book's CI still runs the pinned CLI v6.4.1,
-so the example still checks the v6.4.1 behavior.
+items instead of `"x"`:
+
+```json
+{{#include ../examples/ch08/loop-runs-once/expected.v9.26.0.json}}
+```
 ```
 
 The reference page `docs/reference/rust_local_execution.md` in
@@ -27,8 +30,8 @@ The reference page `docs/reference/rust_local_execution.md` in
 mode must preserve)". That is a requirement, and at v6.4.1 the code
 does not meet it.
 
-Three ways to iterate locally work on CLI v6.4.1 (CI) and on v9.26.0. All three
-are CI examples, checked on v6.4.1. Later CLIs change some details:
+Three ways to iterate locally work on CLI v6.4.1 and on v9.26.0. All three
+are CI examples. Later CLIs change some details:
 
 - Step `vars:`, which the back-edge uses, is deprecated from v6.4.6 and
   still applied through 9.x, with a warning; `--strict` refuses it.
@@ -56,6 +59,13 @@ When the work is "do this to every item", let one query do it:
 
 ```json
 {{#include ../examples/ch08/iterate-sql/expected.json}}
+```
+
+On CLI v9.26.0 the same query returns the `{columns, rows, row_count}`
+shape:
+
+```json
+{{#include ../examples/ch08/iterate-sql/expected.v9.26.0.json}}
 ```
 
 This is usually the best choice: one step, no orchestration per item,

@@ -1,4 +1,4 @@
-# Chapter 6.2 (local, CLI 6.4.1): a false step `when` ends the branch locally. On a server, `a` is skipped and its `next` (b) is still followed.
+# Chapter 6.2 (local, CLI 6.4.1): a false step `when` ends the branch locally at CLI 6.4.1 (from v9.0.0 its `next` is followed). On a server, `a` is skipped and its `next` (b) is still followed.
 apiVersion: noetl.io/v2
 kind: Playbook
 metadata:

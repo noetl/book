@@ -27,8 +27,9 @@ prompt.prompt = "On the local runtime (CLI v6.4.1), a step has `next: [a, b]`. W
 prompt.distractors = ["`a` and `b`.", "`a` only.", "The run fails to parse."]
 answer.answer = "Nothing: the bare-name forms are ignored locally and the run ends `ok`."
 context = """
-Locally only target lists and routers are implemented. CI asserts this
-(`examples/ch06/next-names-ignored-local`).
+At CLI v6.4.1 only target lists and routers are implemented locally
+(`examples/ch06/next-names-ignored-local`). From v6.4.6 the local
+runtime routes the bare-name forms too, so `a` and `b` run.
 """
 id = "2d031a66-6c9d-442e-8e8d-8c0c2befe8ef"
 

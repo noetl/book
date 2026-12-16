@@ -1,6 +1,6 @@
 {
-  "cli_version": "6.4.1",
-  "source": "the `Tool` enum in noetl/cli executor/src/playbook.rs plus the `noop` pass-through in src/playbook_runner.rs (`NOOP_KINDS`); any other kind is refused before the first step runs (`reject_unsupported_kinds`)",
+  "cli_version": "9.26.0",
+  "source": "`RuntimeCapabilities::local()` in noetl/cli executor/src/playbook.rs, the list the local runtime executes; any other kind is refused before the first step runs (`dsl::load_local`, which decodes each tool in src/dsl/mod.rs)",
   "kinds": [
     "agent",
     "auth",
@@ -9,17 +9,26 @@
     "mcp",
     "noop",
     "playbook",
+    "postgres",
     "provider",
+    "python",
     "rhai",
     "shell",
-    "sink"
+    "sink",
+    "subscription",
+    "wasm"
   ],
   "evidence": {
     "rhai": "examples/ch04/anatomy (runs)",
     "shell": "examples/ch01/hello (runs, `cmds:`)",
     "noop": "examples/ch04/step-order (runs)",
-    "python": "examples/ch08/python-refused (refused)",
-    "postgres": "examples/ch08/postgres-refused (refused)",
-    "workbook": "examples/ch08/workbook-refused (refused)"
-  }
+    "python": "CI (v6.4.1): examples/ch08/python-refused (refused); local from CLI v9.25.0 (cli#190; `RuntimeCapabilities::local()`)",
+    "postgres": "CI (v6.4.1): examples/ch08/postgres-refused (refused); local from CLI v9.3.0 (cli#146; `RuntimeCapabilities::local()`)",
+    "workbook": "CI (v6.4.1): examples/ch08/workbook-refused (refused); from CLI v9.0.0, a step's single `tool: {kind: workbook}` reference (not an item in a tool list) is replaced by the tool of the `workbook:` action it names before the local kind check (`dsl::load_local`); it then runs if that tool's kind is local (src/dsl/mod.rs)"
+  },
+  "note": "A `kind: workbook` reference is not a kind of its own: from CLI v9.0.0, a step's single `tool: {kind: workbook}` reference (not an item in a tool list) is replaced by the tool of the `workbook:` action it names before that check; it then runs if that tool's kind is local, so it is shown as resolved.",
+  "ci_cli_version": "6.4.1",
+  "resolved": [
+    "workbook"
+  ]
 }

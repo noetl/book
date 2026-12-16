@@ -13,7 +13,9 @@ Every `tool.kind` the server's tool-kind manifest lists, whether the server admi
 
 The *Status* column says whether the server admits the kind in a playbook: **live** (19 kinds) means it is admitted with no flag set; **gated** (2) means it is refused unless the server flag in the *Gate* column is on; **retired** (6) means it is always refused, with no override (see [Retired kinds](#retired-kinds)). Whether a given worker can execute an admitted kind is a separate question (see the note below). An empty profile cell means the resource model has not profiled that kind.
 
-The **Accepted locally** column is not from the server: it is the local runtime's kind list at NoETL CLI **v6.4.1** (the `Tool` enum in noetl/cli executor/src/playbook.rs plus the `noop` pass-through in src/playbook_runner.rs (`NOOP_KINDS`); any other kind is refused before the first step runs (`reject_unsupported_kinds`)). Chapter 8 covers the local runtime.
+The **Accepted locally** column is not from the server: it is the local runtime's kind list at NoETL CLI **v9.26.0** (`RuntimeCapabilities::local()` in noetl/cli executor/src/playbook.rs, the list the local runtime executes; any other kind is refused before the first step runs (`dsl::load_local`, which decodes each tool in src/dsl/mod.rs)). A `kind: workbook` reference is not a kind of its own: from CLI v9.0.0, a step's single `tool: {kind: workbook}` reference (not an item in a tool list) is replaced by the tool of the `workbook:` action it names before that check; it then runs if that tool's kind is local, so it is shown as resolved. Chapter 8 covers the local runtime.
+
+The *Local CI evidence* column comes from the book's CI, which runs the pinned CLI **v6.4.1** (`examples/NOETL_CLI_VERSION`); where a cell names a later CLI, that is the version from which the kind runs locally (for `workbook`, from which a reference is resolved).
 
 > enabled_tool_kinds is the default admission/advertised set: live kinds whose feature gate (if any) is on; retired kinds are excluded and always refused at registration. Execution decoding still accepts retired variants. Which kinds a live worker can execute is reported by workers (RFC dsl-knowledge-base Phase 3) and is not known to this process.
 
@@ -35,19 +37,19 @@ The **Accepted locally** column is not from the server: it is the local runtime'
 | [`noop`](#kind-noop) | live |  | yes | examples/ch04/step-order (runs) | in-process | briefly; it still pays the per-step orchestration cost |  |
 | [`playbook`](#kind-playbook) | live |  | yes |  | remote: POST /api/execute starts a separate child execution on whatever pool its steps target | only for the start request by default (async: returns {status, execution_id}); with return_result: true or return_step the parent's slot is held, polling every 2 s, until the child finishes | 30 s (DEFAULT) |
 | [`playbooks`](#kind-playbooks) | **retired** (refused) |  | no |  |  |  |  |
-| [`postgres`](#kind-postgres) | live |  | no | examples/ch08/postgres-refused (refused) | in-process (deadpool-postgres, a pool per connection string) | whole query | none (DEFAULT) |
-| [`python`](#kind-python) | live |  | no | examples/ch08/python-refused (refused) | subprocess | whole run | none (DEFAULT) |
+| [`postgres`](#kind-postgres) | live |  | yes | CI (v6.4.1): examples/ch08/postgres-refused (refused); local from CLI v9.3.0 (cli#146; `RuntimeCapabilities::local()`) | in-process (deadpool-postgres, a pool per connection string) | whole query | none (DEFAULT) |
+| [`python`](#kind-python) | live |  | yes | CI (v6.4.1): examples/ch08/python-refused (refused); local from CLI v9.25.0 (cli#190; `RuntimeCapabilities::local()`) | subprocess | whole run | none (DEFAULT) |
 | [`rhai`](#kind-rhai) | live |  | yes | examples/ch04/anatomy (runs) | in-process (spawn_blocking) | whole script | none (DEFAULT) |
 | [`script`](#kind-script) | live |  | no |  | remote Kubernetes Job, polled inline every 2 s | until the Job finishes | 600 s (DEFAULT) |
 | [`secrets`](#kind-secrets) | **retired** (refused) |  | no |  |  |  |  |
 | [`shell`](#kind-shell) | live |  | yes | examples/ch01/hello (runs, `cmds:`) | subprocess | whole run | none (DEFAULT) |
 | [`snowflake`](#kind-snowflake) | live |  | no |  | remote REST | whole statement | 60 s (DEFAULT) |
 | [`snowflake_transfer`](#kind-snowflake_transfer) | **retired** (refused) |  | no |  |  |  |  |
-| [`subscription`](#kind-subscription) | live |  | no |  | in-process bounded drain (nats / pubsub / kafka / timer) | one bounded drain | 1000 ms (DEFAULT) |
+| [`subscription`](#kind-subscription) | live |  | yes |  | in-process bounded drain (nats / pubsub / kafka / timer) | one bounded drain | 1000 ms (DEFAULT) |
 | [`task_sequence`](#kind-task_sequence) | live |  | no |  | in-process; runs its sub-tasks in order through a fresh default registry (so no worker mcp override and no agent) | all sub-tasks | none (DEFAULT) |
 | [`transfer`](#kind-transfer) | live |  | no |  | in-process (snowflake / postgres / http / duckdb) | whole transfer | none (DEFAULT) |
-| [`wasm`](#kind-wasm) | live |  | no |  | in-process (wasmtime); one module runs at a time per worker process (the dispatcher sits behind a mutex) | whole invocation, plus any wait for the per-process wasm lock | 30000 ms (DEFAULT), `NOETL_WASM_TIMEOUT_MS` |
-| [`workbook`](#kind-workbook) | live |  | no | examples/ch08/workbook-refused (refused) |  |  |  |
+| [`wasm`](#kind-wasm) | live |  | yes |  | in-process (wasmtime); one module runs at a time per worker process (the dispatcher sits behind a mutex) | whole invocation, plus any wait for the per-process wasm lock | 30000 ms (DEFAULT), `NOETL_WASM_TIMEOUT_MS` |
+| [`workbook`](#kind-workbook) | live |  | resolved | CI (v6.4.1): examples/ch08/workbook-refused (refused); from CLI v9.0.0, a step's single `tool: {kind: workbook}` reference (not an item in a tool list) is replaced by the tool of the `workbook:` action it names before the local kind check (`dsl::load_local`); it then runs if that tool's kind is local (src/dsl/mod.rs) |  |  |  |
 
 Kinds the local runtime accepts that the server's parser does not: `auth`, `provider`, `sink`.
 
@@ -90,7 +92,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Limit: env: NOETL_AGENT_TOOL_TIMEOUT_SECS; label: DEFAULT; source: noetl/worker@v7.0.5 src/executor/agent_host.rs:51, 97; unit: s per playbook-bound child; value: 180
 - NOT_YET_MEASURED: a hosted LLM (OpenAI / Anthropic) call inside a real playbook step: **** (, ; source: )
 - MEASURED: candidate small language model, unoptimised local serving, 2 generations per turn: **p50 9.2 s / p95 13.1 s per turn** (local, ; source: noetl/travel wiki Travel-SLM-Journey)
-- Local runtime: accepted by the parser (Chapter 8 covers what it does there).
+- Local runtime: runs (CLI v9.26.0; Chapter 8 covers what it does there).
 
 ### kind-artifact
 
@@ -113,7 +115,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Memory class: runs inside the worker process: a large query spends the pod's memory limit
 - Aliases: `ducklake`
 - Timeout (DEFAULT): none. none *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/duckdb.rs:360*
-- Local runtime: accepted by the parser (Chapter 8 covers what it does there).
+- Local runtime: runs (CLI v9.26.0; Chapter 8 covers what it does there).
 
 ### kind-ducklake
 
@@ -142,7 +144,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Memory class: the response body is held in memory
 - Timeout (DEFAULT): 30 s. client default; per-request timeout_seconds overrides it *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/http.rs:81, 168-169, 233-234*
 - Limit: label: DEFAULT; meaning: none: the body is read in full; source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/http.rs:250-260; value: none; what: response body cap
-- Local runtime: accepted by the parser (Chapter 8 covers what it does there).
+- Local runtime: runs (CLI v9.26.0; Chapter 8 covers what it does there).
 
 ### kind-iterator
 
@@ -160,7 +162,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Execution: remote JSON-RPC over HTTP
 - Holds slot: whole call
 - Timeout (DEFAULT): 60 s, env `NOETL_MCP_REQUEST_TIMEOUT_SECONDS`. used when the step sets no timeout; clamped to NOETL_WORKER_COMMAND_TIMEOUT_SECONDS (default 180 s, read only here) *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/mcp.rs:78-82, 782-810*
-- Local runtime: accepted by the parser (Chapter 8 covers what it does there).
+- Local runtime: runs (CLI v9.26.0; Chapter 8 covers what it does there).
 
 ### kind-nats
 
@@ -172,7 +174,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 
 - Execution: in-process
 - Holds slot: briefly; it still pays the per-step orchestration cost
-- Local runtime: accepted by the parser (Chapter 8 covers what it does there).
+- Local runtime: runs (CLI v9.26.0; Chapter 8 covers what it does there).
 
 ### kind-playbook
 
@@ -186,7 +188,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - MEASURED: orchestration cost of one kind: playbook hop, regardless of the work inside it: **~9 s** (prod, 2026-08-24; source: noetl/travel wiki playbook-itinerary-planner (#286); noetl/ai-meta wiki Sessions-Log 2026-08-24)
 - MEASURED: child-playbook hop vs the same work inline (Firestore read: 369 ms of work took 11.4 s as a child; Places: 663 ms of work took 1.5 s inline): **~10-15 s per hop** (prod, 2026-08; source: noetl/travel wiki playbook-itinerary-planner#latency)
 - MEASURED: paired A/B: provider children inlined into the planner as python (4 places turns each): **median 34.7 s -> 19.4 s (-44%)** (prod, 2026-06-29; source: noetl/ai-meta wiki Sessions-Log 2026-06-29)
-- Local runtime: accepted by the parser (Chapter 8 covers what it does there).
+- Local runtime: runs (CLI v9.26.0; Chapter 8 covers what it does there).
 
 ### kind-playbooks
 
@@ -202,6 +204,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Execution: in-process (deadpool-postgres, a pool per connection string)
 - Holds slot: whole query
 - Timeout (DEFAULT): none. none set by the tool *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/postgres.rs:202-224*
+- Local runtime: runs (CLI v9.26.0; Chapter 8 covers what it does there).
 
 ### kind-python
 
@@ -214,6 +217,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Limit: label: DEFAULT; source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/python.rs:23; unit: s; value: 30; what: remote script-source loader
 - MEASURED: test/simple_python playbook end to end on idle kind: **0.66 s warm / 1.20 s cold** (kind, 2026-05; source: noetl/ai-meta handoffs/archive/2026-05-23-gke-provision-validation/round-01-prompt.md)
 - MEASURED: provider dispatch moved from a kind: playbook child to inline python (HotelBeds hotels): **9.3 s -> 3.0 s** (prod, 2026-08-24; source: noetl/travel wiki playbook-itinerary-planner (#286); noetl/ai-meta wiki Sessions-Log 2026-08-24)
+- Local runtime: runs (CLI v9.26.0; Chapter 8 covers what it does there).
 
 ### kind-rhai
 
@@ -222,7 +226,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Execution: in-process (spawn_blocking)
 - Holds slot: whole script
 - Timeout (DEFAULT): none. none, and no operation limits are set *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/rhai.rs:45, 66-71*
-- Local runtime: accepted by the parser (Chapter 8 covers what it does there).
+- Local runtime: runs (CLI v9.26.0; Chapter 8 covers what it does there).
 
 ### kind-script
 
@@ -246,7 +250,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Execution: subprocess
 - Holds slot: whole run
 - Timeout (DEFAULT): none. none unless the step sets timeout_seconds *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/shell.rs:244-255, 355-357, 384*
-- Local runtime: accepted by the parser (Chapter 8 covers what it does there).
+- Local runtime: runs (CLI v9.26.0; Chapter 8 covers what it does there).
 
 ### kind-snowflake
 
@@ -270,6 +274,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Execution: in-process bounded drain (nats / pubsub / kafka / timer)
 - Holds slot: one bounded drain
 - Timeout (DEFAULT): 1000 ms. timeout_ms default (1000 ms; Pub/Sub backend 5000 ms), cap 5000; batch default 100, cap 1000 *Source: noetl/tools@v6.1.3 (pinned by noetl/worker v7.0.5) src/tools/source/mod.rs:59-86, 89-93, 337-339*
+- Local runtime: runs (CLI v9.26.0; Chapter 8 covers what it does there).
 
 ### kind-task_sequence
 
@@ -299,14 +304,17 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 - Limit: env: NOETL_WASM_FUEL; label: DEFAULT; source: noetl/worker@v7.0.5 src/plugin.rs:41, 131; unit: fuel units; value: 10000000000
 - Limit: env: NOETL_WASM_MAX_MEMORY_MB; label: DEFAULT; source: noetl/worker@v7.0.5 src/plugin.rs:47, 138-143; unit: MiB linear memory; value: 1024
 - MEASURED: first dispatch of a ~1.6 MB module on a fresh pod (Cranelift compile ~99%, fetch ~1%); later hops hit the digest cache, and the drive pool pre-compiles at boot behind /readyz: **~1.5 s once** (kind (fresh system-pool pod), 2026-06; source: noetl/worker wiki deployment-specification (boot warmup))
+- Local runtime: runs (CLI v9.26.0; Chapter 8 covers what it does there).
 
 ### kind-workbook
 
 `kind: workbook`
 
+- Local runtime: not a kind of its own; from CLI v9.0.0, a step's single `tool: {kind: workbook}` reference (not an item in a tool list) is replaced by the tool of the `workbook:` action it names before the local kind check (`dsl::load_local`); it then runs if that tool's kind is local (Chapter 8).
+
 ## Same kind, different fields
 
-A kind both runtimes accept can still take different fields. At these versions `shell` reads `command:` on a worker and `cmds:` locally, and each ignores or rejects the other's field ([Ch. 5.1](ch05-01-tool-kinds.md#local-kinds-and-fields-that-differ)). A tool list (`task_sequence`) cannot be parsed locally at all ([Ch. 5.2](ch05-02-ordered-tool-list.md)).
+A kind both runtimes accept can still take different fields. At CLI v6.4.1, the version the book's CI pins, `shell` reads `command:` on a worker and `cmds:` locally, and each ignores or rejects the other's field ([Ch. 5.1](ch05-01-tool-kinds.md#local-kinds-and-fields-that-differ)), and a tool list (`task_sequence`) cannot be parsed locally at all ([Ch. 5.2](ch05-02-ordered-tool-list.md)). Later CLIs differ: from v6.4.7 the local runtime also runs `command:`, and from v9.0.0 it runs a tool list in order.
 
 ## Check your understanding
 

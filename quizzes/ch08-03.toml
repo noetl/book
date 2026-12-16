@@ -7,17 +7,17 @@ prompt.distractors = [
   "A `shell` step per row.",
 ]
 answer.answer = "One `duckdb` step with set-based SQL over all the rows."
-context = "`loop:` runs once locally; a back-edge pays a full step per pass. SQL lets the database iterate."
+context = "At CLI v6.4.1 `loop:` runs once locally (from v9.0.0 it runs the step's tool once per row, sequentially); a back-edge pays a full step per pass. SQL lets the database iterate."
 id = "d316d154-8e7c-42ce-bc21-b10b55dfbb62"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = "A step with `loop: {in: '{{ workload.items }}', iterator: x}` runs locally. What happens?"
+prompt.prompt = "On CLI v6.4.1, a step with `loop: {in: '{{ workload.items }}', iterator: x}` runs locally. What happens?"
 prompt.distractors = [
   "It runs once per item.",
   "The run is refused: `loop` is not supported.",
   "It runs once per item, but sequentially only.",
 ]
 answer.answer = "It runs once, as if `loop:` were not there, and the run ends `ok`."
-context = "`Step.loop_config` has no reader in CLI v6.4.1 (`examples/ch08/loop-runs-once`)."
+context = "`Step.loop_config` has no reader in CLI v6.4.1 (`examples/ch08/loop-runs-once`). From v9.0.0 the step runs once per item, one at a time (a parallel loop runs sequentially)."
 id = "05044b90-335d-4e91-ae6c-2cbb18bd6474"

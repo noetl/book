@@ -9,8 +9,9 @@ prompt.distractors = [
 answer.answer = "The step named `start`, wherever it is in the list."
 context = """
 The server's validator requires a step named `start` and the orchestrator
-begins there. The local runtime is the exception: it starts at the first step
-in the list (example `ch04/step-order`).
+begins there. The local runtime was the exception at CLI v6.4.1: it started at the
+first step in the list (example `ch04/step-order`). From v9.0.0 it starts
+at `start` too.
 """
 id = "1662ad5e-9526-4516-a048-ed4e3f5bb41b"
 

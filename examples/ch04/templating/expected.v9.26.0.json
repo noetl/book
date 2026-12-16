@@ -1,0 +1,11 @@
+{
+  "executed_steps": [
+    "start"
+  ],
+  "final_result": "{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"a=book b={{workload.who}} c=BOOK d=[{{ workload.missing }}]\\n\"}",
+  "playbook_name": "templating_local",
+  "status": "ok",
+  "step_results": {
+    "start": "{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"a=book b={{workload.who}} c=BOOK d=[{{ workload.missing }}]\\n\"}"
+  }
+}

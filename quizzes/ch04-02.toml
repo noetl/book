@@ -41,10 +41,12 @@ prompt.distractors = [
   "Step `set:`.",
   "Top-level `vars:`.",
 ]
-answer.answer = "None of them; each runtime honours a different one."
+answer.answer = "Step `set:`, from CLI v9.0.0; at CLI v6.4.1, none of them."
 context = """
 At server v4.10.1 and CLI v6.4.1, the server honours `set:` and the local
-runtime honours step `vars:`. Neither reads top-level `vars:`. Write for one
+runtime honours step `vars:`. Neither reads top-level `vars:`. From CLI
+v9.0.0 the local runtime honours step `set:` as well, so `set:` then
+works on both. Write for one
 runtime, or keep values in `workload`, which both read.
 """
 id = "e8c6a52b-1d96-49ef-9e17-67d6e8b0d826"

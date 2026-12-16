@@ -1,0 +1,13 @@
+{
+  "executed_steps": [
+    "start",
+    "report"
+  ],
+  "final_result": "{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"workload=book step_vars=42 top_vars={{ vars.colour }} set=on ctx_set=on\\n\"}",
+  "playbook_name": "variables_local",
+  "status": "ok",
+  "step_results": {
+    "report": "{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"workload=book step_vars=42 top_vars={{ vars.colour }} set=on ctx_set=on\\n\"}",
+    "start": "42"
+  }
+}

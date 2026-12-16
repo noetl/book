@@ -31,9 +31,9 @@ NOETL="${NOETL:-noetl}"
 pass=0; fail=0; skip=0
 failed=()
 
-echo "noetl CLI: $("$NOETL" --version)  (pinned: $(cat "$ROOT/NOETL_CLI_VERSION" 2>/dev/null || echo '?'))"
-
 cli_ver="$("$NOETL" --version 2>/dev/null | awk '{print $NF}')"
+echo "noetl CLI: noetl $cli_ver  (pinned: $(cat "$ROOT/NOETL_CLI_VERSION" 2>/dev/null || echo '?'))"
+
 
 normalise() { jq -S 'del(.started_at, .completed_at, .duration_seconds, .playbook_path)'; }
 

@@ -17,8 +17,8 @@ then ran `noetl --version` and the Chapter 1 example. Results as of
 | PyPI | `pip install noetl` | **5.3.2** | yes |
 | Homebrew (macOS) | `brew tap noetl/tap`, `brew trust noetl/tap`, `brew install noetl` | **6.4.0** (built from source) | yes |
 
-The latest CLI release is **v6.4.1** (2026-11-15). The book's examples
-are tested against it. The table above was taken on 2026-11-14, at
+The latest CLI release is **v9.26.0** (2026-12-14). The book's examples
+are tested against the CLI pinned in `examples/NOETL_CLI_VERSION`. The table above was taken on 2026-11-14, at
 v6.4.0; the only change in v6.4.1 is the local `sink` fix
 ([8.2](ch08-02-local-kinds.md)).
 
@@ -64,8 +64,8 @@ you want NoETL inside a Python environment, for example to call
 
 ```admonish warning title="PyPI is behind"
 As of 2026-11-14 the newest PyPI release is **5.3.2**, uploaded
-2026-10-17. The CLI itself is at **6.4.1**. Behaviour in this book is
-checked against 6.4.1. Where you need a newer CLI, install it from APT
+2026-10-17. The CLI itself is at **9.26.0**. The book's CI checks the
+examples against the CLI pinned in `examples/NOETL_CLI_VERSION`. Where you need a newer CLI, install it from APT
 or Homebrew.
 ```
 

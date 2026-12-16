@@ -126,8 +126,11 @@ Run it on a cluster instead: noetl run … --runtime distributed
 runs neither. `python`, `postgres`, `workbook` and every other non-local
 kind are refused up front. CI checks `python`, `postgres` and `workbook`
 (`examples/ch08/python-refused`, `postgres-refused`, `workbook-refused`).
-Later CLIs run both: `postgres` is in the v9.21.0 list above, and `python`
-joined in v9.25.0. `workbook` is still refused at v9.26.0.
+Later CLIs run both: `postgres` from v9.3.0 (it is in the v9.21.0
+list above) and `python` from v9.25.0. A
+`kind: workbook` reference is not a kind of its own: from v9.0.0 it is
+replaced by the tool of the `workbook:` action it names before the run,
+so on v9.26.0 `examples/ch08/workbook-refused` runs and returns `1`.
 ```
 
 The check used to skip such steps with a note and still end the run
@@ -137,18 +140,21 @@ playbook would need to move to a cluster (comment on
 
 ## Notes on the local kinds
 
-| Kind | Locally |
-|---|---|
-| `rhai` | Runs the script in-process. The result is the last expression. `code:` is the same field as on a worker, so `rhai` is the most portable kind. |
-| `shell` | Runs `cmds:` (a string or a list). **`command:` is ignored**, and the step then runs nothing ([5.1](ch05-01-tool-kinds.md)). |
-| `http` | `method`, `url`, `headers`, `params`, `body`. The result is `{status, body}`. `credential: <alias>` reads the local credential store (`noetl credential set`). |
-| `duckdb` | `db:` (default `.noetl/state.duckdb` **next to the playbook**; relative paths resolve against the playbook's directory), `query:`, `params:` (bound `?` values). The result is the rows as JSON. |
-| `playbook` | Runs the child **in the same process**, resolving `path` relative to the parent. `input:` is passed to the child as workload. The step has **no result unless `return_result: true`**, the same opt-in as on a cluster. A path on another NoETL instance (`noetl://…`, `peer/<instance>/…`) is refused. |
-| `mcp` | Calls an MCP server at a URL. A `server: mcp/<path>` catalog reference is refused unless `NOETL_MCP_<SLUG>_ENDPOINT` or `NOETL_MCP_URL` supplies an endpoint. |
-| `agent` | Runs a model call loop. Credentials come from the local store. |
-| `sink` | Writes the result of the most recently completed step to a file, a DuckDB table or GCS (`format:` `json`, the default, `yaml` or `csv`). See below. |
-| `auth`, `provider` | Local-only. `auth` obtains a provider access token (`provider`, `scopes`); `provider` runs cloud-provider operations through the same tool a worker would use. |
-| `noop` | Does nothing, and the step is **not recorded** in `executed_steps`. |
+The table describes CLI v6.4.1, the version CI pins. Later CLIs differ
+where the last column says so (cli README at v9.26.0).
+
+| Kind | Locally (CLI v6.4.1) | Later CLIs |
+|---|---|---|
+| `rhai` | Runs the script in-process. The result is the last expression. `code:` is the same field as on a worker, so `rhai` is the most portable kind. | as at v6.4.1, for the keys and results this row names |
+| `shell` | Runs `cmds:` (a string or a list). **`command:` is ignored**, and the step then runs nothing ([5.1](ch05-01-tool-kinds.md)). | From v6.4.7 `command:` runs (one process per line up to v8.0.x); from v9.0.0 it runs as one process, and a multi-line command (or `cmds:` string) runs as one script, so a failing line no longer stops the step; add `set -e` or use a `cmds:` list. From v9.23.0 `cwd:`, `env:`, `timeout_seconds:`, `shell:` and `capture:` are honored. From v9.24.0 the result is `{exit_code, stdout, stderr}`. |
+| `http` | `method`, `url`, `headers`, `params`, `body`. The result is `{status, body}`. `credential: <alias>` reads the local credential store (`noetl credential set`). | From v9.22.1 a credential alias on the tool (`auth: {type: bearer\|api_key, credential: <alias>}`, and from v9.23.0 also `type: basic` and a bare `auth: <alias>`) also falls back to the playbook's root `keychain:`. From v9.23.0 `json:`, `form:`, `timeout_seconds:`, `response_type:` and `follow_redirects:` are honored. From v9.24.0 the result is `{status_code, headers, data, body}` plus `status`, and a non-2xx response fails the step. |
+| `duckdb` | `db:` (default `.noetl/state.duckdb` **next to the playbook**; relative paths resolve against the playbook's directory), `query:`, `params:` (bound `?` values). The result is the rows as JSON. | From v9.0.0, `command:` is the canonical SQL field and `query:` is its alias; setting both, or neither, is an error. From v9.24.0 the result is `{columns, rows, row_count}` for a `SELECT` or `WITH`, otherwise `{affected_rows}`. From v9.0.0 `db:` is a CLI-only spelling: it gives a `local_runtime` warning, and `--strict` refuses it; leaving the field out warns too. From v9.0.0, set `db_path:` (read by both runtimes) to avoid it; v6.4.1 ignores `db_path:`. |
+| `playbook` | Runs the child **in the same process**, resolving `path` relative to the parent. `input:` is passed to the child as workload. The step has **no result unless `return_result: true`**, the same opt-in as on a cluster. A path on another NoETL instance (`noetl://…`, `peer/<instance>/…`) is refused. | From v9.26.0, without `return_result: true` the step result is the async start payload `{status: "started", path, async: true}`, without the worker's `execution_id`; up to v9.25.0 it had no result. |
+| `mcp` | Calls an MCP server at a URL. A `server: mcp/<path>` catalog reference is refused unless `NOETL_MCP_<SLUG>_ENDPOINT` or `NOETL_MCP_URL` supplies an endpoint. | As at v6.4.1, for the keys and results this row names; from v9.22.1 an `auth:` alias also falls back to the root `keychain:`. |
+| `agent` | Runs a model call loop. Credentials come from the local store. | as at v6.4.1, for the keys and results this row names |
+| `sink` | Writes the result of the most recently completed step to a file, a DuckDB table or GCS (`format:` `json`, the default, `yaml` or `csv`). See below. | Same rule. Which step counts as the most recent changed: from v9.0.0 a `noop` step (and from v9.26.0 an async `kind: playbook` step) has a result. What gets written also changed: from v9.24.0 the sink writes the new `shell`, `http` and `duckdb` result shapes. |
+| `auth`, `provider` | Local-only. `auth` obtains a provider access token (`provider`, `scopes`); `provider` runs cloud-provider operations through the same tool a worker would use. | as at v6.4.1, for the keys and results this row names |
+| `noop` | Does nothing, and the step is **not recorded** in `executed_steps`. | From v9.0.0 `noop` returns `result:` (default `{status: "ok", message}`) and is recorded in `executed_steps`. |
 
 The sub-playbook case, run in CI (`examples/ch08/sub-playbook`):
 

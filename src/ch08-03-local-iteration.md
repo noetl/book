@@ -10,13 +10,33 @@
 warning. CI checks this: `examples/ch08/loop-runs-once`.
 ```
 
+```admonish note title="From CLI v9.0.0: a sequential `loop:` runs every item"
+From **v9.0.0** the local runtime runs a sequential `loop:` once per
+item, binding `<iterator>`, `iter.<iterator>`, `_index` and `_total`,
+and the step result is the list of iteration results (cli README at
+v9.26.0, "One playbook language"). `loop.spec.mode: parallel` runs
+sequentially, with a warning, and `loop.spec.mode: cursor` is refused at
+load time because it needs the distributed runtime. On v9.26.0,
+`examples/ch08/loop-runs-once` returns `["x","x","x"]` for its three
+items instead of `"x"`. The book's CI still runs the pinned CLI v6.4.1,
+so the example still checks the v6.4.1 behavior.
+```
+
 The reference page `docs/reference/rust_local_execution.md` in
 `noetl/docs` lists `step.loop` under "current DSL semantics (what local
 mode must preserve)". That is a requirement, and at v6.4.1 the code
 does not meet it.
 
-Three ways to iterate locally actually work. All three are CI
-examples.
+Three ways to iterate locally work on CLI v6.4.1 (CI) and on v9.26.0. All three
+are CI examples, checked on v6.4.1. Later CLIs change some details:
+
+- Step `vars:`, which the back-edge uses, is deprecated from v6.4.6 and
+  still applied through 9.x, with a warning; `--strict` refuses it.
+- From v9.0.0 the `db:` in the SQL example gives a `local_runtime`
+  warning, and `--strict` refuses it. From v9.0.0 use `db_path:`
+  instead; v6.4.1 does not read `db_path:`.
+- From v9.24.0 the `duckdb` result is `{columns, rows, row_count}`, so
+  the SQL example's output is that object instead of the rows array.
 
 ## 1. A back-edge with a `when` guard
 
@@ -63,7 +83,7 @@ transformations. Rhai has no default timeout and no operation limits
 | A per-item side effect (an HTTP call per item) | a back-edge |
 | Transform or aggregate a collection | set-based SQL |
 | A small in-memory computation | Rhai |
-| The same playbook must also run on a server | write `loop:` for the server and test it there. Locally it runs once. |
+| The same playbook must also run on a server | write `loop:` for the server. At CLI v6.4.1 it runs once locally; from v9.0.0 a sequential loop runs every item, a parallel loop runs sequentially (with a warning), and a cursor loop is refused at load time. |
 
 ## Check your understanding
 

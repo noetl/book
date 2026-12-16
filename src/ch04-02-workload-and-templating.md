@@ -5,8 +5,8 @@
 A playbook gets its inputs from `workload` and reads them, and other
 values, through **templates**: `{{ … }}` expressions inside strings.
 This section covers both. It also covers the most important
-portability fact in this chapter: **at CLI v6.4.1 the server and the
-local runtime do not share a variable model**. A playbook that passes values between
+portability fact in this chapter: **the server and the local runtime
+do not fully share a variable model**. A playbook that passes values between
 steps will behave differently on the two unless it is written for
 both.
 
@@ -106,8 +106,8 @@ in the grammar, and each runtime honours a different subset:
 | Mechanism | Server (v4.10.1) | Local (CLI v6.4.1) | Local (CLI v9.26.0) |
 |---|---|---|---|
 | top-level `vars:` | parsed; **nothing reads it** | not loaded | not loaded |
-| step `vars:` (extract from the result) | parsed; **nothing reads it** | **works**: sets `{{ vars.<key> }}` | **works**, deprecated from v6.4.6, with a warning; `--strict` refuses it |
-| step `set:` | **works**: values persisted as a `ctx.updated` event, read as `{{ <key> }}` or `{{ ctx.<key> }}` | parsed; **nothing reads it** | **works**, from v9.0.0, including on router arcs |
+| step `vars:` (extract from the result) | parsed; **nothing reads it** | **works**: sets `{{ vars.<key> }}` | **works**: deprecated from v6.4.6, applied through 9.x |
+| step `set:` | **works**: values persisted as a `ctx.updated` event, read as `{{ <key> }}` or `{{ ctx.<key> }}` | parsed; **nothing reads it** | **works**, from v9.0.0 |
 | a step's result | `{{ <step>.<field> }}`, `{{ output.<field> }}` | `{{ <step>.result }}` (the whole result as text) | `{{ <step>.result }}` (the whole result as text) |
 
 The server claims were checked by searching every reader of these

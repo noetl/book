@@ -94,15 +94,24 @@ It is the **only** iteration cap in the server, worker and tools code at these v
 and back-edges *between* steps have none
 ([Chapter 6](ch06-00-control-flow.md)).
 
-## Not on the local runtime
+## On the local runtime
 
-```admonish warning title="The local runtime cannot read a tool list"
+```admonish warning title="At CLI v6.4.1 the local runtime cannot read a tool list"
 At CLI v6.4.1 a step whose `tool:` is a list fails to parse, with
 `workflow[0].tool[0]: invalid type: map, expected variant identifier`,
-and nothing runs. CI checks this (`examples/ch05/pipeline-refused-local`).
-The example above is a distributed one: CI validates it against the
-schema but does not run it.
+and nothing runs (`examples/ch05/pipeline-refused-local`).
 ```
+
+From v9.0.0 the local runtime runs a tool list in order. On CLI v9.26.0
+the same playbook, `examples/ch05/pipeline-refused-local`, exits 0 and
+the step's result holds each tool's result by name:
+
+```json
+{{#include ../examples/ch05/pipeline-refused-local/expected.v9.26.0.json}}
+```
+
+The `pipeline` example at the top of this chapter is a distributed one:
+CI validates it against the schema but does not run it.
 
 ## Check your understanding
 

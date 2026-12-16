@@ -81,8 +81,8 @@ the old Python server, worker and tools, removed from `noetl/noetl` in
 2026-08 (523 files, `25bef859`). Each is now its own Rust repository.
 `kind: python` is still a supported tool. On a worker it runs your
 code in a `python3` subprocess (tools v4.6.0 `src/tools/python.rs`).
-What has no Python is the **local runtime**: CLI v6.4.1 refuses
-`kind: python` before any step runs.
+What has no Python is the **local runtime** at CLI v6.4.1: it refuses
+`kind: python` before any step runs. From v9.25.0 it runs `python`.
 ```
 
 A `python` step gets its tool `args` as a dict named `args`. It
@@ -109,25 +109,37 @@ accept them.
 Even a kind both runtimes accept can take **different fields**. The
 sharpest case is `shell`:
 
-| | Worker (tools v4.6.0) | Local (CLI v6.4.1) |
-|---|---|---|
-| Field | `command:` (one string) | `cmds:` (a string or a list) |
-| Written with the other runtime's field | `cmds:` alone fails: `command` is a required field of `ShellConfig` | `command:` is **ignored**: the step runs nothing |
+| | Worker (tools v4.6.0) | Local (CLI v6.4.1) | Local (CLI v9.26.0) |
+|---|---|---|---|
+| Field | `command:` (one string) | `cmds:` (a string or a list) | `cmds:` or `command:` |
+| Written with the other runtime's field | `cmds:` alone fails: `command` is a required field of `ShellConfig` | `command:` is **ignored**: the step runs nothing | `command:` runs (since v6.4.7) |
 
 ```yaml
 {{#include ../examples/ch05/shell-command-local/playbook.yaml}}
 ```
 
-Locally, this step runs nothing, is not even recorded as executed, and
-the run still ends `ok` (checked in CI):
+At CLI v6.4.1 this step runs nothing locally, is not even recorded as
+executed, and the run still ends `ok`:
 
 ```json
 {{#include ../examples/ch05/shell-command-local/expected.json}}
 ```
 
-So there is no `shell` step that runs on both runtimes. For examples
-that must run in both places, this book uses `rhai`, whose `code:`
-field is the same on both sides.
+From v6.4.7 the local runtime runs `command:`. This is the result on
+CLI v9.26.0, where the `shell` result is `{exit_code, stdout, stderr}`
+(from v9.24.0):
+
+```json
+{{#include ../examples/ch05/shell-command-local/expected.v9.26.0.json}}
+```
+
+The text `this never runs locally` is what the command prints now that
+`command:` runs; it was written when the step ran nothing at v6.4.1.
+
+So at CLI v6.4.1 there is no `shell` step that runs on both runtimes,
+and for examples that must run in both places this book uses `rhai`,
+whose `code:` field is the same on both sides. From v6.4.7 a `shell`
+step written with `command:` runs on both.
 
 ## Check your understanding
 

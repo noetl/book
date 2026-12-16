@@ -1,0 +1,11 @@
+{
+  "executed_steps": [
+    "start"
+  ],
+  "final_result": "{\"double\":42,\"fetch\":21,\"report\":{\"message\":\"noop\",\"status\":\"ok\"}}",
+  "playbook_name": "ordered_tools_local",
+  "status": "ok",
+  "step_results": {
+    "start": "{\"double\":42,\"fetch\":21,\"report\":{\"message\":\"noop\",\"status\":\"ok\"}}"
+  }
+}

@@ -10,8 +10,8 @@ what it receives on the same in-process runner by default), and the
 directions of this chapter against those three runtimes, one cell at a
 time, each checked in code at the version named.
 
-The local and daemon cells are checked at `noetl/cli` **v6.4.1** (the
-version the book's examples pin) and are unchanged in v6.4.5. The
+The local and daemon cells are checked at `noetl/cli` **v6.4.1** and are
+unchanged in v6.4.5. The
 distributed cells are checked at server **v3.165.5**, worker
 **v6.19.2** and noetl-tools **v4.7.3**, with the reference prod as
 recorded in `noetl/ops` at `7695b1b`.

@@ -5,14 +5,14 @@
 A playbook gets its inputs from `workload` and reads them, and other
 values, through **templates**: `{{ … }}` expressions inside strings.
 This section covers both. It also covers the most important
-portability fact in this chapter: **the server and the local runtime
-do not share a variable model**. A playbook that passes values between
+portability fact in this chapter: **at CLI v6.4.1 the server and the
+local runtime do not share a variable model**. A playbook that passes values between
 steps will behave differently on the two unless it is written for
 both.
 
 Server facts here were checked at **server v3.161.2** (commit
 `983e36e`) and worker v6.15.0. Local facts were checked at **CLI
-v6.4.1** and are asserted by CI examples.
+v6.4.1**, and the v9.26.0 results shown below were run on CLI v9.26.0.
 
 ## `workload`: inputs
 

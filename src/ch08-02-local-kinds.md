@@ -110,8 +110,9 @@ These releases changed what a local step can do and what it returns
 
 ## Everything else is refused, before anything runs
 
-At CLI v6.4.1, any other kind fails the whole run **before the first
-step**, with every offending step listed. This is the real output for a
+Any kind the local runtime cannot run fails the whole run **before the
+first step**, with every offending step listed. At CLI v6.4.1 that
+includes `python`, `postgres` and `workbook`. This is the real output for a
 `python` step (`examples/ch08/python-refused`):
 
 ```text
@@ -121,8 +122,8 @@ Local tool kinds: shell, http, playbook, duckdb, auth, sink, rhai, provider, age
 Run it on a cluster instead: noetl run … --runtime distributed
 ```
 
-From v9.25.0 the same `python` playbook runs locally and returns `1`;
-from v9.0.0 the `workbook` reference is resolved. On CLI v9.26.0
+From v9.25.0 the same `python` playbook runs locally and returns `1`.
+On CLI v9.26.0
 `examples/ch08/python-refused` gives:
 
 ```json
@@ -200,7 +201,7 @@ the server's playbook schema refuses this playbook; CI checks that too:
 {{#include ../examples/ch08/sink-last-result/expected.txt}}
 ```
 
-From v9.24.0 the file read back by the `duckdb` step comes back as
+From v9.24.0 the `duckdb` step that reads the file back returns
 `{columns, rows, row_count}`, and it still holds `eight`. On CLI
 v9.26.0:
 

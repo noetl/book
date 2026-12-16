@@ -53,7 +53,7 @@
   },
   "ch01-03-running-locally.md": {
     "landed": "2026-11-14 (#11)",
-    "verified": "CLI v6.4.1; v9.26.0 outputs shown on the page (examples/ch01/hello, run in CI at v9.26.0); install channels on clean runners 2026-11-14 (`install-paths.yml`); local python/postgres/loop note: CLI v9.21.0 and v9.26.0 executor/src/playbook.rs, README v8.0.1 vs v9.0.0 (sequential loop)"
+    "verified": "CLI v6.4.1 (`noetl run --help` runtime order and the v6.4.1 comparison outputs); v9.26.0 run output shown on the page (examples/ch01/hello/expected.v9.26.0.json, checked in CI); install channels on clean runners 2026-11-14 (`install-paths.yml`); local python/postgres/loop note: CLI v9.21.0 and v9.26.0 executor/src/playbook.rs, README v8.0.1 vs v9.0.0 (sequential loop)"
   },
   "ch02-00-project-first-playbook.md": {
     "landed": "2026-11-13 (#12)",

@@ -10,7 +10,7 @@
 warning. CI checks this: `examples/ch08/loop-runs-once`.
 ```
 
-```admonish note title="From CLI v9.0.0: a sequential `loop:` runs every item"
+```admonish note title="From CLI v9.0.0: a sequential loop runs every item"
 From **v9.0.0** the local runtime runs a sequential `loop:` once per
 item, binding `<iterator>`, `iter.<iterator>`, `_index` and `_total`,
 and the step result is the list of iteration results (cli README at
@@ -18,11 +18,11 @@ v9.26.0, "One playbook language"). `loop.spec.mode: parallel` runs
 sequentially, with a warning, and `loop.spec.mode: cursor` is refused at
 load time because it needs the distributed runtime. On v9.26.0,
 `examples/ch08/loop-runs-once` returns `["x","x","x"]` for its three
-items instead of `"x"`:
+items instead of `"x"`. Its result on CLI v9.26.0:
+```
 
 ```json
 {{#include ../examples/ch08/loop-runs-once/expected.v9.26.0.json}}
-```
 ```
 
 The reference page `docs/reference/rust_local_execution.md` in

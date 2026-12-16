@@ -10,7 +10,7 @@ Home of the NoETL-specific mdBook preprocessors planned in docs/BOOK-PLAN.md §4
 | `gen-appendices.py` | T-04: generates Appendices A–D from the server's DSL artifacts at the commit in `SERVER_SCHEMA_PIN` |
 | `SERVER_SCHEMA_PIN` | the noetl/server commit (and tag, date) the appendices are generated from |
 | `appendix-links.json` | which chapter teaches each DSL key (Appendix A's *Taught in* column) |
-| `local-kinds.json` | the local runtime's accepted kinds at the pinned CLI, with the source (Appendix B's *Accepted locally* column) |
+| `local-kinds.json` | the local runtime's accepted kinds at the CLI version in its `cli_version` field (may be newer than `examples/NOETL_CLI_VERSION`), with the source (Appendix B's *Accepted locally* column) |
 
 Regenerate the appendices (CI fails if the committed pages differ):
 

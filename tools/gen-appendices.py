@@ -258,7 +258,10 @@ def appendix_b(manifest, model, pin, links, local):
             "",
             "The **Accepted locally** column is not from the server: it is the local "
             f"runtime's kind list at NoETL CLI **v{local.get('cli_version', '?')}** "
-            f"({esc(local.get('source', ''))}). Chapter 8 covers the local runtime.",
+            f"({esc(local.get('source', ''))})." + (f" {esc(local['note'])}" if local.get("note") else "") + " Chapter 8 covers the local runtime.",
+            "",
+            "The *Local CI evidence* column comes from the book's CI, which runs the pinned CLI "
+            f"**v{local.get('ci_cli_version', local.get('cli_version', '?'))}** (`examples/NOETL_CLI_VERSION`); where a cell names a later CLI, that is the version from which the kind runs locally (for `workbook`, from which a reference is resolved).",
             "",
             f"> {esc(manifest.get('executable_note', ''))}",
         ],
@@ -282,9 +285,9 @@ def appendix_b(manifest, model, pin, links, local):
                 tos += f", {code(to['env'])}"
         else:
             tos = ""
-        loc = "yes" if name in local_set else "no"
         ev = esc(local.get("evidence", {}).get(name, ""))
-        L.append(f"| [`{name}`](#{anchor('kind-' + name)}) | {en_s} | {gate} | {loc} | {ev} | "
+        accepted = "yes" if name in local_set else ("resolved" if name in set(local.get("resolved", [])) else "no")
+        L.append(f"| [`{name}`](#{anchor('kind-' + name)}) | {en_s} | {gate} | {accepted} | {ev} | "
                  f"{esc(p.get('execution'))} | {esc(p.get('holds_slot'))} | {esc(tos)} |")
     extra_local = sorted(local_set - set(kinds) - set(prof))
     L.append("")
@@ -350,16 +353,19 @@ def appendix_b(manifest, model, pin, links, local):
         for m in p.get("measured", []) or []:
             L += [f"- {m.get('label', '')}: {esc(m.get('what'))}: **{esc(m.get('value'))}** "
                   f"({esc(m.get('environment'))}, {esc(m.get('date'))}; source: {esc(m.get('source'))})"]
+        if name in set(local.get("resolved", [])):
+            L += ["- Local runtime: not a kind of its own; from CLI v9.0.0, a step's single `tool: {kind: workbook}` reference (not an item in a tool list) is replaced by the tool of the `workbook:` action it names before the local kind check (`dsl::load_local`); it then runs if that tool's kind is local (Chapter 8)."]
         if name in local_set:
-            L += ["- Local runtime: accepted by the parser (Chapter 8 covers what it does there)."]
+            L += ["- Local runtime: runs (CLI v" + str(local.get("cli_version", "?")) + "; Chapter 8 covers what it does there)."]
         L.append("")
     L += ["## Same kind, different fields", "",
-          "A kind both runtimes accept can still take different fields. At these "
-          "versions `shell` reads `command:` on a worker and `cmds:` locally, and "
+          "A kind both runtimes accept can still take different fields. At CLI v6.4.1, "
+          "the version the book's CI pins, `shell` reads `command:` on a worker and `cmds:` locally, and "
           "each ignores or rejects the other's field "
-          "([Ch. 5.1](ch05-01-tool-kinds.md#local-kinds-and-fields-that-differ)). "
-          "A tool list (`task_sequence`) cannot be parsed locally at all "
-          "([Ch. 5.2](ch05-02-ordered-tool-list.md)).", "",
+          "([Ch. 5.1](ch05-01-tool-kinds.md#local-kinds-and-fields-that-differ)), and "
+          "a tool list (`task_sequence`) cannot be parsed locally at all "
+          "([Ch. 5.2](ch05-02-ordered-tool-list.md)). Later CLIs differ: from v6.4.7 the "
+          "local runtime also runs `command:`, and from v9.0.0 it runs a tool list in order.", "",
           "## Check your understanding", "", "{{#quiz ../quizzes/appendix-b.toml}}", ""]
     return L
 

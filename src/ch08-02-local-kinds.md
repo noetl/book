@@ -110,9 +110,10 @@ These releases changed what a local step can do and what it returns
 
 ## Everything else is refused, before anything runs
 
-Any other kind fails the whole run **before the first step**, with every
-offending step listed. This is the real output for a `python` step
-(`examples/ch08/python-refused`, checked in CI):
+Any kind the local runtime cannot run fails the whole run **before the
+first step**, with every offending step listed. At CLI v6.4.1 that
+includes `python`, `postgres` and `workbook`. This is the real output for a
+`python` step (`examples/ch08/python-refused`):
 
 ```text
 Error: Playbook 'py_local' uses tool kinds the local runtime cannot run:
@@ -121,16 +122,26 @@ Local tool kinds: shell, http, playbook, duckdb, auth, sink, rhai, provider, age
 Run it on a cluster instead: noetl run … --runtime distributed
 ```
 
+From v9.25.0 the same `python` playbook runs locally and returns `1`.
+On CLI v9.26.0
+`examples/ch08/python-refused` gives:
+
+```json
+{{#include ../examples/ch08/python-refused/expected.v9.26.0.json}}
+```
+
 ```admonish myth
 "The local runtime runs Python and Postgres steps." At CLI v6.4.1 it
 runs neither. `python`, `postgres`, `workbook` and every other non-local
-kind are refused up front. CI checks `python`, `postgres` and `workbook`
-(`examples/ch08/python-refused`, `postgres-refused`, `workbook-refused`).
+kind are refused up front (`examples/ch08/python-refused`,
+`postgres-refused`, `workbook-refused`).
 Later CLIs run both: `postgres` from v9.3.0 (it is in the v9.21.0
 list above) and `python` from v9.25.0. A
 `kind: workbook` reference is not a kind of its own: from v9.0.0 it is
 replaced by the tool of the `workbook:` action it names before the run,
 so on v9.26.0 `examples/ch08/workbook-refused` runs and returns `1`.
+`examples/ch08/postgres-refused` gets past the kind check on v9.26.0 and
+then fails because its credential alias `pg_main` is not set.
 ```
 
 The check used to skip such steps with a note and still end the run
@@ -179,7 +190,7 @@ step's result.
 This example has eight steps that each produce a result before the
 sink, then reads the file back. On v6.4.0 it printed a different word
 on different runs; on v6.4.1 it always prints `eight`
-(`examples/ch08/sink-last-result`, run in CI). `sink` is local-only, so
+(`examples/ch08/sink-last-result`). `sink` is local-only, so
 the server's playbook schema refuses this playbook; CI checks that too:
 
 ```yaml
@@ -188,6 +199,14 @@ the server's playbook schema refuses this playbook; CI checks that too:
 
 ```text
 {{#include ../examples/ch08/sink-last-result/expected.txt}}
+```
+
+From v9.24.0 the `duckdb` step that reads the file back returns
+`{columns, rows, row_count}`, and it still holds `eight`. On CLI
+v9.26.0:
+
+```text
+{{#include ../examples/ch08/sink-last-result/expected.v9.26.0.txt}}
 ```
 
 ## Check your understanding

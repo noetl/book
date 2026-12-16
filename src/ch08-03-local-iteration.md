@@ -18,7 +18,7 @@ v9.26.0, "One playbook language"). `loop.spec.mode: parallel` runs
 sequentially, with a warning, and `loop.spec.mode: cursor` is refused at
 load time because it needs the distributed runtime. On v9.26.0,
 `examples/ch08/loop-runs-once` returns `["x","x","x"]` for its three
-items instead of `"x"`. Its result on CLI v9.26.0:
+items instead of `"x"`. Its result on CLI v9.26.0 is shown below.
 ```
 
 ```json
@@ -56,6 +56,8 @@ When the work is "do this to every item", let one query do it:
 ```yaml
 {{#include ../examples/ch08/iterate-sql/playbook.yaml}}
 ```
+
+Its result on CLI v6.4.1:
 
 ```json
 {{#include ../examples/ch08/iterate-sql/expected.json}}

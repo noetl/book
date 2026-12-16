@@ -9,6 +9,10 @@
 #     expected.txt       the run's `final_result`, as text
 #     expected-error.txt a substring that must appear on stderr; the run must FAIL
 #   args (optional)      extra `noetl run` arguments, one per line (e.g. --set who=book)
+#   expected.v<V>.json / expected.v<V>.txt / expected.v<V>-error.txt
+#                        (optional) the expected output when the CLI is version <V>;
+#                        when the CLI's version has such a file, it is used instead
+#                        of the unversioned expected file(s)
 #
 # Normalisation: `noetl run <pb> -r local --json` prints one RunOutcome JSON
 # object on stdout. The fields that change on every run (started_at,
@@ -27,7 +31,9 @@ NOETL="${NOETL:-noetl}"
 pass=0; fail=0; skip=0
 failed=()
 
-echo "noetl CLI: $("$NOETL" --version)  (pinned: $(cat "$ROOT/NOETL_CLI_VERSION" 2>/dev/null || echo '?'))"
+cli_ver="$("$NOETL" --version 2>/dev/null | awk '{print $NF}')"
+echo "noetl CLI: noetl $cli_ver  (pinned: $(cat "$ROOT/NOETL_CLI_VERSION" 2>/dev/null || echo '?'))"
+
 
 normalise() { jq -S 'del(.started_at, .completed_at, .duration_seconds, .playbook_path)'; }
 
@@ -48,17 +54,23 @@ while IFS= read -r pb; do
   out="$(mktemp)"; err="$(mktemp)"
   "$NOETL" run "$pb" -r local --json "${extra[@]+"${extra[@]}"}" >"$out" 2>"$err"; rc=$?
 
+  exp_json="$dir/expected.json"; exp_txt="$dir/expected.txt"; exp_err="$dir/expected-error.txt"
+  vexp_json="$dir/expected.v$cli_ver.json"; vexp_txt="$dir/expected.v$cli_ver.txt"; vexp_err="$dir/expected.v$cli_ver-error.txt"
+  if [[ -n "$cli_ver" ]] && [[ -f "$vexp_json" || -f "$vexp_txt" || -f "$vexp_err" ]]; then
+    exp_json="$vexp_json"; exp_txt="$vexp_txt"; exp_err="$vexp_err"
+  fi
+
   ok=1; why=""
-  if [[ -f "$dir/expected-error.txt" ]]; then
-    want="$(cat "$dir/expected-error.txt")"
+  if [[ -f "$exp_err" ]]; then
+    want="$(cat "$exp_err")"
     if [[ $rc -eq 0 ]]; then ok=0; why="expected the run to fail, it exited 0"
     elif ! grep -qF -- "$want" "$err"; then ok=0; why="stderr does not contain: $want"; fi
   elif [[ $rc -ne 0 ]]; then
     ok=0; why="exit $rc"
-  elif [[ -f "$dir/expected.json" ]]; then
-    if ! diff -u <(normalise < "$dir/expected.json") <(normalise < "$out") > "$out.diff"; then ok=0; why="output differs"; fi
-  elif [[ -f "$dir/expected.txt" ]]; then
-    if ! diff -u "$dir/expected.txt" <(jq -r '.final_result // ""' < "$out") > "$out.diff"; then ok=0; why="final_result differs"; fi
+  elif [[ -f "$exp_json" ]]; then
+    if ! diff -u <(normalise < "$exp_json") <(normalise < "$out") > "$out.diff"; then ok=0; why="output differs"; fi
+  elif [[ -f "$exp_txt" ]]; then
+    if ! diff -u "$exp_txt" <(jq -r '.final_result // ""' < "$out") > "$out.diff"; then ok=0; why="final_result differs"; fi
   else
     ok=0; why="no expected.json / expected.txt / expected-error.txt"
   fi

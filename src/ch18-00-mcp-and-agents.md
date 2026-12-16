@@ -21,8 +21,8 @@ Every code fact in this chapter was checked against **`noetl/server`
 v3.165.5**, **`noetl/tools` v4.7.3** (the agent and MCP sources are
 unchanged since v4.7.1, which is the version **`noetl/worker` v6.19.2**
 pins exactly), **`noetl/worker` v6.19.2**, **`noetl/cli` v6.4.5** (the
-book's examples pin v9.26.0;
-the MCP and agent code checked here is already in v6.4.1) and **`noetl/gateway` v3.22.2**. Prod facts come from
+book's examples pin v9.26.0,
+and these CLI facts were not re-checked at v9.26.0) and **`noetl/gateway` v3.22.2**. Prod facts come from
 the dated as-built record in `noetl/ops` at `7695b1b` (2026-11-30),
 which is a record in a repository, not a live read of the cluster.
 

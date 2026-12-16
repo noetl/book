@@ -37,7 +37,7 @@ The *Local CI evidence* column comes from the book's CI, which runs the pinned C
 | [`noop`](#kind-noop) | live |  | yes | examples/ch04/step-order (runs) | in-process | briefly; it still pays the per-step orchestration cost |  |
 | [`playbook`](#kind-playbook) | live |  | yes |  | remote: POST /api/execute starts a separate child execution on whatever pool its steps target | only for the start request by default (async: returns {status, execution_id}); with return_result: true or return_step the parent's slot is held, polling every 2 s, until the child finishes | 30 s (DEFAULT) |
 | [`playbooks`](#kind-playbooks) | **retired** (refused) |  | no |  |  |  |  |
-| [`postgres`](#kind-postgres) | live |  | yes | CI (v9.26.0): examples/ch08/postgres-refused (runs, fails on its unset credential alias); local from CLI v9.3.0 (cli#146; `RuntimeCapabilities::local()`) | in-process (deadpool-postgres, a pool per connection string) | whole query | none (DEFAULT) |
+| [`postgres`](#kind-postgres) | live |  | yes | CI (v9.26.0): examples/ch08/postgres-refused (gets past the kind check, then fails on its unset credential alias); local from CLI v9.3.0 (cli#146; `RuntimeCapabilities::local()`) | in-process (deadpool-postgres, a pool per connection string) | whole query | none (DEFAULT) |
 | [`python`](#kind-python) | live |  | yes | CI (v9.26.0): examples/ch08/python-refused (runs); local from CLI v9.25.0 (cli#190; `RuntimeCapabilities::local()`) | subprocess | whole run | none (DEFAULT) |
 | [`rhai`](#kind-rhai) | live |  | yes | examples/ch04/anatomy (runs) | in-process (spawn_blocking) | whole script | none (DEFAULT) |
 | [`script`](#kind-script) | live |  | no |  | remote Kubernetes Job, polled inline every 2 s | until the Job finishes | 600 s (DEFAULT) |

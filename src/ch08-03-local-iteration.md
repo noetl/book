@@ -7,7 +7,8 @@
 `Step.loop_config`, and **nothing reads that field**
 (`git grep loop_config` finds only its declaration). A loop step runs
 **once**, as if `loop:` were absent, and the run ends `ok` with no
-warning. CI checks this: `examples/ch08/loop-runs-once`.
+warning. CI on CLI v6.4.1 recorded this:
+`examples/ch08/loop-runs-once`.
 ```
 
 ```admonish note title="From CLI v9.0.0: a sequential loop runs every item"

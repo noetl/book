@@ -96,7 +96,8 @@ when a playbook asks for it.
 ```admonish warning title="The local runtime ignores `loop:`"
 At CLI v6.4.1 the local runtime parses `loop:` but has no code that
 reads it. A loop step runs **once**, as if `loop:` were not there, and
-the run ends `ok`. CI checks this (`examples/ch08/loop-runs-once`).
+the run ends `ok`. CI on CLI v6.4.1 recorded this
+(`examples/ch08/loop-runs-once`).
 Locally, iterate with a back-edge ([6.4](ch06-04-back-edges.md)) or
 inside one step: a set-based DuckDB query, or a Rhai script.
 [Chapter 8](ch08-03-local-iteration.md) covers local iteration.

@@ -98,7 +98,7 @@ one process. CI checks both:
 - `examples/ch06/next-router-inclusive`: an inclusive router runs both,
   so `executed_steps` is `["start","a","b"]`.
 
-It does **not** implement forms 1 and 2:
+At CLI v6.4.1 it does **not** implement forms 1 and 2:
 
 ```yaml
 {{#include ../examples/ch06/next-names-ignored-local/playbook.yaml}}
@@ -108,11 +108,19 @@ It does **not** implement forms 1 and 2:
 {{#include ../examples/ch06/next-names-ignored-local/expected.json}}
 ```
 
-```admonish warning title="Locally, `next: b` and `next: [a, b]` do nothing"
+From v6.4.6 the local runtime routes a bare name or a list of bare
+names. On CLI v9.26.0 the same playbook runs `start`, `a` and `b`:
+
+```json
+{{#include ../examples/ch06/next-names-ignored-local/expected.v9.26.0.json}}
+```
+
+```admonish warning title="At CLI v6.4.1, `next: b` and `next: [a, b]` do nothing locally"
 At CLI v6.4.1, a `next` that is a bare name or a list of bare names
 is ignored. The run stops after the step, with status `ok` and no
-warning. For a playbook that must run locally too, write targets
-(`next: [{step: b}]`) or a router.
+warning. For a playbook that must run on CLI v6.4.1 locally too, write
+targets (`next: [{step: b}]`) or a router. From v6.4.6 the bare-name
+forms are routed locally as well.
 ```
 
 ## Check your understanding

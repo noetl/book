@@ -79,9 +79,9 @@ The local runtime (CLI v6.4.1) supports a smaller condition language:
 `==`, `!=`, `'x' in y`, and a bare value tested for truthiness with
 the same false-like words. It has no `<` or `>` and no `and` / `or`
 (`evaluate_condition`, `executor/src/condition.rs`). For anything more,
-compute the decision in a `rhai` step and test its result. The local
-runtime also differs from the server in two
-ways that change which path a run takes. CI checks both:
+compute the decision in a `rhai` step and test its result. At CLI v6.4.1
+the local runtime also differs from the server in two
+ways that change which path a run takes:
 
 ```yaml
 {{#include ../examples/ch06/when-undefined-local/playbook.yaml}}
@@ -91,11 +91,19 @@ ways that change which path a run takes. CI checks both:
 {{#include ../examples/ch06/when-undefined-local/expected.json}}
 ```
 
-```admonish warning title="An undefined name is TRUE locally"
+From v9.0.0 an undefined name in a local guard is false, as on a
+server, so `b` runs instead of `a`. On CLI v9.26.0:
+
+```json
+{{#include ../examples/ch06/when-undefined-local/expected.v9.26.0.json}}
+```
+
+```admonish warning title="At CLI v6.4.1, an undefined name is TRUE locally"
 Locally, an unknown name is left in the template as text, and
 non-empty text is true. So `when: "{{ workload.not_set }}"` **takes**
 the arc locally (above: `a` ran). On a server, the same guard renders
-empty and is false.
+empty and is false. From v9.0.0 the local runtime treats it as false
+too.
 ```
 
 ```yaml
@@ -106,10 +114,18 @@ empty and is false.
 {{#include ../examples/ch06/when-skip-local/expected.json}}
 ```
 
-```admonish warning title="A false step guard ends the branch locally"
+From v9.0.0 a skipped step follows its `next` locally too. On CLI
+v9.26.0:
+
+```json
+{{#include ../examples/ch06/when-skip-local/expected.v9.26.0.json}}
+```
+
+```admonish warning title="At CLI v6.4.1, a false step guard ends the branch locally"
 Locally, a step whose `when` is false is skipped **and its branch
 ends**: `b` never runs. On a server, `a` is skipped and its `next` is
-followed, so `b` runs.
+followed, so `b` runs. From v9.0.0 the local runtime follows `next`
+too.
 ```
 
 ## Check your understanding

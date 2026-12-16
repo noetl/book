@@ -39,10 +39,11 @@ prompt.distractors = [
   "false on both runtimes.",
   "true on both runtimes.",
 ]
-answer.answer = "false on a server (renders empty), true locally (the token stays as text)."
+answer.answer = "false on a server (renders empty), true locally at CLI v6.4.1 (the token stays as text)."
 context = """
 The server's minijinja renders undefined as empty, which is false-like. The
-local runtime leaves unknown tokens in place, and non-empty text is truthy
-(`examples/ch06/when-undefined-local`).
+local runtime at CLI v6.4.1 leaves unknown tokens in place, and non-empty
+text is truthy (`examples/ch06/when-undefined-local`). From v9.0.0 the
+local runtime treats an undefined name as false, as a server does.
 """
 id = "dfeb1adb-8949-4bb1-8fb0-95b837a85c77"

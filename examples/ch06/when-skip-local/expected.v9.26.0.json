@@ -1,0 +1,13 @@
+{
+  "executed_steps": [
+    "start",
+    "b"
+  ],
+  "final_result": "b",
+  "playbook_name": "when_skip_local",
+  "status": "ok",
+  "step_results": {
+    "b": "b",
+    "start": "start"
+  }
+}

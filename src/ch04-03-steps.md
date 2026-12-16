@@ -54,10 +54,11 @@ simply ends its branch. [Chapter 6](ch06-00-control-flow.md) explains
 when the whole execution counts as finished.
 
 ```admonish warning title="Where the local runtime differs"
-Checked in CLI v6.4.1 (`src/playbook_runner.rs`):
+Checked in CLI v6.4.1 (`src/playbook_runner.rs`), with later CLIs noted:
 
-- It starts at the **first** step in the list, not at `start`. You can
-  change that with `--target <step>`.
+- At CLI v6.4.1 it starts at the **first** step in the list, not at
+  `start`. You can change that with `--target <step>`. From v9.0.0 it
+  starts at `start`, as a server does.
 - `tool` is optional. A step without one runs nothing and just
   routes.
 - It still runs the old `case:` blocks, which the server refuses.
@@ -70,8 +71,8 @@ tool's own fields can still differ between the two;
 
 ## Step order is not run order
 
-The position of a step in `workflow` decides nothing except, locally,
-which step runs first. Run order comes from `next`. This playbook
+The position of a step in `workflow` decides nothing, except which step
+runs first on the local runtime at CLI v6.4.1. Run order comes from `next`. This playbook
 lists `done` before `start`. It is still valid, and on a server it runs
 `start` and then `done`:
 
@@ -79,10 +80,17 @@ lists `done` before `start`. It is still valid, and on a server it runs
 {{#include ../examples/ch04/step-order/playbook.yaml}}
 ```
 
-The local runtime runs it differently. It starts at the first step in
-the list, `done`, which has no `next`, so the run ends there and
-`start` never runs. The book's CI checks exactly that
-(`examples/ch04/step-order`):
+From CLI v9.0.0 the local runtime starts at `start` too, so it runs
+`start` and then `done`, as a server does. This is the result on
+CLI v9.26.0 (`examples/ch04/step-order`):
+
+```json
+{{#include ../examples/ch04/step-order/expected.v9.26.0.json}}
+```
+
+At CLI v6.4.1 the local runtime ran it differently. It started at the
+first step in the list, `done`, which has no `next`, so the run ended
+there and `start` never ran:
 
 ```json
 {{#include ../examples/ch04/step-order/expected.json}}

@@ -6,13 +6,13 @@ A playbook gets its inputs from `workload` and reads them, and other
 values, through **templates**: `{{ … }}` expressions inside strings.
 This section covers both. It also covers the most important
 portability fact in this chapter: **the server and the local runtime
-do not share a variable model**. A playbook that passes values between
+do not fully share a variable model**. A playbook that passes values between
 steps will behave differently on the two unless it is written for
 both.
 
 Server facts here were checked at **server v3.161.2** (commit
 `983e36e`) and worker v6.15.0. Local facts were checked at **CLI
-v6.4.1** and are asserted by CI examples.
+v6.4.1**, and the v9.26.0 results shown below were run on CLI v9.26.0.
 
 ## `workload`: inputs
 
@@ -81,7 +81,14 @@ This example is run in CI:
 {{#include ../examples/ch04/templating/playbook.yaml}}
 ```
 
-Its result, checked by CI:
+Its result on CLI v9.26.0:
+
+```json
+{{#include ../examples/ch04/templating/expected.v9.26.0.json}}
+```
+
+From v9.24.0 the `shell` result is `{exit_code, stdout, stderr}`, written
+as text. On CLI v6.4.1 the same step returns the text itself:
 
 ```json
 {{#include ../examples/ch04/templating/expected.json}}
@@ -96,12 +103,12 @@ So `b` stayed literal (no spaces), `c` used the `upper` filter, and
 Here the runtimes really diverge. There are three variable mechanisms
 in the grammar, and each runtime honours a different subset:
 
-| Mechanism | Server (v4.10.1) | Local (CLI v6.4.1) |
-|---|---|---|
-| top-level `vars:` | parsed; **nothing reads it** | not loaded |
-| step `vars:` (extract from the result) | parsed; **nothing reads it** | **works**: sets `{{ vars.<key> }}` |
-| step `set:` | **works**: values persisted as a `ctx.updated` event, read as `{{ <key> }}` or `{{ ctx.<key> }}` | parsed; **nothing reads it** |
-| a step's result | `{{ <step>.<field> }}`, `{{ output.<field> }}` | `{{ <step>.result }}` (the whole result as text) |
+| Mechanism | Server (v4.10.1) | Local (CLI v6.4.1) | Local (CLI v9.26.0) |
+|---|---|---|---|
+| top-level `vars:` | parsed; **nothing reads it** | not loaded | not loaded |
+| step `vars:` (extract from the result) | parsed; **nothing reads it** | **works**: sets `{{ vars.<key> }}` | **works**: deprecated from v6.4.6, applied through 9.x |
+| step `set:` | **works**: values persisted as a `ctx.updated` event, read as `{{ <key> }}` or `{{ ctx.<key> }}` | parsed; **nothing reads it** | **works**, from v9.0.0 |
+| a step's result | `{{ <step>.<field> }}`, `{{ output.<field> }}` | `{{ <step>.result }}` (the whole result as text) | `{{ <step>.result }}` (the whole result as text) |
 
 The server claims were checked by searching every reader of these
 fields in the server and worker at the versions named. Step `vars` and
@@ -110,26 +117,33 @@ top-level `vars` have none. Step `set:` is applied in the orchestrator
 per completion, and the rendered values are persisted to the event
 log as a `ctx.updated` event").
 
-This local example uses all three mechanisms. CI checks what each one
-produced:
+This local example uses all three mechanisms. This is its result on
+CLI v9.26.0:
 
 ```yaml
 {{#include ../examples/ch04/variables-local/playbook.yaml}}
 ```
 
 ```json
-{{#include ../examples/ch04/variables-local/expected.json}}
+{{#include ../examples/ch04/variables-local/expected.v9.26.0.json}}
 ```
 
-Step `vars:` worked locally (`step_vars=42`). Top-level `vars` and
-`set:` did not, and their tokens were left in place.
+Step `vars:` worked (`step_vars=42`), and so did `set:` (`set=on` and
+`ctx_set=on`). Top-level `vars` did not, and its token was left in
+place. On CLI v6.4.1, `set:` is ignored too, and the `shell` result is
+plain text:
+
+```json
+{{#include ../examples/ch04/variables-local/expected.json}}
+```
 
 ```admonish myth
 "Use `vars:` to pass a value to the next step." That is true **only on
 the local runtime**. On a server at v4.10.1, nothing reads step
 `vars:` or top-level `vars:`. Use `set:` there, for example
 `set: {ctx.answer: "{{ output.value }}"}`, then read it as
-`{{ answer }}`. No single mechanism works on both runtimes today.
+`{{ answer }}`. No single mechanism works on both runtimes at CLI
+v6.4.1; from CLI v9.0.0 the local runtime applies `set:` too.
 ```
 
 ### How `set:` names work on the server

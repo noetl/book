@@ -261,7 +261,7 @@ def appendix_b(manifest, model, pin, links, local):
             f"({esc(local.get('source', ''))})." + (f" {esc(local['note'])}" if local.get("note") else "") + " Chapter 8 covers the local runtime.",
             "",
             "The *Local CI evidence* column comes from the book's CI, which runs the pinned CLI "
-            f"**v{local.get('ci_cli_version', local.get('cli_version', '?'))}** (`examples/NOETL_CLI_VERSION`); where a cell names a later CLI, that is the version from which the kind runs locally (for `workbook`, from which a reference is resolved).",
+            f"**v{local.get('ci_cli_version', local.get('cli_version', '?'))}** (`examples/NOETL_CLI_VERSION`); where a cell names another CLI version, that is the version from which the kind runs locally (for `workbook`, from which a reference is resolved).",
             "",
             f"> {esc(manifest.get('executable_note', ''))}",
         ],

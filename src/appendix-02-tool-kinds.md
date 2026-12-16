@@ -15,7 +15,7 @@ The *Status* column says whether the server admits the kind in a playbook: **liv
 
 The **Accepted locally** column is not from the server: it is the local runtime's kind list at NoETL CLI **v9.26.0** (`RuntimeCapabilities::local()` in noetl/cli executor/src/playbook.rs, the list the local runtime executes; any other kind is refused before the first step runs (`dsl::load_local`, which decodes each tool in src/dsl/mod.rs)). A `kind: workbook` reference is not a kind of its own: from CLI v9.0.0, a step's single `tool: {kind: workbook}` reference (not an item in a tool list) is replaced by the tool of the `workbook:` action it names before that check; it then runs if that tool's kind is local, so it is shown as resolved. Chapter 8 covers the local runtime.
 
-The *Local CI evidence* column comes from the book's CI, which runs the pinned CLI **v9.26.0** (`examples/NOETL_CLI_VERSION`); where a cell names a later CLI, that is the version from which the kind runs locally (for `workbook`, from which a reference is resolved).
+The *Local CI evidence* column comes from the book's CI, which runs the pinned CLI **v9.26.0** (`examples/NOETL_CLI_VERSION`); where a cell names another CLI version, that is the version from which the kind runs locally (for `workbook`, from which a reference is resolved).
 
 > enabled_tool_kinds is the default admission/advertised set: live kinds whose feature gate (if any) is on; retired kinds are excluded and always refused at registration. Execution decoding still accepts retired variants. Which kinds a live worker can execute is reported by workers (RFC dsl-knowledge-base Phase 3) and is not known to this process.
 

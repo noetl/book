@@ -112,7 +112,7 @@ sharpest case is `shell`:
 | | Worker (tools v4.6.0) | Local (CLI v6.4.1) | Local (CLI v9.26.0) |
 |---|---|---|---|
 | Field | `command:` (one string) | `cmds:` (a string or a list) | `cmds:` or `command:` |
-| Written with the other runtime's field | `cmds:` alone fails: `command` is a required field of `ShellConfig` | `command:` is **ignored**: the step runs nothing | `command:` runs, from v6.4.7 |
+| Written with the other runtime's field | `cmds:` alone fails: `command` is a required field of `ShellConfig` | `command:` is **ignored**: the step runs nothing | `command:` runs (since v6.4.7) |
 
 ```yaml
 {{#include ../examples/ch05/shell-command-local/playbook.yaml}}

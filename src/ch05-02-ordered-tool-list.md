@@ -103,8 +103,8 @@ and nothing runs (`examples/ch05/pipeline-refused-local`).
 ```
 
 From v9.0.0 the local runtime runs a tool list in order. On CLI v9.26.0
-this example exits 0 and the step's result holds each tool's result by
-name:
+the same playbook, `examples/ch05/pipeline-refused-local`, exits 0 and
+the step's result holds each tool's result by name:
 
 ```json
 {{#include ../examples/ch05/pipeline-refused-local/expected.v9.26.0.json}}

@@ -27,10 +27,10 @@ this table is stale.
 | Foreword | — | not written | | |
 | [Introduction](ch00-00-introduction.md) | **REAL** | written | claims linked to Ch. 1–11; no version-specific numbers | 2026-11-14 (#10) |
 | [How to Read This Book: Status Badges, Quizzes and Traces](ch00-01-how-to-read.md) | **REAL** | written | resource model `labels`, server v3.161.2 | 2026-11-13 (#65) |
-| [Getting Started](ch01-00-getting-started.md) | **REAL** | written | CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`) | 2026-11-14 (#11) |
+| [Getting Started](ch01-00-getting-started.md) | **REAL** | written | examples/ch01 run in CI at CLI v9.26.0; install channels on clean runners 2026-11-14 (`install-paths.yml`) | 2026-11-14 (#11) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Installation](ch01-01-installation.md) | **REAL** | written | CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`) | 2026-11-14 (#11) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Hello, Playbook](ch01-02-hello-playbook.md) | **REAL** | written | CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`) | 2026-11-14 (#11) |
-| &nbsp;&nbsp;&nbsp;&nbsp;[Running It Locally with the CLI](ch01-03-running-locally.md) | **REAL** | written | CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`); local python/postgres/loop note: CLI v9.21.0 and v9.26.0 executor/src/playbook.rs, README v8.0.1 vs v9.0.0 (sequential loop) | 2026-11-14 (#11) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Running It Locally with the CLI](ch01-03-running-locally.md) | **REAL** | written | CLI v6.4.1 (`noetl run --help` runtime order and the v6.4.1 comparison outputs); v9.26.0 run output shown on the page (examples/ch01/hello/expected.v9.26.0.json, checked in CI); install channels on clean runners 2026-11-14 (`install-paths.yml`); local python/postgres/loop note: CLI v9.21.0 and v9.26.0 executor/src/playbook.rs, README v8.0.1 vs v9.0.0 (sequential loop) | 2026-11-14 (#11) |
 | [Project: Fetch, Transform, Store — Your First Real Playbook](ch02-00-project-first-playbook.md) | **REAL** | written | CLI v6.4.1 (examples run in CI at v6.4.1); data pinned at server `983e36e` | 2026-11-13 (#12) |
 | [What NoETL Is](ch03-00-what-noetl-is.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0 | 2026-11-15 (#64) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Declarative Orchestration](ch03-01-declarative-orchestration.md) | **REAL** | written | server v3.161.2 `orchestrate-core` (`WorkflowOrchestrator`) | 2026-11-15 (#64) |
@@ -198,10 +198,10 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;Data as a Product | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;The Self-Serve Platform | REAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Federated Governance | PARTIAL | not written | | |
-| [Appendix A: DSL Reference](appendix-01-dsl-reference.md) | **REAL** | written | generated, server v3.161.2 (`983e36e`) | 2026-11-13 (#57, #62) |
+| [Appendix A: DSL Reference](appendix-01-dsl-reference.md) | **REAL** | written | generated, server v4.10.2 (`51c8e58`) | 2026-11-13 (#57, #62) |
 | [Appendix B: Tool Kinds Reference](appendix-02-tool-kinds.md) | **REAL** | written | generated, server v4.10.2 (`51c8e58`); local: CLI v9.26.0 (tools/local-kinds.json; CI examples run the pinned CLI v9.26.0) | 2026-11-13 (#57, #63) |
-| [Appendix C: Feature Flags and Environment Variables](appendix-03-flags.md) | **REAL** | written | generated, server v3.161.2 (`983e36e`) | 2026-11-13 (#57), 2026-11-15 (#81: cited runtime flags) |
-| [Appendix D: The Resource Model, Annotated](appendix-04-resource-model.md) | **REAL** | written | generated, server v3.161.2 (`983e36e`) | 2026-11-13 (#57), 2026-11-15 (#80: Ch. 21 links) |
+| [Appendix C: Feature Flags and Environment Variables](appendix-03-flags.md) | **REAL** | written | generated, server v4.10.2 (`51c8e58`) | 2026-11-13 (#57), 2026-11-15 (#81: cited runtime flags) |
+| [Appendix D: The Resource Model, Annotated](appendix-04-resource-model.md) | **REAL** | written | generated, server v4.10.2 (`51c8e58`) | 2026-11-13 (#57), 2026-11-15 (#80: Ch. 21 links) |
 | [Appendix E: Status Ledger — REAL vs TARGET by Chapter](appendix-05-status-ledger.md) | **REAL** | written | generated from the pages | 2026-11-13 (#47) |
 | [Appendix F: Myths and Corrections](appendix-06-myths.md) | **REAL** | written | per row | 2026-11-13 (#61) |
 | [Appendix G: Glossary](appendix-07-glossary.md) | **REAL** | written | terms as defined in their chapters | 2026-11-13 (#50) |

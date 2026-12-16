@@ -1,7 +1,7 @@
 {
   "appendix-01-dsl-reference.md": {
     "landed": "2026-11-13 (#57, #62)",
-    "verified": "generated, server v3.161.2 (`983e36e`)"
+    "verified": "generated, server v4.10.2 (`51c8e58`)"
   },
   "appendix-02-tool-kinds.md": {
     "landed": "2026-11-13 (#57, #63)",
@@ -9,11 +9,11 @@
   },
   "appendix-03-flags.md": {
     "landed": "2026-11-13 (#57), 2026-11-15 (#81: cited runtime flags)",
-    "verified": "generated, server v3.161.2 (`983e36e`)"
+    "verified": "generated, server v4.10.2 (`51c8e58`)"
   },
   "appendix-04-resource-model.md": {
     "landed": "2026-11-13 (#57), 2026-11-15 (#80: Ch. 21 links)",
-    "verified": "generated, server v3.161.2 (`983e36e`)"
+    "verified": "generated, server v4.10.2 (`51c8e58`)"
   },
   "appendix-05-status-ledger.md": {
     "landed": "2026-11-13 (#47)",
@@ -41,7 +41,7 @@
   },
   "ch01-00-getting-started.md": {
     "landed": "2026-11-14 (#11)",
-    "verified": "CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`)"
+    "verified": "examples/ch01 run in CI at CLI v9.26.0; install channels on clean runners 2026-11-14 (`install-paths.yml`)"
   },
   "ch01-01-installation.md": {
     "landed": "2026-11-14 (#11)",
@@ -53,7 +53,7 @@
   },
   "ch01-03-running-locally.md": {
     "landed": "2026-11-14 (#11)",
-    "verified": "CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`); local python/postgres/loop note: CLI v9.21.0 and v9.26.0 executor/src/playbook.rs, README v8.0.1 vs v9.0.0 (sequential loop)"
+    "verified": "CLI v6.4.1 (`noetl run --help` runtime order and the v6.4.1 comparison outputs); v9.26.0 run output shown on the page (examples/ch01/hello/expected.v9.26.0.json, checked in CI); install channels on clean runners 2026-11-14 (`install-paths.yml`); local python/postgres/loop note: CLI v9.21.0 and v9.26.0 executor/src/playbook.rs, README v8.0.1 vs v9.0.0 (sequential loop)"
   },
   "ch02-00-project-first-playbook.md": {
     "landed": "2026-11-13 (#12)",

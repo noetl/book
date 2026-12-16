@@ -29,7 +29,7 @@ if the behaviour changed.
 | First step | `start` | first in the list | `start`, from v9.0.0 | `examples/ch04/step-order` |
 | Templates | minijinja; undefined → empty | exact `{{ name }}` tokens, 4 filters; unknown left in place | as at v6.4.1 | `examples/ch04/templating` |
 | Passing values | step `set:` | step `vars:` | step `vars:` and step `set:`, from v9.0.0 | `examples/ch04/variables-local` |
-| A step's result | `{{ step.field }}` | `{{ step.result }}` (text) | `{{ step.result }}` (text); from v9.24.0 a `shell` result is the text of `{exit_code, stdout, stderr}`, a `duckdb` `SELECT` result the text of `{columns, rows, row_count}`, and an `http` result adds `status_code`, `headers` and `data` | [5.3](ch05-03-results-and-references.md) |
+| A step's result | `{{ step.field }}` | `{{ step.result }}` (text) | `{{ step.result }}` (text); from v9.24.0 a `shell` result is the text of `{exit_code, stdout, stderr}`, a `duckdb` `SELECT` result the text of `{columns, rows, row_count}`, and an `http` result is the text of `{status_code, headers, data, body}` plus `status` | [5.3](ch05-03-results-and-references.md) |
 | `next: name`, `next: [a, b]` | taken | **ignored** | taken, from v6.4.6 | `examples/ch06/next-names-ignored-local` |
 | False step `when` | skip, follow its `next` | skip, **branch ends** | skip, follow its `next`, from v9.0.0 | `examples/ch06/when-skip-local` |
 | Undefined name in a guard | false | **true** | false, from v9.0.0 | `examples/ch06/when-undefined-local` |

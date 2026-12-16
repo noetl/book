@@ -65,9 +65,9 @@ you want NoETL inside a Python environment, for example to call
 `noetl.run(...)` from Python.
 
 ```admonish warning title="PyPI is behind"
-As of 2026-11-14 the newest PyPI release is **5.3.2**, uploaded
-2026-10-17. The CLI itself is at **9.26.0** (released
-2026-12-14). The book's CI checks the examples against the CLI
+As of 2026-11-14 the newest PyPI release was **5.3.2**, uploaded
+2026-10-17. The latest CLI release is **v9.26.0**
+(2026-12-14). The book's CI checks the examples against the CLI
 pinned in `examples/NOETL_CLI_VERSION`.
 ```
 

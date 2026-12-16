@@ -31,7 +31,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[Installation](ch01-01-installation.md) | **REAL** | written | CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`) | 2026-11-14 (#11) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Hello, Playbook](ch01-02-hello-playbook.md) | **REAL** | written | CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`) | 2026-11-14 (#11) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Running It Locally with the CLI](ch01-03-running-locally.md) | **REAL** | written | CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`); local python/postgres/loop note: CLI v9.21.0 and v9.26.0 executor/src/playbook.rs, README v8.0.1 vs v9.0.0 (sequential loop) | 2026-11-14 (#11) |
-| [Project: Fetch, Transform, Store — Your First Real Playbook](ch02-00-project-first-playbook.md) | **REAL** | written | CLI v6.4.1 (run in CI); data pinned at server `983e36e` | 2026-11-13 (#12) |
+| [Project: Fetch, Transform, Store — Your First Real Playbook](ch02-00-project-first-playbook.md) | **REAL** | written | CLI v6.4.1 (examples run in CI at v6.4.1); data pinned at server `983e36e` | 2026-11-13 (#12) |
 | [What NoETL Is](ch03-00-what-noetl-is.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0 | 2026-11-15 (#64) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Declarative Orchestration](ch03-01-declarative-orchestration.md) | **REAL** | written | server v3.161.2 `orchestrate-core` (`WorkflowOrchestrator`) | 2026-11-15 (#64) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Event Sourcing: The Log Is the Truth](ch03-02-event-sourcing.md) | **REAL** | written | server v3.161.2 (`983e36e`) | 2026-11-15 (#64) |
@@ -56,11 +56,11 @@ this table is stale.
 | [Composition: Sub-Playbooks](ch07-00-sub-playbooks.md) | **REAL** | written | tools v4.6.0 `src/tools/playbook.rs`; resource model @ server v3.161.2; ai-meta PR #556 (open) | 2026-11-14 (#17) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[`kind: playbook` and Child Executions](ch07-01-child-executions.md) | **REAL** | written | tools v4.6.0 `src/tools/playbook.rs`; resource model @ server v3.161.2; ai-meta PR #556 (open) | 2026-11-14 (#17) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[What a Hop Costs](ch07-02-what-a-hop-costs.md) | **REAL** | written | tools v4.6.0 `src/tools/playbook.rs`; resource model @ server v3.161.2; ai-meta PR #556 (open) | 2026-11-14 (#17) |
-| [The Local Runtime: `noetl run`](ch08-00-local-runtime.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
-| &nbsp;&nbsp;&nbsp;&nbsp;[One Process, One Interpreter](ch08-01-in-process-interpreter.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
-| &nbsp;&nbsp;&nbsp;&nbsp;[Local Tool Kinds and Their Limits](ch08-02-local-kinds.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table; CLI v9.21.0 to v9.26.0 (README, executor/src/playbook.rs, docs/keychain.md): python local from v9.25.0, keychain v9.22.0, shell/http keys v9.23.0, result shapes v9.24.0, steps.<name> v9.26.0; later-CLI column and workbook note at CLI v9.0.0, v9.3.0 and v9.26.0 (README, executor/src/playbook.rs, src/dsl/mod.rs); shell command: from v6.4.7; run on the CLI 9.26.0 release binary 2026-12-15: workbook-refused ends ok and returns 1 | 2026-11-14 (#18) |
-| &nbsp;&nbsp;&nbsp;&nbsp;[Iterating Without `loop:` — Arcs, SQL and Rhai](ch08-03-local-iteration.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table; sequential local loop from CLI v9.0.0 (README v8.0.1 vs v9.0.0); runs on the CLI 9.26.0 release binary 2026-12-15: loop-runs-once returns a list of three x results, iterate-sql, iterate-rhai and ch06/back-edge-local end ok | 2026-11-14 (#18) |
-| &nbsp;&nbsp;&nbsp;&nbsp;[The Local Event Buffer and `noetl push`](ch08-04-event-buffer.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
+| [The Local Runtime: `noetl run`](ch08-00-local-runtime.md) | **REAL** | written | CLI v6.4.1 (source + examples run in CI at v6.4.1); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[One Process, One Interpreter](ch08-01-in-process-interpreter.md) | **REAL** | written | CLI v6.4.1 (source + examples run in CI at v6.4.1); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Local Tool Kinds and Their Limits](ch08-02-local-kinds.md) | **REAL** | written | CLI v6.4.1 (source + examples run in CI at v6.4.1); server v3.161.2 for the comparison table; CLI v9.21.0 to v9.26.0 (README, executor/src/playbook.rs, docs/keychain.md): python local from v9.25.0, keychain v9.22.0, shell/http keys v9.23.0, result shapes v9.24.0, steps.<name> v9.26.0; later-CLI column and workbook note at CLI v9.0.0, v9.3.0 and v9.26.0 (README, executor/src/playbook.rs, src/dsl/mod.rs); shell command: from v6.4.7; run on the CLI 9.26.0 release binary 2026-12-15: workbook-refused ends ok and returns 1 | 2026-11-14 (#18) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Iterating Without `loop:` — Arcs, SQL and Rhai](ch08-03-local-iteration.md) | **REAL** | written | CLI v6.4.1 (source + examples run in CI at v6.4.1); server v3.161.2 for the comparison table; sequential local loop from CLI v9.0.0 (README v8.0.1 vs v9.0.0); runs on the CLI 9.26.0 release binary 2026-12-15: loop-runs-once returns a list of three x results, iterate-sql, iterate-rhai and ch06/back-edge-local end ok | 2026-11-14 (#18) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[The Local Event Buffer and `noetl push`](ch08-04-event-buffer.md) | **REAL** | written | CLI v6.4.1 (source + examples run in CI at v6.4.1); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
 | [The Daemon: `noetl subscribe` and `noetl serve`](ch09-00-daemon.md) | **REAL** | written | CLI v6.4.1 (`src/subscribe/`, `noetl serve --help`, a timer run); tools v4.6.0 `source/` | 2026-11-14 (#19) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Subscriptions: NATS, Pub/Sub, Kafka](ch09-01-subscriptions.md) | **REAL** | written | CLI v6.4.1 (`src/subscribe/`, `noetl serve --help`, a timer run); tools v4.6.0 `source/`; Pub/Sub poll floor note: tools v6.4.2, worker v7.0.10 | 2026-11-14 (#19) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Spooling and the Event Trail](ch09-02-spool-and-trail.md) | **REAL** | written | CLI v6.4.1 (`src/subscribe/`, `noetl serve --help`, a timer run); tools v4.6.0 `source/` | 2026-11-14 (#19) |
@@ -199,7 +199,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;The Self-Serve Platform | REAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Federated Governance | PARTIAL | not written | | |
 | [Appendix A: DSL Reference](appendix-01-dsl-reference.md) | **REAL** | written | generated, server v3.161.2 (`983e36e`) | 2026-11-13 (#57, #62) |
-| [Appendix B: Tool Kinds Reference](appendix-02-tool-kinds.md) | **REAL** | written | generated, server v4.10.2 (`51c8e58`); local: CLI v9.26.0 (tools/local-kinds.json; CI examples still run the pinned CLI v6.4.1) | 2026-11-13 (#57, #63) |
+| [Appendix B: Tool Kinds Reference](appendix-02-tool-kinds.md) | **REAL** | written | generated, server v4.10.2 (`51c8e58`); local: CLI v9.26.0 (tools/local-kinds.json; CI examples run the pinned CLI v9.26.0) | 2026-11-13 (#57, #63) |
 | [Appendix C: Feature Flags and Environment Variables](appendix-03-flags.md) | **REAL** | written | generated, server v3.161.2 (`983e36e`) | 2026-11-13 (#57), 2026-11-15 (#81: cited runtime flags) |
 | [Appendix D: The Resource Model, Annotated](appendix-04-resource-model.md) | **REAL** | written | generated, server v3.161.2 (`983e36e`) | 2026-11-13 (#57), 2026-11-15 (#80: Ch. 21 links) |
 | [Appendix E: Status Ledger — REAL vs TARGET by Chapter](appendix-05-status-ledger.md) | **REAL** | written | generated from the pages | 2026-11-13 (#47) |
@@ -218,7 +218,7 @@ the CI job log prints it (`noetl --version`).
 
 | Component | Version | Where it is pinned |
 |---|---|---|
-| NoETL CLI (`noetl run`, local runtime) | **6.4.1** (released 2026-11-15) | `examples/NOETL_CLI_VERSION` |
+| NoETL CLI (`noetl run`, local runtime) | **9.26.0** (released 2026-12-14) | `examples/NOETL_CLI_VERSION` |
 | mdBook | 0.4.40 | `.github/workflows/book.yml` |
 | mdbook-linkcheck | 0.7.7 | `.github/workflows/book.yml` |
 | mdbook-quiz | 0.3.12 | `.github/workflows/book.yml` |

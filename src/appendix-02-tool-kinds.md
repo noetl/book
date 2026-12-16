@@ -15,7 +15,7 @@ The *Status* column says whether the server admits the kind in a playbook: **liv
 
 The **Accepted locally** column is not from the server: it is the local runtime's kind list at NoETL CLI **v9.26.0** (`RuntimeCapabilities::local()` in noetl/cli executor/src/playbook.rs, the list the local runtime executes; any other kind is refused before the first step runs (`dsl::load_local`, which decodes each tool in src/dsl/mod.rs)). A `kind: workbook` reference is not a kind of its own: from CLI v9.0.0, a step's single `tool: {kind: workbook}` reference (not an item in a tool list) is replaced by the tool of the `workbook:` action it names before that check; it then runs if that tool's kind is local, so it is shown as resolved. Chapter 8 covers the local runtime.
 
-The *Local CI evidence* column comes from the book's CI, which runs the pinned CLI **v6.4.1** (`examples/NOETL_CLI_VERSION`); where a cell names a later CLI, that is the version from which the kind runs locally (for `workbook`, from which a reference is resolved).
+The *Local CI evidence* column comes from the book's CI, which runs the pinned CLI **v9.26.0** (`examples/NOETL_CLI_VERSION`); where a cell names another CLI version, that is the version from which the kind runs locally (for `workbook`, from which a reference is resolved).
 
 > enabled_tool_kinds is the default admission/advertised set: live kinds whose feature gate (if any) is on; retired kinds are excluded and always refused at registration. Execution decoding still accepts retired variants. Which kinds a live worker can execute is reported by workers (RFC dsl-knowledge-base Phase 3) and is not known to this process.
 
@@ -37,8 +37,8 @@ The *Local CI evidence* column comes from the book's CI, which runs the pinned C
 | [`noop`](#kind-noop) | live |  | yes | examples/ch04/step-order (runs) | in-process | briefly; it still pays the per-step orchestration cost |  |
 | [`playbook`](#kind-playbook) | live |  | yes |  | remote: POST /api/execute starts a separate child execution on whatever pool its steps target | only for the start request by default (async: returns {status, execution_id}); with return_result: true or return_step the parent's slot is held, polling every 2 s, until the child finishes | 30 s (DEFAULT) |
 | [`playbooks`](#kind-playbooks) | **retired** (refused) |  | no |  |  |  |  |
-| [`postgres`](#kind-postgres) | live |  | yes | CI (v6.4.1): examples/ch08/postgres-refused (refused); local from CLI v9.3.0 (cli#146; `RuntimeCapabilities::local()`) | in-process (deadpool-postgres, a pool per connection string) | whole query | none (DEFAULT) |
-| [`python`](#kind-python) | live |  | yes | CI (v6.4.1): examples/ch08/python-refused (refused); local from CLI v9.25.0 (cli#190; `RuntimeCapabilities::local()`) | subprocess | whole run | none (DEFAULT) |
+| [`postgres`](#kind-postgres) | live |  | yes | CI (v9.26.0): examples/ch08/postgres-refused (gets past the kind check, then fails on its unset credential alias); local from CLI v9.3.0 (cli#146; `RuntimeCapabilities::local()`) | in-process (deadpool-postgres, a pool per connection string) | whole query | none (DEFAULT) |
+| [`python`](#kind-python) | live |  | yes | CI (v9.26.0): examples/ch08/python-refused (runs); local from CLI v9.25.0 (cli#190; `RuntimeCapabilities::local()`) | subprocess | whole run | none (DEFAULT) |
 | [`rhai`](#kind-rhai) | live |  | yes | examples/ch04/anatomy (runs) | in-process (spawn_blocking) | whole script | none (DEFAULT) |
 | [`script`](#kind-script) | live |  | no |  | remote Kubernetes Job, polled inline every 2 s | until the Job finishes | 600 s (DEFAULT) |
 | [`secrets`](#kind-secrets) | **retired** (refused) |  | no |  |  |  |  |
@@ -49,7 +49,7 @@ The *Local CI evidence* column comes from the book's CI, which runs the pinned C
 | [`task_sequence`](#kind-task_sequence) | live |  | no |  | in-process; runs its sub-tasks in order through a fresh default registry (so no worker mcp override and no agent) | all sub-tasks | none (DEFAULT) |
 | [`transfer`](#kind-transfer) | live |  | no |  | in-process (snowflake / postgres / http / duckdb) | whole transfer | none (DEFAULT) |
 | [`wasm`](#kind-wasm) | live |  | yes |  | in-process (wasmtime); one module runs at a time per worker process (the dispatcher sits behind a mutex) | whole invocation, plus any wait for the per-process wasm lock | 30000 ms (DEFAULT), `NOETL_WASM_TIMEOUT_MS` |
-| [`workbook`](#kind-workbook) | live |  | resolved | CI (v6.4.1): examples/ch08/workbook-refused (refused); from CLI v9.0.0, a step's single `tool: {kind: workbook}` reference (not an item in a tool list) is replaced by the tool of the `workbook:` action it names before the local kind check (`dsl::load_local`); it then runs if that tool's kind is local (src/dsl/mod.rs) |  |  |  |
+| [`workbook`](#kind-workbook) | live |  | resolved | CI (v9.26.0): examples/ch08/workbook-refused (runs); from CLI v9.0.0, a step's single `tool: {kind: workbook}` reference (not an item in a tool list) is replaced by the tool of the `workbook:` action it names before the local kind check (`dsl::load_local`); it then runs if that tool's kind is local (src/dsl/mod.rs) |  |  |  |
 
 Kinds the local runtime accepts that the server's parser does not: `auth`, `provider`, `sink`.
 
@@ -314,7 +314,7 @@ Server **v4.0.0** and later (noetl/server#610) refuse these kinds wherever a pla
 
 ## Same kind, different fields
 
-A kind both runtimes accept can still take different fields. At CLI v6.4.1, the version the book's CI pins, `shell` reads `command:` on a worker and `cmds:` locally, and each ignores or rejects the other's field ([Ch. 5.1](ch05-01-tool-kinds.md#local-kinds-and-fields-that-differ)), and a tool list (`task_sequence`) cannot be parsed locally at all ([Ch. 5.2](ch05-02-ordered-tool-list.md)). Later CLIs differ: from v6.4.7 the local runtime also runs `command:`, and from v9.0.0 it runs a tool list in order.
+A kind both runtimes accept can still take different fields. At CLI v6.4.1, `shell` reads `command:` on a worker and `cmds:` locally, and each ignores or rejects the other's field ([Ch. 5.1](ch05-01-tool-kinds.md#local-kinds-and-fields-that-differ)), and a tool list (`task_sequence`) cannot be parsed locally at all ([Ch. 5.2](ch05-02-ordered-tool-list.md)). Later CLIs differ: from v6.4.7 the local runtime also runs `command:`, and from v9.0.0 it runs a tool list in order.
 
 ## Check your understanding
 

@@ -75,7 +75,14 @@ CI runs each `local` example with the pinned NoETL CLI
 (`noetl run <playbook> -r local --json`) and diffs the result against
 the expected file. `daemon` and `distributed` examples are listed and
 skipped. A chapter includes its example from the file, so the page and
-the tested playbook cannot drift apart. The pinned version is in
+the tested playbook cannot drift apart.
+
+An example whose output differs on a later CLI can also carry
+`expected.v<V>.json`, `expected.v<V>.txt` or `expected.v<V>-error.txt`.
+When the CLI that runs the examples is version `<V>`, that file is compared
+instead of the unversioned one, and a chapter can include it to show
+the later output. The unversioned file stays the expectation for the
+pinned CLI. The pinned version is in
 [Appendix E](appendix-05-status-ledger.md).
 
 ## H.4 Quizzes

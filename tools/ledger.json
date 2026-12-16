@@ -53,7 +53,7 @@
   },
   "ch01-03-running-locally.md": {
     "landed": "2026-11-14 (#11)",
-    "verified": "CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`)"
+    "verified": "CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`); local python/postgres/loop note: CLI v9.21.0 and v9.26.0 executor/src/playbook.rs, README v8.0.1 vs v9.0.0 (sequential loop)"
   },
   "ch02-00-project-first-playbook.md": {
     "landed": "2026-11-13 (#12)",
@@ -97,7 +97,7 @@
   },
   "ch04-04-keychain.md": {
     "landed": "2026-11-13 (#58)",
-    "verified": "server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1"
+    "verified": "server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; CLI v9.22.0/v9.22.1 and v9.26.0 docs/keychain.md (root keychain: in local mode)"
   },
   "ch04-05-workbook.md": {
     "landed": "2026-11-13 (#58)",
@@ -165,7 +165,7 @@
   },
   "ch08-02-local-kinds.md": {
     "landed": "2026-11-14 (#18)",
-    "verified": "CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table"
+    "verified": "CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table; CLI v9.21.0 to v9.26.0 (README, executor/src/playbook.rs, docs/keychain.md): python local from v9.25.0, keychain v9.22.0, shell/http keys v9.23.0, result shapes v9.24.0, steps.<name> v9.26.0"
   },
   "ch08-03-local-iteration.md": {
     "landed": "2026-11-14 (#18)",
@@ -213,7 +213,7 @@
   },
   "ch11-00-choosing-a-runtime.md": {
     "landed": "2026-11-14 (#20)",
-    "verified": "Ch. 3\u20139 (as cited per cell); resource model @ server v3.161.2"
+    "verified": "Ch. 3\u20139 (as cited per cell); resource model @ server v3.161.2; local kinds and credentials at CLI v9.26.0 (executor/src/playbook.rs, docs/keychain.md)"
   },
   "ch11-02-program.md": {
     "landed": "2026-11-19 (#106); rhai-cause note 2026-12-01 (#102)",
@@ -433,7 +433,7 @@
   },
   "ch31-00-credentials.md": {
     "landed": "2026-11-15",
-    "verified": "server v3.161.2, worker v6.15.0; noetl/ops `6c55cbe` manifests; dated record (ai-meta wiki Umbrella-Secrets-Wallet, 2026-08-28); worker v7.0.7 to v7.0.10 and tools v6.3.0 to v6.4.2 (env filter, token scrub, header redaction, keychain allow-list)"
+    "verified": "server v3.161.2, worker v6.15.0; noetl/ops `6c55cbe` manifests; dated record (ai-meta wiki Umbrella-Secrets-Wallet, 2026-08-28); worker v7.0.7 to v7.0.10 and tools v6.3.0 to v6.4.2 (env filter, token scrub, header redaction, keychain allow-list); CLI v9.21.0 to v9.26.0 Cargo.toml/Cargo.lock (noetl-tools 6.4.0 at every tag) and executor/src/tools_bridge.rs (local header redaction)"
   },
   "ch33-05-regression.md": {
     "landed": "2026-12-01 (#95)",

@@ -11,7 +11,7 @@ type = "MultipleChoice"
 prompt.prompt = "Fan out 300 `python` scoring tasks over a list and collect the results."
 prompt.distractors = ["The local runtime with `loop:`.", "The daemon.", "The local runtime with a back-edge."]
 answer.answer = "The distributed runtime: a parallel `loop:` over `python` steps."
-context = "Locally `python` is refused and `loop:` runs once. Remember that 300 parallel items need 300 slots, or the rest queue."
+context = "CLI v6.4.1 refuses `python` locally (v9.25.0 and later run it), and a local `loop:` never runs items in parallel. Remember that 300 parallel items need 300 slots, or the rest queue."
 id = "29c311ab-7596-473e-a76b-9e074982ca66"
 
 [[questions]]
@@ -24,10 +24,10 @@ id = "24cf0e00-27fe-4bad-be3d-9447f8891bea"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = "Consume Kafka messages at a remote site whose link to the cluster drops for hours, and process them with `postgres` steps."
+prompt.prompt = "Consume Kafka messages at a remote site whose link to the cluster drops for hours, and process them with `postgres` steps (CLI v6.4.1)."
 prompt.distractors = ["The local runtime.", "The daemon with `--dispatch local`.", "Point the workers at the remote Kafka directly."]
 answer.answer = "The daemon with a spool and `--dispatch server`: messages are stored on disk during outages and sent to the cluster later."
-context = "`postgres` needs the distributed runtime; the daemon's local_disk spool provides store-and-forward at the edge."
+context = "At CLI v6.4.1 `postgres` needs the distributed runtime (later CLIs also run it locally), so the work goes to the cluster with `--dispatch server`. The daemon's local_disk spool provides store-and-forward at the edge while the link is down."
 id = "fb48ae11-4ace-4795-88b0-723d18c43ec4"
 
 [[questions]]

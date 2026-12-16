@@ -30,7 +30,7 @@ this table is stale.
 | [Getting Started](ch01-00-getting-started.md) | **REAL** | written | CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`) | 2026-11-14 (#11) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Installation](ch01-01-installation.md) | **REAL** | written | CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`) | 2026-11-14 (#11) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Hello, Playbook](ch01-02-hello-playbook.md) | **REAL** | written | CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`) | 2026-11-14 (#11) |
-| &nbsp;&nbsp;&nbsp;&nbsp;[Running It Locally with the CLI](ch01-03-running-locally.md) | **REAL** | written | CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`) | 2026-11-14 (#11) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Running It Locally with the CLI](ch01-03-running-locally.md) | **REAL** | written | CLI v6.4.1; install channels on clean runners 2026-11-14 (`install-paths.yml`); local python/postgres/loop note: CLI v9.21.0 and v9.26.0 executor/src/playbook.rs, README v8.0.1 vs v9.0.0 (sequential loop) | 2026-11-14 (#11) |
 | [Project: Fetch, Transform, Store — Your First Real Playbook](ch02-00-project-first-playbook.md) | **REAL** | written | CLI v6.4.1 (run in CI); data pinned at server `983e36e` | 2026-11-13 (#12) |
 | [What NoETL Is](ch03-00-what-noetl-is.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0 | 2026-11-15 (#64) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Declarative Orchestration](ch03-01-declarative-orchestration.md) | **REAL** | written | server v3.161.2 `orchestrate-core` (`WorkflowOrchestrator`) | 2026-11-15 (#64) |
@@ -41,7 +41,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[`apiVersion`, `kind`, `metadata`](ch04-01-header.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#58) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[`workload`, `vars` and Templating](ch04-02-workload-and-templating.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#58) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[`workflow`: Steps](ch04-03-steps.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#58) |
-| &nbsp;&nbsp;&nbsp;&nbsp;[`keychain`: Credentials by Reference](ch04-04-keychain.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#58) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[`keychain`: Credentials by Reference](ch04-04-keychain.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; CLI v9.22.0/v9.22.1 and v9.26.0 docs/keychain.md (root keychain: in local mode) | 2026-11-13 (#58) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[`workbook`: Reusable Tasks](ch04-05-workbook.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1 | 2026-11-13 (#58) |
 | [Tools](ch05-00-tools.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; resource model; wasm retry note: worker v7.0.9 and v7.0.10 | 2026-11-13 (#59) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[The Tool Kinds](ch05-01-tool-kinds.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; resource model | 2026-11-13 (#59) |
@@ -58,7 +58,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[What a Hop Costs](ch07-02-what-a-hop-costs.md) | **REAL** | written | tools v4.6.0 `src/tools/playbook.rs`; resource model @ server v3.161.2; ai-meta PR #556 (open) | 2026-11-14 (#17) |
 | [The Local Runtime: `noetl run`](ch08-00-local-runtime.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[One Process, One Interpreter](ch08-01-in-process-interpreter.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
-| &nbsp;&nbsp;&nbsp;&nbsp;[Local Tool Kinds and Their Limits](ch08-02-local-kinds.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Local Tool Kinds and Their Limits](ch08-02-local-kinds.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table; CLI v9.21.0 to v9.26.0 (README, executor/src/playbook.rs, docs/keychain.md): python local from v9.25.0, keychain v9.22.0, shell/http keys v9.23.0, result shapes v9.24.0, steps.<name> v9.26.0 | 2026-11-14 (#18) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Iterating Without `loop:` — Arcs, SQL and Rhai](ch08-03-local-iteration.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[The Local Event Buffer and `noetl push`](ch08-04-event-buffer.md) | **REAL** | written | CLI v6.4.1 (source + CI examples); server v3.161.2 for the comparison table | 2026-11-14 (#18) |
 | [The Daemon: `noetl subscribe` and `noetl serve`](ch09-00-daemon.md) | **REAL** | written | CLI v6.4.1 (`src/subscribe/`, `noetl serve --help`, a timer run); tools v4.6.0 `source/` | 2026-11-14 (#19) |
@@ -71,7 +71,7 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[The Command Bus and Worker Pools](ch10-03-bus-and-pools.md) | **REAL** | written | server v3.161.2 (`983e36e`), worker v6.15.0, gateway v3.22.1 | 2026-11-15 (#77) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Slots, Pools and KEDA Autoscaling](ch10-04-slots-and-keda.md) | **REAL** | written | worker v6.15.0; resource model DEPLOYED as of 2026-11-11 (server v3.161.2) | 2026-11-15 (#77) |
 | &nbsp;&nbsp;&nbsp;&nbsp;Following One Execution End to End | REAL | not written | | |
-| [Choosing a Runtime, and When Not to Use NoETL](ch11-00-choosing-a-runtime.md) | **REAL** | written | Ch. 3–9 (as cited per cell); resource model @ server v3.161.2 | 2026-11-14 (#20) |
+| [Choosing a Runtime, and When Not to Use NoETL](ch11-00-choosing-a-runtime.md) | **REAL** | written | Ch. 3–9 (as cited per cell); resource model @ server v3.161.2; local kinds and credentials at CLI v9.26.0 (executor/src/playbook.rs, docs/keychain.md) | 2026-11-14 (#20) |
 | &nbsp;&nbsp;&nbsp;&nbsp;What NoETL Is Good At | REAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;[When a Program Is Better](ch11-02-program.md) | **REAL** | written | resource model at server v3.161.2; ai-meta wiki Sessions-Log 2026-11-14/15/16; book measurement 2026-11-19 (CLI 6.4.1, n=10, unchanged). Cause and shipment: noetl/tools v4.7.2 (2026-11-28, tools#123) and noetl/cli v6.4.3 Cargo.lock (noetl-tools 4.7.2); newest CLI checked 2026-12-01 is v6.4.5 (lock: noetl-tools 4.7.3). Re-measure on CLI >= 6.4.3 is NOT_YET_MEASURED. | 2026-11-19 (#106); rhai-cause note 2026-12-01 (#102) |
 | &nbsp;&nbsp;&nbsp;&nbsp;When an Existing Tool Is Better | REAL | not written | | |
@@ -163,7 +163,7 @@ this table is stale.
 | [Releases and Version Pinning](ch28-00-releases.md) | **REAL** | written | semantic-release.yml, release.yml, .releaserc.json on main of server, worker, tools, cli, gateway (read 2026-11-15); run logs; commit-analyzer default rules; image-tag section: server release.yml at v4.9.0 (`added5b`); GHCR digests checked 2026-12-06 11:48 AM PT: `:latest` equals `:4.9.0` after assemble 47691988956 (it had lagged on 3.165.5) | 2026-11-15 |
 | [Rollout and Rollback Discipline](ch29-00-rollout-rollback.md) | **REAL** | written | ai-meta playbooks 516, 517 at `0e835fd`; noetl/e2e prod_regression_validate.py; dated record (ai-meta#202, #203, #504, #511, #517, #523; wiki Sessions-Log 2026-09-30) | 2026-11-15 |
 | [Observability and Alerting](ch30-00-observability.md) | **REAL** | written | server v3.161.2, worker v6.15.0, gateway v3.22.1, CLI v6.4.1; noetl/ops `3f63656`; dated record ai-meta#471 | 2026-11-15 |
-| [Credentials and Secrets](ch31-00-credentials.md) | **REAL** | written | server v3.161.2, worker v6.15.0; noetl/ops `6c55cbe` manifests; dated record (ai-meta wiki Umbrella-Secrets-Wallet, 2026-08-28); worker v7.0.7 to v7.0.10 and tools v6.3.0 to v6.4.2 (env filter, token scrub, header redaction, keychain allow-list) | 2026-11-15 |
+| [Credentials and Secrets](ch31-00-credentials.md) | **REAL** | written | server v3.161.2, worker v6.15.0; noetl/ops `6c55cbe` manifests; dated record (ai-meta wiki Umbrella-Secrets-Wallet, 2026-08-28); worker v7.0.7 to v7.0.10 and tools v6.3.0 to v6.4.2 (env filter, token scrub, header redaction, keychain allow-list); CLI v9.21.0 to v9.26.0 Cargo.toml/Cargo.lock (noetl-tools 6.4.0 at every tag) and executor/src/tools_bridge.rs (local header redaction) | 2026-11-15 |
 | Representation Drift: Keeping What You Know True | REAL | not written | | |
 | Case Study: The Travel Playbooks | REAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;From Screen to Playbook to Firestore | REAL | not written | | |

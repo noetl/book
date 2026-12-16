@@ -33,3 +33,15 @@ prompt.distractors = [
 answer.answer = "The step fails once: `retry:` is not applied to local `wasm` steps."
 context = "The CLI has no retry loop; it hands `retry:` to the tool library, and local `wasm` steps run in the CLI's own runner (`src/playbook_runner.rs`, `src/wasm_step.rs`)."
 id = "c5e27a91-0d3f-4b68-8e1c-4a7f9b2d6e03"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = "On CLI v9.26.0, a local `kind: http` step gets a 404 response. What happens?"
+prompt.distractors = [
+  "The step succeeds with `{status: 404, body: …}`, and the run goes on.",
+  "The step succeeds and `status_code` is `404`, so a `when:` guard can branch on it.",
+  "The run is refused before the first step, because the URL may answer 4xx.",
+]
+answer.answer = "The step fails with `HTTP 404 response` and a scrubbed tail of the body, as on a worker."
+context = "From v9.24.0 (cli#189) a local result has the worker's shape and a non-2xx response is an error. Up to v9.23.x it was a successful `{status, body}` envelope."
+id = "5b8e3c7a-41d2-4f60-9a1e-7c2d8f0b6e15"

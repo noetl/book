@@ -27,13 +27,13 @@ prompt.distractors = [
 answer.answer = "`a` and `c`: `b` is skipped and its `next` is followed."
 context = """
 A false step guard records `step.skipped` and follows the skipped step's
-first matching arc. (The local runtime differs: there the branch ends at `b`.)
+first matching arc. (The local runtime at CLI v6.4.1 differs: there the branch ends at `b`.)
 """
 id = "ccbf02a1-e7de-470f-85e6-9167f3f246ad"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = "A guard is `{{ workload.retries_left }}` but the workload has no such key. What does it evaluate to?"
+prompt.prompt = "A guard is `{{ workload.retries_left }}` but the workload has no such key. On a server and on the local runtime at CLI v6.4.1, what does it evaluate to?"
 prompt.distractors = [
   "An error on both runtimes.",
   "false on both runtimes.",

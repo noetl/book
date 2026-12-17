@@ -15,9 +15,7 @@ The list grew after v6.4.1. At **v9.21.0** it has fourteen kinds:
 `shell`, `http`, `playbook`, `duckdb`, `postgres`, `auth`, `sink`,
 `rhai`, `provider`, `agent`, `mcp`, `noop`, `subscription` and `wasm`
 (`RuntimeCapabilities::local()`, `executor/src/playbook.rs`). `wasm` is
-new in v9.21.0 (cli#181); v9.20.0 had the other thirteen. The examples
-on this page were checked on v6.4.1
-and on v9.26.0; CI now runs v9.26.0.
+new in v9.21.0 (cli#181); v9.20.0 had the other thirteen.
 
 A local `kind: wasm` step runs a module file in-process with the
 `noetl-wasm-host` 0.2.0 crate, the wasmtime host taken out of the
@@ -43,6 +41,9 @@ worker's code so both can share it (`src/wasm_step.rs`,
   off unless a program calls `enable_disk_cache`, and the v9.21.0 `noetl`
   binary does not. A new process compiles the module again.
 ```
+
+The examples on this page were checked on v6.4.1 and on v9.26.0; CI now
+runs v9.26.0.
 
 ```admonish note title="From CLI v9.25.0: fifteen kinds, including `python`"
 `python` joined the list in **v9.25.0** (cli#190), so at **v9.26.0** the

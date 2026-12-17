@@ -20,7 +20,7 @@ prompt.distractors = ["`rhai`", "`http`", "`noop`"]
 answer.answer = "`provider` (also `auth` and `sink`)"
 context = """
 Appendix B lists them: "Kinds the local runtime accepts that the
-server's parser does not: auth, provider, sink." The local list is
-CLI v9.26.0; the server's manifest is v4.10.2.
+server's parser does not: `auth`, `provider`, `sink`." The local kind list is
+from CLI v9.26.0; the server's manifest is from v4.10.2.
 """
 id = "c99407fe-1f34-4885-b77c-c8e2bfd13a4c"

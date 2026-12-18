@@ -81,7 +81,7 @@ $ noetl --version
 noetl 6.4.0
 ```
 
-```admonish warning title="`brew trust` is needed with current Homebrew"
+```admonish warning title="brew trust is needed with current Homebrew"
 Until 2026-11-15 the tap's own instructions said only
 `brew tap noetl/tap` and `brew install noetl` (the step was added in
 noetl/homebrew-tap#2). With **Homebrew 7.0.11** (the CI runner's version

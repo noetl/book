@@ -115,7 +115,7 @@ names. On CLI v9.26.0 the same playbook runs `start`, `a` and `b`:
 {{#include ../examples/ch06/next-names-ignored-local/expected.v9.26.0.json}}
 ```
 
-```admonish warning title="At CLI v6.4.1, `next: b` and `next: [a, b]` do nothing locally"
+```admonish warning title="At CLI v6.4.1, next: b and next: [a, b] do nothing locally"
 At CLI v6.4.1, a `next` that is a bare name or a list of bare names
 is ignored. The run stops after the step, with status `ok` and no
 warning. For a playbook that must run on CLI v6.4.1 locally too, write

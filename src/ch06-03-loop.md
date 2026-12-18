@@ -93,7 +93,7 @@ when a playbook asks for it.
 
 ## On the local runtime
 
-```admonish warning title="The local runtime ignores `loop:`"
+```admonish warning title="The local runtime ignores loop:"
 At CLI v6.4.1 the local runtime parses `loop:` but has no code that
 reads it. A loop step runs **once**, as if `loop:` were not there, and
 the run ends `ok`. CI on CLI v6.4.1 recorded this

@@ -10,7 +10,7 @@ type, so the message cannot drift from it. Three of them (`auth`,
 `provider`, `sink`) do not exist on a server
 ([Appendix B](appendix-02-tool-kinds.md)).
 
-```admonish note title="From CLI v9.21.0: fourteen kinds, including `wasm`"
+```admonish note title="From CLI v9.21.0: fourteen kinds, including wasm"
 The list grew after v6.4.1. At **v9.21.0** it has fourteen kinds:
 `shell`, `http`, `playbook`, `duckdb`, `postgres`, `auth`, `sink`,
 `rhai`, `provider`, `agent`, `mcp`, `noop`, `subscription` and `wasm`
@@ -45,7 +45,7 @@ worker's code so both can share it (`src/wasm_step.rs`,
 The examples on this page were checked on v6.4.1 and on v9.26.0; CI now
 runs v9.26.0.
 
-```admonish note title="From CLI v9.25.0: fifteen kinds, including `python`"
+```admonish note title="From CLI v9.25.0: fifteen kinds, including python"
 `python` joined the list in **v9.25.0** (cli#190), so at **v9.26.0** the
 local runtime accepts fifteen kinds (`RuntimeCapabilities::local()`,
 `executor/src/playbook.rs`). A local `kind: python` step follows the
@@ -179,7 +179,7 @@ The sub-playbook case, run in CI (`examples/ch08/sub-playbook`):
 {{#include ../examples/ch08/sub-playbook/expected.json}}
 ```
 
-```admonish note title="Fixed in v6.4.1: `sink` writes the most recent result"
+```admonish note title="Fixed in v6.4.1: sink writes the most recent result"
 Up to CLI v6.4.0 the local `sink` tool wrote
 `context.step_results.values().last()`. `step_results` is a hash map,
 which has no defined order, so once two or more steps had results the

@@ -1,6 +1,6 @@
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = "A page in this ledger says *REAL, verified against server v3.150.0*, and the current server is v3.161.2. What should you assume?"
+prompt.prompt = "A page in this ledger says *REAL, verified against server v3.150.0*, and the current server is v4.10.2. What should you assume?"
 prompt.distractors = [
   "Nothing: REAL pages never change.",
   "The page is wrong and should be ignored.",

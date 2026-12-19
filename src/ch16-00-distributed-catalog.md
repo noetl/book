@@ -68,7 +68,7 @@ The repository now has release tags, from v1.0.0 on. This chapter stays on `473b
 - The ten new type names are in the seed list. The API reports them as known types, and declaring one takes its flags from the seed (`crates/catalog-api/src/handlers.rs:136-142`, `:160`).
 - At both tags `Cargo.toml` pins `ehdb-l0` and `ehdb-core` to ehdb **v0.15.1**, not v0.4.5 (`Cargo.toml:37-38`).
 
-A later tag, v1.3.0, exists. This note does not cover it.
+Later tags exist, from v1.3.0 through v1.7.0 (the latest release, 2026-12-13). This note does not cover them.
 ```
 
 ## Check your understanding

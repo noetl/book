@@ -20,7 +20,7 @@ not written yet have not added their terms.
 | business data | Domain data in your own stores, touched only by playbook steps | [3.4](ch03-04-two-catalogs.md) |
 | callback origin | A `scheme://host[:port]` an agent task's `callback_url` may target; unlisted (or none set) means the callback is refused and the caller polls | [18.4](ch18-04-playbook-as-agent.md) |
 | catalog dataset | One of `c1`–`c4`, the four EHDB logs `noetl/catalog` appends to, beside ehdb's `d7_catalog` | [16.3](ch16-03-datasets.md) |
-| catalog repository | `noetl/catalog` at git `473b2d5`: internal-object model and API over EHDB, workspace 0.1.0, no release tag, pinned to ehdb v0.4.5 | [16](ch16-00-distributed-catalog.md) |
+| catalog repository | `noetl/catalog` at git `473b2d5`: internal-object model and API over EHDB, workspace 0.1.0, pinned to ehdb v0.4.5, no release tag at that commit (the repository later tagged v1.0.0 through v1.7.0) | [16](ch16-00-distributed-catalog.md) |
 | chain store | Each execution's events linked by `prev_event_id`, read by following links | [13.7](ch13-07-chain-store.md) |
 | change-log compaction | Folding shipped, sealed ehgraph parts into a snapshot after a backup. Off by default. A compacted manifest is on-disk format 2 | [15.6](ch15-06-operations.md) |
 | child execution | The separate execution a `kind: playbook` step starts, linked by `parent_execution_id` | [7.1](ch07-01-child-executions.md) |

@@ -12,7 +12,7 @@ id = "2d22e184-686c-46df-b574-8ad43d8ede9f"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """backup_prefix is s3://bucket/prefix. What does open_target do?"""
+prompt.prompt = """At f200516, backup_prefix is s3://bucket/prefix. What does open_target do?"""
 prompt.distractors = [
   "Opens it as an S3-compatible client.",
   "Treats it as a directory named s3://bucket/prefix.",

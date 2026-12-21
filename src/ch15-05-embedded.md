@@ -140,6 +140,27 @@ pin comment says the `/ehgraph/noetl-cluster` routes then answer 503
 does not understand. The recovery is to roll the server forward, or to
 restore a backup the older build took.
 
+The same rule now covers a newer format. Standalone ehgraph `main`
+raised `STORE_FORMAT` from 2 to **3** in
+[PR #51](https://github.com/noetl/ehgraph/pull/51), merged as
+`fbc9594` on 2026-12-21, for read-only mmap CSR snapshots
+([15.2](ch15-02-model.md#read-only-mmap-csr-snapshots-store_format-3)).
+Per the ehgraph wiki, format-3 snapshots add `graph.csr` beside
+`nodes.arrow` and `edges.arrow`, while pre-PR #51 format-2 snapshots
+stay readable through the Arrow rebuild path. "Format-2 snapshot"
+follows the wiki's term for a pre-PR #51 Arrow-only snapshot without
+`graph.csr`; this chapter has not checked which files carry which
+per-file `format` marker at `fbc9594`. It also did not re-read `format.rs` at `fbc9594` to check
+whether `STORE_FORMAT` 3 applies to every JSON metadata file or only
+to snapshot manifests. Compatibility does not run the other way round:
+the embedded server pin described in this chapter is `f200516` (server
+v4.10.1), and a build pinned there has `STORE_FORMAT` 2 and knows only
+formats 1 and 2. That an `f200516` build refuses format-3 files
+follows from the strict-format rule in `format.rs` above (a file newer than the build
+is refused). It is inferred for format-3 metadata and was not
+re-tested for this page. Until the server moves its pin, the embedded
+graph has no `graph.csr` read or write path at `f200516`.
+
 ```admonish note title="Embedding.md still names pin 760f572"
 `docs/wiki/Embedding.md` at `f200516` says noetl-server pins this repo
 at `760f572` (noetl/server#557, 2026-11-07). Server v4.10.1 pins

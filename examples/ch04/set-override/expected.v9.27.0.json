@@ -1,0 +1,11 @@
+{
+  "executed_steps": [
+    "start"
+  ],
+  "final_result": "{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"a=cli b=cli c=CLI d=[]\\n\"}",
+  "playbook_name": "set_override",
+  "status": "ok",
+  "step_results": {
+    "start": "{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"a=cli b=cli c=CLI d=[]\\n\"}"
+  }
+}

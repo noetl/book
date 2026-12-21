@@ -8,9 +8,11 @@ prompt.distractors = [
 ]
 answer.answer = "It stays exactly as written, `{{workload.who}}`."
 context = """
-The local renderer matches only `{{ name }}` with one space inside each brace,
-and leaves unknown or unmatched tokens in place. On a server, minijinja would
-render it normally. Example `ch04/templating` checks this in CI.
+On CLI v9.26.x and earlier (including v6.4.1), the local renderer matched only
+`{{ name }}` with one space inside each brace and left unknown or unmatched
+tokens in place (`examples/ch04/templating/expected.json`). From CLI v9.27.0
+the local runtime also uses minijinja, so `{{workload.who}}` renders normally
+(`expected.v9.27.0.json`), matching the server.
 """
 id = "6b79539c-d016-494a-a1ab-cafde476ce79"
 
@@ -35,7 +37,7 @@ id = "36881d60-007b-4eae-bbbe-e4a43b5d7bc6"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = "Which mechanism carries a value from one step to the next on BOTH runtimes, at server v4.10.1 and CLI v9.26.0?"
+prompt.prompt = "Which mechanism carries a value from one step to the next on BOTH runtimes, at server v4.10.1 and CLI v9.27.0?"
 prompt.distractors = [
   "Step `vars:`.",
   "None of them.",

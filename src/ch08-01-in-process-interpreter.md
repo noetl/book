@@ -24,10 +24,10 @@ Every difference the book has found so far, in one place. Each row
 links to where it is shown, and most are CI examples that would fail
 if the behaviour changed.
 
-| Area | Server (v4.10.1) | Local (CLI v6.4.1) | Local (CLI v9.26.0) | Shown in |
+| Area | Server (v4.10.1) | Local (CLI v6.4.1) | Local (CLI v9.27.0) | Shown in |
 |---|---|---|---|---|
 | First step | `start` | first in the list | `start`, from v9.0.0 | `examples/ch04/step-order` |
-| Templates | minijinja; undefined → empty | exact `{{ name }}` tokens, 4 filters; unknown left in place | as at v6.4.1 | `examples/ch04/templating` |
+| Templates | minijinja; undefined → empty | exact `{{ name }}` tokens, 4 filters; unknown left in place | minijinja; undefined → empty, from v9.27.0 (token substitution on v9.26.x and earlier) | `examples/ch04/templating` |
 | Passing values | step `set:` | step `vars:` | step `vars:` and step `set:`, from v9.0.0 | `examples/ch04/variables-local` |
 | A step's result | `{{ step.field }}` | `{{ step.result }}` (text) | `{{ step.result }}` (text); from v9.24.0 a `shell` result is the text of `{exit_code, stdout, stderr}`, a `duckdb` `SELECT` result the text of `{columns, rows, row_count}`, and an `http` result is the text of `{status_code, headers, data, body}` plus `status` | [5.3](ch05-03-results-and-references.md) |
 | `next: name`, `next: [a, b]` | taken | **ignored** | taken, from v6.4.6 | `examples/ch06/next-names-ignored-local` |

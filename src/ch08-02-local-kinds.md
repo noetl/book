@@ -42,8 +42,8 @@ worker's code so both can share it (`src/wasm_step.rs`,
   binary does not. A new process compiles the module again.
 ```
 
-The examples on this page were checked on v6.4.1 and on v9.26.0; CI now
-runs v9.26.0.
+The examples on this page were checked on v6.4.1, v9.26.0 and v9.27.0;
+CI now runs v9.27.0.
 
 ```admonish note title="From CLI v9.25.0: fifteen kinds, including python"
 `python` joined the list in **v9.25.0** (cli#190), so at **v9.26.0** the

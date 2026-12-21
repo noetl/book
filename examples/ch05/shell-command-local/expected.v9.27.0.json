@@ -1,0 +1,11 @@
+{
+  "executed_steps": [
+    "start"
+  ],
+  "final_result": "{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"this never runs locally\\n\"}",
+  "playbook_name": "shell_command_local",
+  "status": "ok",
+  "step_results": {
+    "start": "{\"exit_code\":0,\"stderr\":\"\",\"stdout\":\"this never runs locally\\n\"}"
+  }
+}

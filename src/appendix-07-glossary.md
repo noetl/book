@@ -80,7 +80,7 @@ not written yet have not added their terms.
 | `step.skipped` | The event recorded for a target not taken, or a step whose guard was false | [6.2](ch06-02-when-guards.md) |
 | subscription | A `kind: Subscription` document: a message source plus the playbook to run per message | [9.1](ch09-01-subscriptions.md) |
 | `task_sequence` | The single command a `tool:` list becomes; runs its sub-tasks in order on one worker | [5.2](ch05-02-ordered-tool-list.md) |
-| template | A `{{ … }}` expression in a string; minijinja on the server, token substitution locally | [4.2](ch04-02-workload-and-templating.md) |
+| template | A `{{ … }}` expression in a string; minijinja on the server and (from CLI v9.27.0) locally; token substitution on CLI v9.26.x and earlier | [4.2](ch04-02-workload-and-templating.md) |
 | tool / kind | What a step runs; `kind` names the tool (`http`, `python`, …) | [Ch. 5](ch05-00-tools.md) |
 | tool source | Where a `kind: agent` model's tools come from: `mcp_servers:`, `agents:`, or `tools:` bound to playbooks | [18.2](ch18-02-kind-agent.md) |
 | unsealed tail | Records in the active part, on the local disk only until it seals | [13.6](ch13-06-durability.md) |

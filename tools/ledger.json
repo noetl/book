@@ -5,7 +5,7 @@
   },
   "appendix-02-tool-kinds.md": {
     "landed": "2026-11-13 (#57, #63)",
-    "verified": "generated, server v4.10.2 (`51c8e58`); local: CLI v9.26.0 (tools/local-kinds.json; CI examples run the pinned CLI v9.26.0)"
+    "verified": "generated, server v4.10.2 (`51c8e58`); local: CLI v9.27.0 (tools/local-kinds.json; CI examples run the pinned CLI v9.27.0)"
   },
   "appendix-03-flags.md": {
     "landed": "2026-11-13 (#57), 2026-11-15 (#81: cited runtime flags)",
@@ -41,7 +41,7 @@
   },
   "ch01-00-getting-started.md": {
     "landed": "2026-11-14 (#11)",
-    "verified": "examples/ch01 run in CI at CLI v9.26.0; install channels on clean runners 2026-11-14 (`install-paths.yml`)"
+    "verified": "examples/ch01 run in CI at CLI v9.27.0; install channels on clean runners 2026-11-14 (`install-paths.yml`)"
   },
   "ch01-01-installation.md": {
     "landed": "2026-11-14 (#11)",
@@ -53,7 +53,7 @@
   },
   "ch01-03-running-locally.md": {
     "landed": "2026-11-14 (#11)",
-    "verified": "CLI v6.4.1 (`noetl run --help` runtime order and the v6.4.1 comparison outputs); v9.26.0 run output shown on the page (examples/ch01/hello/expected.v9.26.0.json, checked in CI); install channels on clean runners 2026-11-14 (`install-paths.yml`); local python/postgres/loop note: CLI v9.21.0 and v9.26.0 executor/src/playbook.rs, README v8.0.1 vs v9.0.0 (sequential loop)"
+    "verified": "CLI v6.4.1 (`noetl run --help` runtime order and the v6.4.1 comparison outputs); v9.26.0 run output shown on the page (examples/ch01/hello/expected.v9.26.0.json; identical to expected.v9.27.0.json checked in CI); install channels on clean runners 2026-11-14 (`install-paths.yml`); local python/postgres/loop note: CLI v9.21.0 and v9.26.0 executor/src/playbook.rs, README v8.0.1 vs v9.0.0 (sequential loop)"
   },
   "ch02-00-project-first-playbook.md": {
     "landed": "2026-11-13 (#12)",
@@ -89,7 +89,7 @@
   },
   "ch04-02-workload-and-templating.md": {
     "landed": "2026-11-13 (#58)",
-    "verified": "server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1"
+    "verified": "server v3.161.2 (`983e36e`), worker v6.15.0, tools v4.6.0, CLI v6.4.1; local minijinja templating from CLI v9.27.0 (`aa8a17b`, cli#195, examples run in CI at v9.27.0)"
   },
   "ch04-03-steps.md": {
     "landed": "2026-11-13 (#58)",
@@ -161,7 +161,7 @@
   },
   "ch08-01-in-process-interpreter.md": {
     "landed": "2026-11-14 (#18)",
-    "verified": "CLI v6.4.1 (source + examples run in CI at v6.4.1); server v3.161.2 for the comparison table"
+    "verified": "CLI v6.4.1 (source + examples run in CI at v6.4.1); server v3.161.2 for the comparison table; CLI v9.27.0 local templating (`aa8a17b`, examples run in CI at v9.27.0)"
   },
   "ch08-02-local-kinds.md": {
     "landed": "2026-11-14 (#18)",
@@ -433,7 +433,7 @@
   },
   "ch31-00-credentials.md": {
     "landed": "2026-11-15",
-    "verified": "server v3.161.2, worker v6.15.0; noetl/ops `6c55cbe` manifests; dated record (ai-meta wiki Umbrella-Secrets-Wallet, 2026-08-28); worker v7.0.7 to v7.0.10 and tools v6.3.0 to v6.4.2 (env filter, token scrub, header redaction, keychain allow-list); CLI v9.21.0 to v9.26.0 Cargo.toml/Cargo.lock (noetl-tools 6.4.0 at every tag) and executor/src/tools_bridge.rs (local header redaction)"
+    "verified": "server v3.161.2, worker v6.15.0; noetl/ops `6c55cbe` manifests; dated record (ai-meta wiki Umbrella-Secrets-Wallet, 2026-08-28); worker v7.0.7 to v7.0.10 and tools v6.3.0 to v6.4.2 (env filter, token scrub, header redaction, keychain allow-list); CLI v9.21.0 to v9.27.0 Cargo.toml/Cargo.lock (noetl-tools 6.4.0 at every tag) and executor/src/tools_bridge.rs (local header redaction, tightened in v9.26.3 `c1b5018` cli#194)"
   },
   "ch33-05-regression.md": {
     "landed": "2026-12-01 (#95)",

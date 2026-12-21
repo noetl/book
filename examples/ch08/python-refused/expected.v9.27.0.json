@@ -1,0 +1,11 @@
+{
+  "executed_steps": [
+    "start"
+  ],
+  "final_result": "1",
+  "playbook_name": "py_local",
+  "status": "ok",
+  "step_results": {
+    "start": "1"
+  }
+}

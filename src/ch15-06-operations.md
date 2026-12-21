@@ -9,7 +9,11 @@ PARTIAL: there is no release tag, compaction is off unless the config
 turns it on, and the 15-minute restore target in the operations page
 has not been measured. The embedded graph's backup loop on production
 had shipped nothing on the 2026-11-22 reading
-([15.1](ch15-01-three-stores.md)).
+([15.1](ch15-01-three-stores.md)). The page describes `f200516` except
+for the subsections explicitly marked as `fbc9594` (PR #51),
+and the isolation-runtime section, which reports wiki `9076281`
+section 6 (the wiki does not say which ehgraph commit those
+benchmark binaries were built from).
 
 `GET /healthz` returns `instance_id`, `domain`, `role`, and `state`
 (`serving` once the process holds the lock). `GET /metrics` is
@@ -89,9 +93,104 @@ off by default (below). `docs/wiki/Operations.md` matches the code.
 The book follows the code.
 ```
 
+### Folder-based immutable snapshots vs database export/import (STORE_FORMAT 3)
+
+Everything above describes the backup loop at `f200516`, the revision
+server v4.10.1 embeds. At `f200516`, `open_target` refuses an `s3://`
+prefix. This subsection describes the format-3 snapshot folder that
+[PR #51](https://github.com/noetl/ehgraph/pull/51) brought to
+standalone ehgraph `main` (merged as `fbc9594`, 2026-12-21), as the
+ehgraph wiki page
+[Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture)
+(`cc84b37`, section 4) compares it with a database export and import.
+"ehgraph v3" here means `STORE_FORMAT` 3 snapshots from PR #51, not a
+release tag.
+
+A format-3 snapshot is a self-contained folder of immutable files
+(`meta.json`, `nodes.arrow`, `edges.arrow` and `graph.csr`, see
+[15.2](ch15-02-model.md#read-only-mmap-csr-snapshots-store_format-3)),
+so backing it up means copying the folder, and operators can copy
+finished folders with `rsync` or an S3 / GCS sync. This is a separate
+model from the `f200516` `ehgraph-backup` path above (sealed parts,
+manifests, `checkpoint.json`, offline restore into an empty
+`data_dir`, `s3://` refused by `open_target`). According to wiki
+sections 4 and 6, PR #51 adds v3 backup/restore, SHA-256 / fs-verity
+digest checks, atomic rename, and the `RESTORE_INCOMPLETE` marker for
+unfinished restores. The code at `fbc9594` was not re-read for this
+chapter. This is PARTIAL: merged on standalone `main`, and not in the
+embedded `f200516` pin. The
+S3 snapshot puller for tenant containers is
+[PR #49](https://github.com/noetl/ehgraph/pull/49), which is still open
+([15.7](ch15-07-where-next.md#multi-tenant-cloud-setup-mixed-tenant-sizes-warm-pool-atomic-reload)).
+
+The two ways of copying give different restore guarantees.
+PR #51's v3 restore (per wiki sections 4 and 6; code at `fbc9594` not
+re-read) writes the `RESTORE_INCOMPLETE` marker on an unfinished
+restore and publishes the folder by atomic rename. A
+raw out-of-band `rsync`, S3 or GCS sync gives neither guarantee by
+itself: the operator gets them only by staging the copy into a
+temporary directory, verifying the digests, and then publishing it
+with an atomic rename. Readers then open the published folder
+read-only, without a lock.
+
+```text
+ehgraph v3: folder-based snapshot          Typical database export / import
+---------------------------------          --------------------------------
+
++---------------------------+              +---------------------------+
+| Snapshot folder           |              | Live database             |
+|   meta.json               |              +---------------------------+
+|   nodes.arrow             |                           |
+|   edges.arrow             |                           v
+|   graph.csr               |              +---------------------------+
++---------------------------+              | Export job with threads:  |
+              |                            | reads the live store,     |
+              v                            | competes with queries     |
++---------------------------+              | for CPU and I/O           |
+| Copy (v3 restore, or      |              +---------------------------+
+| rsync / S3 / GCS sync)    |                           |
+|                           |                           |
++---------------------------+                           v
+              |                            +---------------------------+
+              v                            | Dump file                 |
++---------------------------+              +---------------------------+
+| Check SHA-256 digests     |                           |
+| of every file             |                           v
++---------------------------+              +---------------------------+
+              |                            | Import job with threads:  |
+              v                            | parse, load, rebuild      |
++---------------------------+              | indexes and adjacency     |
+| Publish with atomic       |              +---------------------------+
+| rename (restore marks     |                           |
+| unfinished copies with    |                           v
+| RESTORE_INCOMPLETE)       |              +---------------------------+
++---------------------------+              | Queryable only after      |
+              |                            | the import finishes       |
+              v                            +---------------------------+
++---------------------------+
+| mmap read-only:           |
+| no import, no index       |
+| rebuild, ready to query   |
++---------------------------+
+```
+
+| Backup / restore property | ehgraph v3 snapshot folder | Typical database export / import |
+|---|---|---|
+| What is backed up | A self-contained folder of immutable files | A dump produced from the live database |
+| Tools needed | Any file or object copy (`rsync`, S3 / GCS sync) | The database's own export and import tools |
+| Work on restore | Copy, verify digests, rename | Parse, load, rebuild indexes |
+| Integrity check | SHA-256 / fs-verity digest per file, checked on open | Depends on the tool; usually a separate checksum step |
+| Failed or partial restore | PR #51's v3 restore (per wiki sections 4 and 6; code at `fbc9594` not re-read) marks an unfinished restore `RESTORE_INCOMPLETE` and does not open it (a raw sync needs staging and an atomic rename) | Partial import may need cleanup before retry |
+| Live queries during restore | Readers open the published folder read-only, with no lock | Import writes into the target database |
+| Point-in-time copy | Each snapshot version is a complete, immutable point in time | Depends on dump consistency settings |
+
+The right-hand column is a generic export and import, as the wiki page
+describes it. It is not a measurement of any named product. The
+measured cost of writing a format-3 snapshot is in Table 2 below.
+
 ## Compaction, off by default
 
-Without compaction the change log grows for the life of a namespace,
+Returning to `f200516` operations: without compaction the change log grows for the life of a namespace,
 and so does replay on open. With it on, sealed parts are folded into a
 full snapshot after each successful backup:
 
@@ -180,6 +279,144 @@ Call `start_maintenance` on an embedded graph. Without it, idle
 sessions never expire and the budget fills
 (`docs/wiki/Embedding.md`). The server does call it
 ([15.5](ch15-05-embedded.md)).
+
+## Size M benchmarks reported by PR #51 (STORE_FORMAT 3)
+
+These numbers were reported from PR #51 commit `12bb435` (one further
+commit, `bd43150`, preceded the merge to `main` as `fbc9594`). They
+are for format-3 snapshots, not for the `f200516` pin the server
+embeds. They are the numbers
+[PR #51](https://github.com/noetl/ehgraph/pull/51) reports, copied from
+section 5 of the ehgraph wiki page
+[Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture)
+at `cc84b37`. This book did not re-run them.
+
+**Methodology.** Size M is 100,009 nodes / 999,954 edges. Release
+build, 10 samples per mode and cache state. "Cold" on Linux means the
+snapshot files were dropped from the page cache (`posix_fadvise`).
+macOS cannot drop the cache, so Mac "cold" rows are effectively warm.
+
+**Open modes:**
+
+- `h-map`: read-only mapped `graph.csr` (the new path)
+- `h-heap`: `graph.csr` read into private heap memory
+- `v3-arrow-fallback`: format-3 snapshot whose `graph.csr` is refused, rebuilt from Arrow
+- `v2-rebuild`: legacy format-2 snapshot, rebuilt
+- `arrow-rebuild`: the pre-PR #51 direct Arrow loader (baseline)
+
+### Table 1: Open latency and memory after open
+
+| Open mode | Platform | Cache state | Open + first 1-hop query, p50 (ms) | Speedup vs Arrow baseline (x) | Resident memory VmRSS (MiB) | Private heap RssAnon (MiB) | Peak memory VmHWM (MiB) |
+|---|---|---|---:|---:|---:|---:|---:|
+| `h-map` | Linux/amd64 test host | warm | 222.56 | 18.3 | 61.9 | 1.3 | 170.1 |
+| `h-map` | Linux/amd64 test host | cold | 258.89 | 15.9 | 60.9 | 0.3 | 170.1 |
+| `h-heap` | Linux/amd64 test host | warm | 260.53 | 15.6 | 191.1 | 186.4 | 283.0 |
+| `v3-arrow-fallback` | Linux/amd64 test host | warm | 1,503.72 | 2.7 | 1,334.1 | 1,329.3 | 1,418.1 |
+| `v2-rebuild` | Linux/amd64 test host | warm | 1,798.88 | 2.3 | 1,536.8 | 1,531.7 | 1,755.0 |
+| `arrow-rebuild` (baseline) | Linux/amd64 test host | warm | 4,074.45 | 1.0 | 3,184.7 | 3,179.7 | 3,185.3 |
+| `arrow-rebuild` (baseline) | Linux/amd64 test host | cold | 4,108.70 | 1.0 | 3,184.7 | 3,179.7 | 3,185.3 |
+| `h-map` | macOS/arm64 test host | warm | 863.77 | 5.5 | 63.7 | n/a | 196.0 |
+| `h-heap` | macOS/arm64 test host | warm | 868.20 | 5.5 | 193.5 | n/a | 309.0 |
+| `v3-arrow-fallback` | macOS/arm64 test host | warm | 2,003.38 | 2.4 | 1,375.5 | n/a | 1,488.8 |
+| `v2-rebuild` | macOS/arm64 test host | warm | 2,330.78 | 2.0 | 1,565.3 | n/a | 1,869.1 |
+| `arrow-rebuild` (baseline) | macOS/arm64 test host | warm | 4,765.87 | 1.0 | 2,622.4 | n/a | 3,179.3 |
+
+macOS reports resident and peak memory only, not the private-heap
+split. On the macOS/arm64 test host the digest check takes about
+600 ms p50, against about 90 ms warm on the Linux/amd64 test host,
+which explains most of the
+open-time gap. All 5 modes returned identical answers in the
+differential validation on both machines.
+
+### Table 2: Snapshot creation cost and zero-downtime reload
+
+| Measurement | Platform | Arrow-only or baseline value | ehgraph v3 value | Ratio or note |
+|---|---|---:|---:|---|
+| Snapshot creation time, p50 (ms), 5 samples | Linux/amd64 test host | 2,048.49 | 2,883.56 | 1.41x (cost of writing `graph.csr` + digests) |
+| Snapshot creation time, p50 (ms), 5 samples | macOS/arm64 test host | 3,173.64 | 4,710.93 | 1.48x |
+| Reload swap A -> B, p50 (µs), `h-map`, 20 iterations | Linux/amd64 test host | n/a | 0.24 | First query on B 0.28 ms; in-flight query 0.185 ms |
+| Reload swap A -> B, p50 (µs), `h-map`, 20 iterations | macOS/arm64 test host | n/a | 0.29 | First query on B 0.27 ms; in-flight query 0.174 ms |
+| Reload swap A -> B, p50 (µs), `h-heap`, 20 iterations | Linux/amd64 test host | n/a | 0.30 | First query on B 0.216 ms; in-flight query 0.185 ms |
+| Reload swap A -> B, p50 (µs), `h-heap`, 20 iterations | macOS/arm64 test host | n/a | 0.29 | First query on B 0.245 ms; in-flight query 0.176 ms |
+
+The old snapshot's memory-budget reservation was released on every
+reload iteration, in both modes on both machines.
+
+### Read-only mount check and test gate
+
+`./scripts/ro-mount-check.sh` passed on the Linux/amd64 test host:
+
+- **Mapped case:** 13 read-only opens of a format-3 snapshot on a read-only mount; answers equal, bundle metadata byte-identical.
+- **Fallback case:** format-3 and manifest-listed format-2 snapshots opened while a live writer committed between and during the opens (deterministic handshake); files byte-identical by SHA-256, and answers identical across all open paths.
+- **No writes:** `strace` recorded zero write syscalls under the bundle or data directory.
+- **Not exercised:** the fs-verity case, because the test host has no fs-verity support.
+
+Test gate on the Linux/amd64 test host: `cargo test --workspace` 447
+passed, 0 failed; `ehgraph-backup` with `test-hooks` 75 passed, 0
+failed; zero warnings.
+
+## Isolation runtimes reported: rootless crun vs gVisor runsc (Size M)
+
+These numbers are copied from section 6 of the ehgraph wiki page
+[Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture)
+at `9076281`. This book did not re-run them. They compare two of the
+isolation tiers described in
+[15.7](ch15-07-where-next.md#container-os-and-tenant-isolation-runtimes).
+Firecracker is not in the tables: the wiki says it is staged and
+waiting for `/dev/kvm` access, so no Firecracker numbers are given.
+
+**Setup, as the wiki reports it.** Linux/amd64 test host: Linux Mint
+22.3, kernel `7.0.0-44-generic` x86_64, AMD Ryzen 9 9955HX, rootless
+Podman 4.9.3. Image: `ubuntu:26.04` (needed for `GLIBC_2.39`).
+Container flags:
+`--network=none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`,
+snapshot mounts `:ro`. Rootless gVisor ran with
+`--runtime-flag=ignore-cgroups`. 10 runs per runtime per cache state.
+Size M snapshot: 100,009 nodes / 999,954 edges.
+
+| Measurement | Cache state | Rootless `crun` p50 / p95 (ms) | gVisor `runsc` p50 / p95 (ms) |
+|---|---|---:|---:|
+| Empty container start (`/bin/true`) | n/a | 78 / 86 | 90 / 96 |
+| Full run wall time (start + `csr_open_bench` + `ro_mount_verify` + cleanup) | warm | 641 / 700 | 726.5 / 753 |
+| Full run wall time (start + `csr_open_bench` + `ro_mount_verify` + cleanup) | cold | 669 / 682 | 727.5 / 751 |
+| Size M `h-map` open | warm | 222.5 / 259.4 | 233.8 / 257.2 |
+| Size M `h-map` open | cold | 258.8 / 261.7 | 233.3 / 256.1 |
+
+| Memory after Size M `h-map` open | Rootless `crun` warm | Rootless `crun` cold | gVisor `runsc` warm | gVisor `runsc` cold |
+|---|---:|---:|---:|---:|
+| Resident memory VmRSS | 63,224 KiB (~62 MiB) | 62,844 KiB | 200,348 KiB (~196 MiB) | 200,848 KiB |
+| Private heap RssAnon | 1,292 KiB | 264 KiB | not reported (`null`) | not reported (`null`) |
+
+**Read-only and isolation check.** `ro_mount_verify verify-mapped`
+passed 10/10 in each of the 4 runtime/cache modes (40/40 total), with
+`Mapped{verity:false}`. The kernel reported inside the container was
+`4.19.0-gvisor` under gVisor and `7.0.0-44-generic` under `crun`. In
+both runtimes `CapEff=CapBnd=0` and `NoNewPrivs=1`, and writes to
+`/`, the snapshot and the bundle were all denied.
+
+**The wiki's takeaways:**
+
+- **Small latency cost.** gVisor adds ~12 ms to an empty container start and ~11 ms to the warm Size M `h-map` open, while keeping full read-only and zero-capability isolation.
+- **Memory cost.** gVisor used ~3x more resident memory after open (~196 MiB vs ~62 MiB VmRSS), because snapshot mounts go through 9p instead of sharing the host ext4 page cache directly.
+- **Firecracker** microVMs are not measured yet (staged, awaiting `/dev/kvm` access), so no Firecracker numbers are given.
+
+
+### References
+
+States as of 2026-12-21. The wiki page `cc84b37` was written just
+before PR #51 merged and still lists it as open; this table gives the
+merged state.
+
+| Reference | What it covers | State (2026-12-21) |
+|---|---|---|
+| [PR #51: Native read-only mmap CSR snapshots (STORE_FORMAT 2 -> 3)](https://github.com/noetl/ehgraph/pull/51) | `graph.csr`, lock-free read-only mmap open, v2 compatibility, v3 backup/restore, benchmark harness and numbers (commit `12bb435`), read-only mount gate | Merged as `fbc9594` |
+| [PR #50: warm-pool tenant router](https://github.com/noetl/ehgraph/pull/50) | Warm pool of tenant containers, tenant-scoped claims, idle reaper, reload proxying | Open, owner review |
+| [PR #49: S3/object-store snapshot puller](https://github.com/noetl/ehgraph/pull/49) | Pulls immutable tenant snapshots from S3-compatible storage with SHA-256 verification | Open, owner review |
+| [PR #47: dedicated tenant container PoC](https://github.com/noetl/ehgraph/pull/47) | Stateless tenant container (LadybugDB + DuckDB + Polars) that the router and puller build on | Merged |
+| [PR #44](https://github.com/noetl/ehgraph/pull/44), [PR #45](https://github.com/noetl/ehgraph/pull/45), [PR #46](https://github.com/noetl/ehgraph/pull/46) | #43 fixes: fewer whole-graph copies per Cypher write, view-size estimate and pre-build gate, `graph.snapshot.info` reads counters | Merged |
+| [#43: Bolt OOM kill during single Cypher writes at size M](https://github.com/noetl/ehgraph/issues/43) | Memory growth of the cached head view on the write path | Closed |
+| [#32: Graph database evaluation](https://github.com/noetl/ehgraph/issues/32) | Evaluation of graph databases against ehgraph; source of the category comparison in [15.2](ch15-02-model.md#how-ehgraph-v3-compares-with-other-graph-database-categories) | Closed |
+| [Wiki: Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture) | The comparison, the multi-tenant design, the backup model, these numbers, and container OS and isolation runtimes (section 6) | Wiki, `cc84b37`; section 6 at `9076281` |
 
 ## Check your understanding
 

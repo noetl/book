@@ -24,7 +24,7 @@ id = "e72b0a44-fdbc-46c3-8517-04252adf56b9"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """Embedding.md names ehgraph pin 760f572. Which pin does this chapter describe?"""
+prompt.prompt = """Embedding.md names ehgraph pin 760f572. Which ehgraph pin does server v4.10.1 embed, as this page describes it?"""
 prompt.distractors = [
   "760f572, because the ehgraph doc is the pin of record.",
   "Whatever main of ehgraph is today.",

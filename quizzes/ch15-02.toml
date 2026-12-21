@@ -36,7 +36,7 @@ id = "7405803b-c88d-42aa-baf0-a76cae254bc4"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """A second process opens the same data_dir. What happens?"""
+prompt.prompt = """At f200516, a second process opens the same data_dir. What happens?"""
 prompt.distractors = [
   "It becomes a read replica.",
   "The two processes share the lock and both append.",

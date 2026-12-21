@@ -10,7 +10,10 @@ turns it on, and the 15-minute restore target in the operations page
 has not been measured. The embedded graph's backup loop on production
 had shipped nothing on the 2026-11-22 reading
 ([15.1](ch15-01-three-stores.md)). The page describes `f200516` except
-for the subsections explicitly marked as `fbc9594` (PR #51).
+for the subsections explicitly marked as `fbc9594` (PR #51),
+and the isolation-runtime section, which reports wiki `9076281`
+section 6 (the wiki does not say which ehgraph commit those
+benchmark binaries were built from).
 
 `GET /healthz` returns `instance_id`, `domain`, `role`, and `state`
 (`serving` once the process holds the lock). `GET /metrics` is
@@ -352,6 +355,52 @@ Test gate on the Linux/amd64 test host: `cargo test --workspace` 447
 passed, 0 failed; `ehgraph-backup` with `test-hooks` 75 passed, 0
 failed; zero warnings.
 
+## Isolation runtimes reported: rootless crun vs gVisor runsc (Size M)
+
+These numbers are copied from section 6 of the ehgraph wiki page
+[Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture)
+at `9076281`. This book did not re-run them. They compare two of the
+isolation tiers described in
+[15.7](ch15-07-where-next.md#container-os-and-tenant-isolation-runtimes).
+Firecracker is not in the tables: the wiki says it is staged and
+waiting for `/dev/kvm` access, so no Firecracker numbers are given.
+
+**Setup, as the wiki reports it.** Linux/amd64 test host: Linux Mint
+22.3, kernel `7.0.0-44-generic` x86_64, AMD Ryzen 9 9955HX, rootless
+Podman 4.9.3. Image: `ubuntu:26.04` (needed for `GLIBC_2.39`).
+Container flags:
+`--network=none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`,
+snapshot mounts `:ro`. Rootless gVisor ran with
+`--runtime-flag=ignore-cgroups`. 10 runs per runtime per cache state.
+Size M snapshot: 100,009 nodes / 999,954 edges.
+
+| Measurement | Cache state | Rootless `crun` p50 / p95 (ms) | gVisor `runsc` p50 / p95 (ms) |
+|---|---|---:|---:|
+| Empty container start (`/bin/true`) | n/a | 78 / 86 | 90 / 96 |
+| Full run wall time (start + `csr_open_bench` + `ro_mount_verify` + cleanup) | warm | 641 / 700 | 726.5 / 753 |
+| Full run wall time (start + `csr_open_bench` + `ro_mount_verify` + cleanup) | cold | 669 / 682 | 727.5 / 751 |
+| Size M `h-map` open | warm | 222.5 / 259.4 | 233.8 / 257.2 |
+| Size M `h-map` open | cold | 258.8 / 261.7 | 233.3 / 256.1 |
+
+| Memory after Size M `h-map` open | Rootless `crun` warm | Rootless `crun` cold | gVisor `runsc` warm | gVisor `runsc` cold |
+|---|---:|---:|---:|---:|
+| Resident memory VmRSS | 63,224 KiB (~62 MiB) | 62,844 KiB | 200,348 KiB (~196 MiB) | 200,848 KiB |
+| Private heap RssAnon | 1,292 KiB | 264 KiB | not reported (`null`) | not reported (`null`) |
+
+**Read-only and isolation check.** `ro_mount_verify verify-mapped`
+passed 10/10 in each of the 4 runtime/cache modes (40/40 total), with
+`Mapped{verity:false}`. The kernel reported inside the container was
+`4.19.0-gvisor` under gVisor and `7.0.0-44-generic` under `crun`. In
+both runtimes `CapEff=CapBnd=0` and `NoNewPrivs=1`, and writes to
+`/`, the snapshot and the bundle were all denied.
+
+**The wiki's takeaways:**
+
+- **Small latency cost.** gVisor adds ~12 ms to an empty container start and ~11 ms to the warm Size M `h-map` open, while keeping full read-only and zero-capability isolation.
+- **Memory cost.** gVisor used ~3x more resident memory after open (~196 MiB vs ~62 MiB VmRSS), because snapshot mounts go through 9p instead of sharing the host ext4 page cache directly.
+- **Firecracker** microVMs are not measured yet (staged, awaiting `/dev/kvm` access), so no Firecracker numbers are given.
+
+
 ### References
 
 States as of 2026-12-21. The wiki page `cc84b37` was written just
@@ -367,7 +416,7 @@ merged state.
 | [PR #44](https://github.com/noetl/ehgraph/pull/44), [PR #45](https://github.com/noetl/ehgraph/pull/45), [PR #46](https://github.com/noetl/ehgraph/pull/46) | #43 fixes: fewer whole-graph copies per Cypher write, view-size estimate and pre-build gate, `graph.snapshot.info` reads counters | Merged |
 | [#43: Bolt OOM kill during single Cypher writes at size M](https://github.com/noetl/ehgraph/issues/43) | Memory growth of the cached head view on the write path | Closed |
 | [#32: Graph database evaluation](https://github.com/noetl/ehgraph/issues/32) | Evaluation of graph databases against ehgraph; source of the category comparison in [15.2](ch15-02-model.md#how-ehgraph-v3-compares-with-other-graph-database-categories) | Closed |
-| [Wiki: Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture) | The comparison, the multi-tenant design, the backup model and these numbers | Wiki, `cc84b37` |
+| [Wiki: Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture) | The comparison, the multi-tenant design, the backup model, these numbers, and container OS and isolation runtimes (section 6) | Wiki, `cc84b37`; section 6 at `9076281` |
 
 ## Check your understanding
 

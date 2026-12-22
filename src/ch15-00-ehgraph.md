@@ -13,8 +13,8 @@ embedded graph stays off unless `NOETL_EHGRAPH_EMBEDDED` is exactly
 The chapter is PARTIAL for those two reasons: an untagged revision, and
 a switch that is off by default. Most code facts describe the embedded
 revision `f200516` and server v3.161.2. Production facts come from the
-dated public record. Where ehgraph's own pages disagree with the code
-at that revision, the chapter follows the code and names the page.
+dated public record. Where ehgraph's own documentation lags the code at
+that revision, the chapter follows the code (see [Sources](#sources)).
 
 Standalone ehgraph has moved on since that revision. Its newer
 snapshot format, format 3, stores a graph's adjacency index already
@@ -41,14 +41,20 @@ Sections that describe format 3 say so.
 - [15.6 Operations](ch15-06-operations.md) <span class="status status-partial">PARTIAL</span> — backup to a directory or GCS, compaction (off by default), memory budgets, backing up format-3 snapshot folders, the measured cost of opening them, and the measured cost of three isolation runtimes.
 - [15.7 Where It Is Heading](ch15-07-where-next.md) <span class="status status-target">TARGET</span> — the designs that would use ehgraph as a read model of runtime topology, a multi-tenant design for serving graphs of very different sizes from immutable snapshots, and the choice of host and isolation tier. Read replicas are not built.
 
-```admonish note title="Three pages are behind the code at f200516"
-`docs/wiki/Roadmap.md` still lists compaction and "an S3 or GCS client"
-as not in this release. `docs/wiki/Architecture.md` still describes the
-backup prefix as a directory standing in for an object store.
-`docs/wiki/Embedding.md` still says noetl-server pins `760f572`.
-[15.5](ch15-05-embedded.md) and [15.6](ch15-06-operations.md) follow
-the code and quote the stale sentences beside it.
-```
+## Sources
+
+- Embedded revision: server v4.10.1 pins ehgraph git `f200516`
+  (2026-11-10, `Cargo.toml:252`); ehgraph has no release tag.
+- Production state: the dated public record of 2026-11-22, detailed in
+  [15.1](ch15-01-three-stores.md).
+- Three ehgraph wiki pages are behind the code at `f200516`, and the
+  chapter follows the code: `docs/wiki/Roadmap.md` still lists
+  compaction and "an S3 or GCS client" as not in this release;
+  `docs/wiki/Architecture.md` still describes the backup prefix as a
+  directory standing in for an object store; `docs/wiki/Embedding.md`
+  still says noetl-server pins `760f572`. The stale sentences are
+  quoted in the Sources sections of [15.5](ch15-05-embedded.md#sources)
+  and [15.6](ch15-06-operations.md#measurement-notes-and-sources).
 
 ## Check your understanding
 

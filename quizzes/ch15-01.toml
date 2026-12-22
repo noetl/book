@@ -36,7 +36,7 @@ id = "a7b29012-aec8-4bb4-a04e-ab2030556456"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """What role do the designs (RFC #586, the cells RFC) give ehgraph?"""
+prompt.prompt = """What role do the runtime-topology and cell designs give ehgraph?"""
 prompt.distractors = [
   "The new system of record for executions.",
   "A replacement for the catalog.",

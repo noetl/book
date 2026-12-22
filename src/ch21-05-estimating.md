@@ -47,8 +47,8 @@ of tool kinds, and scale; whether that is worth 50 s is the question
 ```admonish warning title="The 4.5 s figure is older than the code you will run"
 The model's caveat: "several of these figures predate later dispatch
 fixes". A later measurement put orchestration at **~0.95 s per step**
-(MEASURED, prod, 2026-11-02, n = 4), in an RFC that is still under
-review (noetl/ai-meta PR #556). With that figure the estimate is
+(MEASURED, prod, 2026-11-02, n = 4), in a latency-reduction plan
+merged on 2026-11-17. With that figure the estimate is
 **~10 s + the work**. Which one is right for your cluster is exactly
 what you have to measure; [Chapter 22](ch22-00-orchestration-overhead.md)
 covers where the time goes.
@@ -81,6 +81,12 @@ Orchestration per step is then roughly *(execution wall clock − Σ
 `duration_ms`) ÷ step runs*. With n = 1 that is one observation, not a
 figure: label it MEASURED with the date, environment and n, as the
 model does.
+
+## Sources
+
+- The ~0.95 s per-step figure is from the latency-reduction plan,
+  ai-meta PR [#556](https://github.com/noetl/ai-meta/pull/556)
+  (`docs/rfc/latency-reduction-plan.md`), merged on 2026-11-17.
 
 ## Check your understanding
 

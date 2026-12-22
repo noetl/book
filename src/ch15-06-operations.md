@@ -6,7 +6,7 @@ ehgraph at git **`f200516`** can ship a backup to a directory or to
 Google Cloud Storage, can fold shipped change-log parts into a
 snapshot, and bounds the memory an instance will hold. The page is
 PARTIAL: there is no release tag, compaction is off unless the config
-turns it on, and the 15-minute restore target in the operations page
+turns it on, and the 15-minute restore target in ehgraph's operations guide
 has not been measured. The embedded graph's backup loop on production
 had shipped nothing on the 2026-11-22 reading
 ([15.1](ch15-01-three-stores.md)). The page describes `f200516`, except
@@ -17,8 +17,7 @@ details for those sections are collected under
 
 `GET /healthz` returns `instance_id`, `domain`, `role`, and `state`
 (`serving` once the process holds the lock). `GET /metrics` is
-Prometheus text. Every series carries `instance_id` and `domain`
-(`docs/wiki/Operations.md`).
+Prometheus text. Every series carries `instance_id` and `domain`.
 
 ## Backup
 
@@ -32,8 +31,7 @@ Prometheus text. Every series carries `instance_id` and `domain`
 Any other `scheme://` is refused (`lib.rs:132-136`). S3 is not a
 target at this revision.
 
-Both targets follow one order (`docs/wiki/Operations.md`, and
-`ehgraph-backup/src/lib.rs:10-16`):
+Both targets follow one order (`ehgraph-backup/src/lib.rs:10-16`):
 
 1. Immutable objects are put-if-absent: sealed parts, snapshots, `instance.json`, and schema files. On GCS that is an upload with `ifGenerationMatch=0` (`crates/ehgraph-backup/src/gcs.rs:7`). A retry does not rewrite an object that already landed.
 2. Per namespace, the manifest is written after the parts it names, and the head after the manifest.
@@ -46,7 +44,7 @@ errors (timeouts, 408, 429, 5xx) are retried 4 times
 (`gcs.rs:45`, `ATTEMPTS`). A 401 or 403 is `UNAUTHORIZED` and names the
 missing permissions. Inside the server, the graph uses the pod
 identity the server's own GCP auth uses, or a token the host passes
-through `OpenOptions::backup_token` (`docs/wiki/Embedding.md`).
+through `OpenOptions::backup_token`.
 
 A ship runs from the process that holds the lock: `backup_interval_s`
 (0 means ship only when asked; DEFAULT), `POST /v1/admin/backup` with
@@ -64,7 +62,7 @@ prefix.
 **RPO** is the unshipped tail: versions still in an unsealed part, plus
 anything sealed and not yet copied. Age seal bounds how long a record
 can sit unsealed (DEFAULT 30 seconds,
-[15.2](ch15-02-model.md)). The operations page states the bound as
+[15.2](ch15-02-model.md)). The operations guide states the bound as
 `backup_interval_s + seal_max_age_s`, and says that is 60 seconds with
 the example config and that 60 seconds is the RPO target. That 60 is
 GUIDANCE for the example config, not a measurement of a running
@@ -74,24 +72,13 @@ cluster. The reported series are
 `ehgraph_backup_last_shipped_timestamp_seconds` (0 if nothing has ever
 shipped).
 
-**RTO** is the time to copy the prefix plus replay on open.
-`docs/wiki/Operations.md` names a target of 15 minutes for one domain
-at the planning size of about 10⁶ elements, and says that target has
-not been measured against a real bucket (NOT_YET_MEASURED). The same
-page, under "What the lag means", also says there is no numeric RTO in
-this release and that restore time is the copy plus the rebuild. Both
-sentences are in that file. This chapter does not pick one of them.
-
-```admonish note title="Roadmap.md and Architecture.md still describe an older backup"
-`docs/wiki/Architecture.md` says the backup directory "is a filesystem
-prefix. It stands in for an object store until an S3-compatible client
-is chosen." `docs/wiki/Roadmap.md`, under "Not in this release", still
-lists "An S3 or GCS client" and "Compaction of log segments covered by
-a retained snapshot." At `f200516` the code has a GCS client
-(`gcs.rs`, and `open_target` on a `gs://` prefix) and has compaction,
-off by default (below). `docs/wiki/Operations.md` matches the code.
-The book follows the code.
-```
+**RTO** is the time to copy the prefix plus replay on open. The
+operations guide names a target of 15 minutes for one domain at the
+planning size of about 10⁶ elements, and says that target has not been
+measured against a real bucket (NOT_YET_MEASURED). The same guide,
+under "What the lag means", also says there is no numeric RTO in this
+release and that restore time is the copy plus the rebuild. Both
+sentences are in that guide. This chapter does not pick one of them.
 
 ### Folder-based immutable snapshots vs database export/import (STORE_FORMAT 3)
 
@@ -205,7 +192,7 @@ the `Default` impl at `:207`). `compact_min_parts` defaults to 8
 (`config.rs:151-153`).
 
 A prefix of sealed parts is dropped only when every part in it is all
-three of these (`docs/wiki/Operations.md`):
+three of these:
 
 - **Shipped:** at or below the backup checkpoint's `backed_up_version`. A part that was never backed up is never dropped.
 - **Covered** by a full snapshot written exactly at the new floor version.
@@ -256,28 +243,26 @@ session budget together exceed half the host
 (`budgets.rs:133-144`). With no detectable limit, the fixed session
 defaults apply and the graph is capped at 256 MiB
 (`budgets.rs:106-110`). The server sets no `[budgets]` of its own, so
-an armed embedded graph takes these derived numbers
-(`docs/wiki/Embedding.md`). `graph.instance.info` reports them.
+an armed embedded graph takes these derived numbers.
+`graph.instance.info` reports them.
 `ehgraph_budget_bytes{kind}` and `ehgraph_resident_graph_bytes` are
 the series.
 
-`docs/wiki/Operations.md` summarises
+The operations guide summarises
 `crates/ehgraph-store/tests/resident_bytes.rs` as about 1,660 bytes per
 element for a `noetl-cluster`-shaped graph (about six properties,
 including a two-entry map on nodes, and one property on edges) and
 about 670 bytes for an element with no properties. On that summary,
 10⁴ cluster-shaped elements are about 16 MiB and 10⁶ are about 1.6
-GiB, and the page says to budget about 20% more for allocator
+GiB, and the guide says to budget about 20% more for allocator
 overhead. The test itself asserts that the estimate stays within 25%
-of the measured heap (`resident_bytes.rs:133-137`). This chapter did
-not re-run the test, so those byte figures are the operations page's
-summary, not a new measurement. The planning size of about 10⁶
+of the measured heap (`resident_bytes.rs:133-137`). Those byte figures
+are the operations guide's summary, not a new measurement. The planning size of about 10⁶
 elements is the roadmap's assumption (GUIDANCE), the same one
 [15.2](ch15-02-model.md) cites.
 
 Call `start_maintenance` on an embedded graph. Without it, idle
-sessions never expire and the budget fills
-(`docs/wiki/Embedding.md`). The server does call it
+sessions never expire and the budget fills. The server does call it
 ([15.5](ch15-05-embedded.md)).
 
 ## Size M benchmarks: opening a format-3 snapshot (STORE_FORMAT 3) {#size-m-benchmarks-reported-by-pr-51-store_format-3}
@@ -490,9 +475,29 @@ pairs microVMs with a warm pool.
 
 ## Measurement notes and sources
 
-The format-3 and isolation-runtime measurements on this page are
-ehgraph's own, reported in its design notes (its wiki) and pull requests, and were not re-run for this book.
+The notes below give the sources for each section of this page. The
+format-3 and isolation-runtime measurements on this page are
+ehgraph's own, reported in its design notes (its wiki) and pull
+requests, and were not re-run for this book.
 
+- **Backup, compaction and budgets at `f200516`.** The health and
+  metrics labels, the backup order, the compaction conditions, the RPO
+  and RTO statements, and the per-element memory summary of
+  `resident_bytes.rs` come from ehgraph `docs/wiki/Operations.md` at
+  `f200516`, checked against the code paths cited inline. This chapter
+  did not re-run `resident_bytes.rs`. The server's
+  backup token path, the derived embedded budgets, and the need to call
+  `start_maintenance` come from `docs/wiki/Embedding.md` at the same
+  revision.
+- **Two ehgraph wiki pages still describe an older backup.**
+  `docs/wiki/Architecture.md` says the backup directory "is a filesystem
+  prefix. It stands in for an object store until an S3-compatible client
+  is chosen." `docs/wiki/Roadmap.md`, under "Not in this release", still
+  lists "An S3 or GCS client" and "Compaction of log segments covered by
+  a retained snapshot." At `f200516` the code has a GCS client
+  (`gcs.rs`, and `open_target` on a `gs://` prefix) and has compaction,
+  off by default. `docs/wiki/Operations.md` matches the code. The book
+  follows the code.
 - **Format-3 snapshots and Size M benchmarks.** ehgraph [PR #51](https://github.com/noetl/ehgraph/pull/51) (benchmarks produced at commit `12bb435`; one further commit, `bd43150`, preceded the merge as `fbc9594` on 2026-12-21) and section 5 of the ehgraph wiki page [Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture) (at `cc84b37`). The folder backup and restore model (digest checks, atomic rename, `RESTORE_INCOMPLETE`) is cited from wiki sections 4 and 6; the code at `fbc9594` was not re-read for this chapter.
 - **Isolation runtimes (`crun` and gVisor).** Section 6 of the same wiki page, at `9076281`. Linux/amd64 test host: Linux Mint 22.3, kernel `7.0.0-44-generic` x86_64, AMD Ryzen 9 9955HX, rootless Podman 4.9.3. Image `ubuntu:26.04` (needed for `GLIBC_2.39`). Container flags: `--network=none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`, snapshot mounts `:ro`. Rootless gVisor ran with `--runtime-flag=ignore-cgroups`. gVisor `runsc` release-20261221.0.
 - **Firecracker.** Section 6 of the same wiki page, at `832f7a0`, which reports the measured Firecracker results. The verification rerun was on 2026-12-21, 9:59-10:00 PM PT.

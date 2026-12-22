@@ -17,14 +17,22 @@ or an agent that something else calls:
    agent / app ─ POST /api/agents/send ─►  playbooks with metadata.expose.agent
 ```
 
-Every code fact in this chapter was checked against **`noetl/server`
-v3.165.5**, **`noetl/tools` v4.7.3** (the agent and MCP sources are
-unchanged since v4.7.1, which is the version **`noetl/worker` v6.19.2**
-pins exactly), **`noetl/worker` v6.19.2**, **`noetl/cli` v6.4.5** (the
-book's examples pin v9.27.0,
-and these CLI facts were not re-checked at v9.27.0) and **`noetl/gateway` v3.22.2**. Prod facts come from
-the dated as-built record in `noetl/ops` at `7695b1b` (2026-11-30),
-which is a record in a repository, not a live read of the cluster.
+For outbound calls, `mcp` and `agent` are tool kinds: a step that
+makes one JSON-RPC call, or a step that runs a model loop with tools.
+Inbound, a playbook opts in to being reachable, and the server presents
+it in the shape the caller expects, an MCP tool or an agent card,
+while running it as an ordinary execution underneath. NoETL keeps its
+own rules: the playbook is the unit of work, and nothing is meant to
+stay resident between calls (the few places where that bends are
+listed below). In the distributed runtime, the event log is the record
+in every direction; a local run leaves no history unless the optional
+event buffer is enabled ([8.4](ch08-04-event-buffer.md)).
+
+On the cluster, each direction is gated separately by switches on the
+server, the worker or the gateway, and every one of those switches is
+off by default. The local runtime and `noetl serve` need no switch.
+Turning a feature on and having anything use it are also different
+things, as the next section shows.
 
 ## What exists today
 
@@ -61,15 +69,18 @@ inbound routes "live but inert": no playbook declares
 `metadata.expose.mcp` or `expose.agent`, so `/api/mcp` lists only its
 three helper tools and `/api/agents` lists no cards. Exposing a playbook
 is a registration, not a flag, so this can change without a manifest
-change. The book has no live read.
+change.
 ```
 
 ## The execution-model rule
 
-NoETL's execution model (ai-meta `agents/rules/execution-model.md`)
-says playbooks are ephemeral blueprints: "Invoked on demand; no
-resident state between invocations beyond what the event log records." The MCP and
-agent code follows it, and the places where it bends are worth knowing:
+NoETL's execution model says playbooks are ephemeral blueprints:
+
+> Invoked on demand; no resident state between invocations beyond what
+> the event log records.
+
+The MCP and agent code follows it, and the places where it bends are
+worth knowing:
 
 - **No resident MCP server.** `/api/mcp` is a route on the existing
   server, not a separate process. It rebuilds its tool list from the
@@ -102,5 +113,20 @@ agent code follows it, and the places where it bends are worth knowing:
 
 [Chapter 19](ch19-00-project-mcp-agent.md) builds one of each: a
 playbook exposed as an MCP tool, and an agent step that calls it.
+
+## Sources
+
+- Code facts were checked against `noetl/server` v3.165.5,
+  `noetl/tools` v4.7.3, `noetl/worker` v6.19.2, `noetl/cli` v6.4.5 and
+  `noetl/gateway` v3.22.2. The agent and MCP sources in `noetl/tools`
+  are unchanged since v4.7.1, the version `noetl/worker` v6.19.2 pins
+  exactly.
+- The book's examples pin CLI v9.27.0; the CLI facts in this chapter
+  were checked at v6.4.5 and not re-checked at v9.27.0.
+- Prod facts come from the dated as-built record in `noetl/ops` at
+  `7695b1b` (2026-11-30), a record in a repository, not a live read of
+  the cluster. The book has no live read, including of which playbooks
+  are exposed.
+- The execution-model rule is ai-meta `agents/rules/execution-model.md`.
 
 {{#quiz ../quizzes/ch18-00.toml}}

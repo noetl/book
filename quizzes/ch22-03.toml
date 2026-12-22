@@ -48,7 +48,7 @@ id = "06f45f68-bb26-4159-8bbe-d70d4f1b0395"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """What actually shipped under Stage 4's tracking issue?"""
+prompt.prompt = """What actually shipped under the plan's Stage 4?"""
 prompt.distractors = [
   "One WASM command for every deterministic segment, including pure child playbooks.",
   "The EHDB execution partition became the authoritative state store.",

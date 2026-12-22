@@ -16,7 +16,7 @@ which job, at server **v3.161.2**, which embeds ehgraph at git
 |---|---|---|
 | **Postgres** | the event log (`noetl.event`), the catalog (`noetl.catalog`), credentials, commands | **yes: it is the system of record.** Every event is written with `INSERT INTO noetl.event` (`src/db/queries/event.rs:40`), and the catalog reads and writes Postgres by default ([3.4](ch03-04-two-catalogs.md)) |
 | **EHDB** | the command bus and the event bus ([13.4](ch13-04-two-buses.md)); a mirror of the event log; the chain store | **not yet for state.** It carries every command and event in flight. The event log reaches it as a mirror of the Postgres row (`src/handlers/ehdb_eventlog_mirror.rs`), appended asynchronously on production per the dated record of 2026-11-22. Making it the authoritative state store is a design ([Chapter 14](ch14-00-ehdb-state-substrate.md), TARGET) |
-| **ehgraph** | topology graphs: which instances exist, which pools they are in, which playbooks they can run, who knows whom | **never.** It is a *read model*: a picture projected from the instance registry. The design calls it "never authoritative" (ai-meta RFC `interstate-runtime-bus.md` §5) |
+| **ehgraph** | topology graphs: which instances exist, which pools they are in, which playbooks they can run, who knows whom | **never.** It is a *read model*: a picture projected from the instance registry. The runtime-topology design calls it "never authoritative" ([15.7](ch15-07-where-next.md)) |
 
 So the answer to "where is the truth about this execution?" is
 Postgres today. The answer to "what is connected to what?" is meant to
@@ -53,7 +53,7 @@ It is deliberately small:
 - **one writer per graph**, a single primary with no replicas yet;
 - graphs assumed to fit in one node's memory, up to about 10⁶ elements;
 - scale-out by adding instances per topology domain, not by splitting
-  one graph (`docs/wiki/Roadmap.md`).
+  one graph.
 
 ## Off by default, and idle where it is on
 
@@ -69,13 +69,23 @@ On production, the dated record of 2026-11-22 reads the graph as
 **embedded, writer switched on, and idle**:
 `noetl_instance_total{outcome="graph_written"}` was 0 since the server
 pod started on 2026-11-19, and the backup loop had shipped no new
-objects (ai-meta wiki Sessions-Log, 2026-11-22). A counter is a reading
+objects. A counter is a reading
 over a window, here about three days. It says nothing was written in
 that window, not that the writer cannot write.
 ```
 
 Sections 15.2–15.6 cover what ehgraph supports today. 15.7 covers what
 it is planned to become: the read model for runtime topology.
+
+## Sources
+
+- "Never authoritative": ai-meta RFC `interstate-runtime-bus.md` §5
+  (a draft; see [15.7](ch15-07-where-next.md#sources)).
+- One writer per graph, the 10⁶-element planning size, and scale-out by
+  domain: ehgraph `docs/wiki/Roadmap.md` at `f200516`.
+- The production reading (graph embedded, writer on, idle; 0
+  `graph_written` since 2026-11-19; no new backup objects): ai-meta
+  wiki Sessions-Log, 2026-11-22.
 
 ## Check your understanding
 

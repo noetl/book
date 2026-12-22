@@ -1,6 +1,6 @@
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """What role do RFC #586, the cells RFC, and the catalog RFC give ehgraph?"""
+prompt.prompt = """What role do the interstate-bus, cell and catalog designs give ehgraph?"""
 prompt.distractors = [
   "The system of record for cross-runtime messages.",
   "The registry the interstate bus reads to choose a destination.",
@@ -12,13 +12,13 @@ id = "f2f70f2d-1bdc-4706-afeb-1ea0bbb16388"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """RFC #586 says the instance graph is written on prod. What should a reader put beside that sentence?"""
+prompt.prompt = """A draft of the interstate design says the instance graph is written on prod. What should a reader put beside that sentence?"""
 prompt.distractors = [
   "The 2026-11-22 counter confirms a steady stream of writes.",
   "graph_written is not a real series.",
   "The writer flag being on means rows were committed.",
 ]
-answer.answer = "The 2026-11-22 reading: graph_written was 0 since the pod start on 2026-11-19. The page does not treat the RFC sentence as a fact."
+answer.answer = "The 2026-11-22 reading: graph_written was 0 since the pod start on 2026-11-19. The book does not treat 'written on production' as a fact."
 context = """A counter is a reading over a window. It does not show that the writer cannot write. See 15.1."""
 id = "b42dbd58-cb50-4ddb-a3ca-ae8b9786c602"
 
@@ -42,6 +42,6 @@ prompt.distractors = [
   "Yes, behind NOETL_CATALOG_PEERS, on by default.",
   "Yes. delegated_to is the same edge.",
 ]
-answer.answer = "No. The catalog RFC still lists ehgraph held_by nodes, and an edge from A's call to B's execution, as TARGET."
+answer.answer = "No. The catalog design still lists ehgraph held_by nodes, and an edge from A's call to B's execution, as TARGET."
 context = """The catalog phases themselves merged. The ehgraph projection of them did not."""
 id = "d824848c-7cbe-4f08-9d3e-f5312698e111"

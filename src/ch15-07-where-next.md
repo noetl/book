@@ -9,11 +9,12 @@ that projection was idle ([15.1](ch15-01-three-stores.md),
 [15.5](ch15-05-embedded.md)). Nothing in the server reads the graph.
 The designs below would keep that arrangement and point more topology
 questions at it. They are drafts. None of the TARGET pieces is built.
-The page is TARGET. The multi-tenant setup near the end is about
-standalone ehgraph, not the server. It combines three pieces
-(#51, #49, #50) on top of the merged #47 tenant-container PoC. One of
-the three (#51) and the #47 PoC have merged; #49 and #50 are open, and
-the setup as a whole has not been built.
+The page is TARGET. Near the end, the multi-tenant
+design describes standalone ehgraph, not the server. It combines
+format-3 snapshots with a snapshot puller and a warm-pool tenant
+router, built on a tenant-container proof of concept. The snapshot
+format and the proof of concept are merged; the puller and the router
+are not, and the design as a whole has not been built.
 
 A **read model** here means a picture projected from somewhere else.
 The registry, the event log, or another store remains the record. The
@@ -86,24 +87,26 @@ catalog chapters. ehgraph is not on that path at `f200516`.
 
 ## Multi-tenant cloud setup: mixed tenant sizes, warm pool, atomic reload
 
-The ehgraph wiki page
-[Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture)
-(`cc84b37`, section 3) draws a cloud setup for many tenants whose
-graphs differ a lot in size. It combines three pieces of work
-(#51, #49, #50) on top of the merged #47 tenant-container PoC. Of the
-three, only #51 has merged; #49 and #50 are open. The diagram is the
-target design.
+Hosting many tenants is easy when their graphs are alike. It gets hard
+when they differ a lot in size: a shared, always-on server has to be
+sized for the largest tenants and the busiest moment, and it keeps
+memory for tenants that are idle. Immutable snapshots allow a different
+shape. Each tenant's graph lives as a versioned folder in object
+storage, and a reader loads only the tenant it is serving, only while
+that tenant is active. ehgraph's design notes (its wiki) draw such a setup for a
+cloud with many tenants of mixed sizes.
 
 ```admonish partial title="Which pieces have landed (checked 2026-12-21)"
-- **Merged:** [PR #51](https://github.com/noetl/ehgraph/pull/51), `STORE_FORMAT` 3 read-only mmap CSR snapshots, as `fbc9594` on ehgraph `main` ([15.2](ch15-02-model.md#read-only-mmap-csr-snapshots-store_format-3)). The embedded server pin described in this chapter is `f200516` (server v4.10.1), a build whose `STORE_FORMAT` constant is 2 (files stay at format 1 on disk until compaction runs).
-- **Merged:** [PR #47](https://github.com/noetl/ehgraph/pull/47), the dedicated tenant container PoC (LadybugDB + DuckDB + Polars).
-- **Open, owner review:** [PR #49](https://github.com/noetl/ehgraph/pull/49), the S3/object-store snapshot puller.
-- **Open, owner review:** [PR #50](https://github.com/noetl/ehgraph/pull/50), the warm-pool tenant router.
+- **Merged:** format-3 read-only mmap CSR snapshots, in standalone ehgraph ([15.2](ch15-02-model.md#read-only-mmap-csr-snapshots-store_format-3)). The graph embedded in the server comes from an earlier build (`f200516`, server v4.10.1) that does not have format 3.
+- **Merged:** a dedicated tenant-container proof of concept (LadybugDB + DuckDB + Polars).
+- **Not merged:** the S3/object-store snapshot puller.
+- **Not merged:** the warm-pool tenant router.
 
-The tenant-container PoC currently opens LadybugDB `graph.lbdb` files,
-not ehgraph `graph.csr`. Nothing yet joins the container, the puller
-and the router to format-3 snapshots, so the setup below is TARGET as
-a whole.
+The tenant-container proof of concept currently opens LadybugDB
+`graph.lbdb` files, not ehgraph `graph.csr`. Nothing yet joins the
+container, the puller and the router to format-3 snapshots, so the
+setup below is TARGET as a whole. The pull requests are listed under
+[Sources](#sources).
 ```
 
 Each tenant keeps its data in its own immutable snapshot folder, one
@@ -118,7 +121,7 @@ claimed that tenant. An idle tenant needs no running process.
           |                             |
           v                             v
  +--------------------------------------------------------+
- | Warm-pool router (PR #50): tenant-scoped claim token   |
+ | Warm-pool router: tenant-scoped claim token           |
  +--------------------------------------------------------+
           |                             |
           | claim tenant M              | claim tenant S
@@ -129,12 +132,12 @@ claimed that tenant. An idle tenant needs no running process.
  | claimed by M       |        | claimed by S       |        | warm, unclaimed |
  | mmap tenant M      |        | mmap tenant S      |        |                 |
  | graph.csr          |        | graph.csr          |        |                 |
- | read-only (PR #51) |        | read-only (PR #51) |        |                 |
+ | read-only          |        | read-only          |        |                 |
  +--------------------+        +--------------------+        +-----------------+
           ^                             ^
           :                             :
           : pull + SHA-256 verify       : pull + SHA-256 verify
-          : (PR #49)                    : (PR #49)
+          :                             :
           :                             :
  +--------------------+        +--------------------+        +-----------------+
  | Tenant M folder    |        | Tenant S folder    |        | Tenant L folder |
@@ -155,8 +158,8 @@ claimed that tenant. An idle tenant needs no running process.
 
 **Why this helps when tenants differ in size**
 
-- **Memory follows active tenants.** A claimed container holds only its own tenant's mapped snapshot. At Size M the mapped open (`h-map`, warm, Linux/amd64 test host) used about 62 MiB resident (VmRSS 61.9 MiB), of which about 1.3 MiB was private heap (RssAnon); the rest is shareable, file-backed pages ([15.6](ch15-06-operations.md#size-m-benchmarks-reported-by-pr-51-store_format-3), Table 1).
-- **No shared heap between tenants.** Each tenant runs in its own container with its own lease token. In the open PR #50 test, a lease for one tenant was refused (401) on another tenant's container. The wiki status note (`cc84b37`) says the tenant-container PoC of PR #47 that this builds on opens LadybugDB files, not `graph.csr`.
+- **Memory follows active tenants.** A claimed container holds only its own tenant's mapped snapshot. At Size M the mapped open (warm, Linux/amd64 test host) used about 62 MiB resident (VmRSS 61.9 MiB), of which about 1.3 MiB was private heap (RssAnon); the rest is shareable, file-backed pages ([15.6](ch15-06-operations.md#size-m-benchmarks-reported-by-pr-51-store_format-3), Table 1).
+- **No shared heap between tenants.** Each tenant runs in its own container with its own lease token. In a test of the router, still under review, a lease for one tenant was refused (401) on another tenant's container. The tenant-container proof of concept that the router builds on opens LadybugDB files, not `graph.csr`.
 - **Refresh without downtime.** A new snapshot version is mapped next to the old one and swapped in with one atomic pointer change (0.24 microseconds p50 on the Linux/amd64 test host, Table 2 in [15.6](ch15-06-operations.md#table-2-snapshot-creation-cost-and-zero-downtime-reload)). Queries already running finish on the old version.
 
 **Contrast with an always-on shared multi-tenant database server**
@@ -174,7 +177,6 @@ Always-on shared database server
                                  |
                                  +--> Sized for peak of all tenants,
                                       paid for while most are idle
-
 
 ehgraph snapshot folders + warm pool
 ------------------------------------
@@ -199,7 +201,6 @@ they open published immutable snapshot folders read-only rather than
 tailing a primary's `data_dir` or change log, so Stage 1 read replicas
 remain unbuilt, as the next section describes.
 
-
 ## Container OS and tenant isolation runtimes
 
 <span class="status status-partial">PARTIAL</span>
@@ -207,25 +208,20 @@ remain unbuilt, as the next section describes.
 The snapshot format decides how fast a tenant's graph is ready to
 query. The host OS and the isolation runtime decide how fast a
 tenant's container or VM is ready, and how strongly tenants are
-separated. This section follows section 6 of the ehgraph wiki page
-[Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture)
-at `9076281` and `832f7a0`, which records what the ehgraph repo uses today and the
-isolation choices it lists for production. The wiki reports gVisor
-(`runsc` release-20261221.0) measured side by side with rootless
-`crun` on a Linux/amd64 test host; those numbers are in
-[15.6](ch15-06-operations.md#isolation-runtimes-reported-rootless-crun-vs-gvisor-runsc-size-m).
-The wiki at `832f7a0` also reports Firecracker
-microVMs measured on the same Linux/amd64 test host; those numbers
-are in
+separated. This section describes what ehgraph uses today and the
+isolation choices its design notes list for production. The runtime
+comparisons behind it are measured: gVisor (`runsc`) side by side
+with rootless `crun`, and Firecracker microVMs, all on the same
+Linux/amd64 host, reported in
+[15.6](ch15-06-operations.md#isolation-runtimes-reported-rootless-crun-vs-gvisor-runsc-size-m)
+and
 [15.6](ch15-06-operations.md#firecracker-microvms-reported-size-m).
-This book did not re-run or
-re-check any of this in code.
 
 ### Host OS
 
-The wiki names **Linux** (x86_64 or arm64), with snapshots on local
-NVMe (ext4, XFS or btrfs), as the host for fast tenant warm-up,
-because Linux gives:
+ehgraph's design notes name **Linux** (x86_64 or arm64), with
+snapshots on local NVMe (ext4, XFS or btrfs), as the host for fast
+tenant warm-up, because Linux gives:
 
 - zero-copy read-only `mmap` of `graph.csr`;
 - one OS page cache shared by all containers on the host, so containers that map the same snapshot files share the same file-backed pages;
@@ -233,14 +229,21 @@ because Linux gives:
 - read-only bind mounts (`:ro`) of each tenant's snapshot folder;
 - optional kernel fs-verity where the filesystem supports it.
 
-It repeats the Size M `h-map` figures from section 5: open + first
-1-hop query p50 222.56 ms warm and 258.89 ms cold on the Linux/amd64
-test host, with 61.9 MiB VmRSS of which 1.3 MiB is private heap
-(RssAnon); on the macOS/arm64 test host the same warm open took
-863.77 ms p50. The wiki adds that these are snapshot open times inside
-one process, not container start times.
+The Size M measurements show the effect of the platform. A warm mapped
+open plus the first 1-hop query took 222.56 ms p50 on the Linux/amd64
+host and 863.77 ms p50 on the macOS/arm64 host; most of that gap comes
+from the digest check, about 90 ms warm on Linux against about 600 ms
+on macOS. These are snapshot open times inside one process, not
+container start times.
 
 ### Container base image
+
+A tenant reader should spend its start-up time on the snapshot, not on
+its own runtime. A minimal base image is expected to help: no shell, and
+no language
+interpreter to start. The images ehgraph uses
+today, and the one its design notes recommend for native Rust readers,
+are:
 
 | Image | Where | Base image | Notes |
 |---|---|---|---|
@@ -281,13 +284,17 @@ one process, not container start times.
 
 ### How to choose
 
-The wiki's guidance:
+Warm open time barely separates the three runtimes: in the Size M
+measurements, warm mapped opens stayed within about 23 ms of each
+other. The runtimes differ in memory per open, in cold-open and boot
+cost, and in the strength of the boundary
+([15.6](ch15-06-operations.md#firecracker-microvms-reported-size-m)).
+ehgraph's design notes give this guidance:
 
-- Start with **rootless containers** on Linux: they keep the shared page-cache benefit of read-only mmap snapshots and are what the tenant-container PoC ([PR #47](https://github.com/noetl/ehgraph/pull/47)) runs today.
+- Start with **rootless containers** on Linux: they keep the shared page-cache benefit of read-only mmap snapshots and are what the tenant-container proof of concept runs today.
 - Move to **gVisor** when tenants run untrusted queries and you want to keep containers and Kubernetes scheduling, accepting a small warm open-latency cost and about 3x the resident memory per open (see the measured results in [15.6](ch15-06-operations.md#isolation-runtimes-reported-rootless-crun-vs-gvisor-runsc-size-m)).
 - Use **Firecracker** when tenants must be separated by a hardware virtualization boundary. Keep a warm pool of microVMs, and attach each tenant's snapshot folder read-only. The measured Firecracker results are in [15.6](ch15-06-operations.md#firecracker-microvms-reported-size-m).
 - In all three tiers the tenant data stays a read-only snapshot folder, so the backup and restore model in [15.6](ch15-06-operations.md#folder-based-immutable-snapshots-vs-database-exportimport-store_format-3) does not change.
-
 
 ## Read replicas are not built
 
@@ -314,6 +321,11 @@ Sharding and multi-writer are deferred on the same page. The graphs
 this server is for are assumed to fit on one node, up to about 10⁶
 elements (GUIDANCE). Scale-out in this design is another instance,
 another domain, not a split namespace.
+
+## Sources
+
+- Multi-tenant design: the ehgraph wiki page [Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture) (at `cc84b37`), section 3. [PR #51](https://github.com/noetl/ehgraph/pull/51) (format-3 snapshots, merged as `fbc9594`) and [PR #47](https://github.com/noetl/ehgraph/pull/47) (tenant-container proof of concept) are merged; [PR #49](https://github.com/noetl/ehgraph/pull/49) (snapshot puller) and [PR #50](https://github.com/noetl/ehgraph/pull/50) (warm-pool router) were open and in owner review on 2026-12-21.
+- Container OS, base images and isolation tiers: section 6 of the same wiki page (at `9076281` and `832f7a0`). The distroless or scratch base is recommended, not built. The book did not re-run the runtime measurements or re-check the image and isolation details in code.
 
 ## Check your understanding
 

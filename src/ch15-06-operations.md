@@ -11,8 +11,8 @@ has not been measured. The embedded graph's backup loop on production
 had shipped nothing on the 2026-11-22 reading
 ([15.1](ch15-01-three-stores.md)). The page describes `f200516` except
 for the subsections explicitly marked as `fbc9594` (PR #51),
-and the isolation-runtime section, which reports wiki `9076281`
-section 6 (the wiki does not say which ehgraph commit those
+and the isolation-runtime sections, which report wiki `9076281`
+and `832f7a0` section 6 (the wiki does not say which ehgraph commit those
 benchmark binaries were built from).
 
 `GET /healthz` returns `instance_id`, `domain`, `role`, and `state`
@@ -359,11 +359,12 @@ failed; zero warnings.
 
 These numbers are copied from section 6 of the ehgraph wiki page
 [Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture)
-at `9076281`. This book did not re-run them. They compare two of the
+at `9076281` (the Firecracker results below come from `832f7a0`). This book did not re-run them. They compare two of the
 isolation tiers described in
 [15.7](ch15-07-where-next.md#container-os-and-tenant-isolation-runtimes).
-Firecracker is not in the tables: the wiki says it is staged and
-waiting for `/dev/kvm` access, so no Firecracker numbers are given.
+Firecracker is measured separately in
+[Firecracker microVMs reported (Size M)](#firecracker-microvms-reported-size-m)
+below.
 
 **Setup, as the wiki reports it.** Linux/amd64 test host: Linux Mint
 22.3, kernel `7.0.0-44-generic` x86_64, AMD Ryzen 9 9955HX, rootless
@@ -398,8 +399,80 @@ both runtimes `CapEff=CapBnd=0` and `NoNewPrivs=1`, and writes to
 
 - **Small latency cost.** gVisor adds ~12 ms to an empty container start and ~11 ms to the warm Size M `h-map` open, while keeping full read-only and zero-capability isolation.
 - **Memory cost.** gVisor used ~3x more resident memory after open (~196 MiB vs ~62 MiB VmRSS), because snapshot mounts go through 9p instead of sharing the host ext4 page cache directly.
-- **Firecracker** microVMs are not measured yet (staged, awaiting `/dev/kvm` access), so no Firecracker numbers are given.
+- **Firecracker** microVMs (measured separately below) opened Size M warm in 245.8 ms p50, about 12 ms above gVisor, with about 60 MiB guest VmRSS after open; cold opens (442.2 ms p50) and microVM boot (about 0.62-0.66 s p50 to guest init) cost more.
 
+
+
+## Firecracker microVMs reported (Size M)
+
+These numbers are copied from section 6 of the ehgraph wiki page
+[Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture)
+at `832f7a0`, which adds the measured Firecracker results beside the
+`crun` and gVisor comparison above. This book did not re-run them. They
+cover the third isolation tier described in
+[15.7](ch15-07-where-next.md#container-os-and-tenant-isolation-runtimes).
+
+**Setup, as the wiki reports it.** The same Linux/amd64 test host as
+the gVisor vs `crun` runs. Firecracker v1.19.0, guest kernel
+`6.1.188+`. Each microVM: 2 vCPUs, 1024 MiB guest memory. Size M
+snapshot `snap-45-28`: 100,009 nodes / 999,954 edges. Verification
+rerun on 2026-12-21, 9:59-10:00 PM PT: 10 warm and 10 cold runs. The
+root drive and the snapshot drive were both attached read-only and
+mounted read-only ext4 inside the guest. After the write-denial
+checks, the guest mounted a writable tmpfs on `/tmp` so that
+`ro_mount_verify` could create its temporary directory, matching the
+earlier `crun` and gVisor tests, which used `--tmpfs /tmp`. The root
+and snapshot drives stayed read-only. Bare boots: 10 bare boots from
+the earlier cycle on the same evening, which booted the guest to
+`FCGUEST_DONE` without loading the snapshot.
+
+**Read-only and isolation check:**
+
+- `ro_mount_verify verify-mapped`: PASS 10/10 warm and 10/10 cold. Each run reported `csr_equals_arrow_rebuild: true`, `queries_compared: 6`, and open_kind `Mapped{verity:false}`. fs-verity was not verified.
+- Writes to `/` denied 10/10 warm and 10/10 cold; writes to the snapshot drive denied 10/10 warm and 10/10 cold. The tmpfs on `/tmp` was mounted writable in all 20 runs, and all 20 guests completed.
+- An earlier cycle of 20 warm and cold runs without a writable `/tmp` could not finish `verify-mapped` (0/20) only because the check could not create its temporary directory on the read-only root ("create a temp dir: Read-only file system"). That was a test-setup limitation, not a snapshot verification failure: the snapshot still opened (`csr_rc=0`) and writes to `/` and to the snapshot drive were denied in all 20 runs. The rerun with tmpfs above is the verification result.
+
+| Measurement (p50 / p95, ms) | Bare boot | Firecracker warm | Firecracker cold |
+|---|---:|---:|---:|
+| Boot to guest init (host time) | 662.8 / 666.4 | 648.0 / 658.5 | 619.4 / 650.4 |
+| Full run wall time (host start to `FCGUEST_DONE`; includes boot and guest work, not shutdown) | 663.9 / 667.8 | 1,693.3 / 1,744.2 | 1,661.4 / 1,727.9 |
+| Size M `h-map` open | — (snapshot not loaded) | 245.8 / 258.5 | 442.2 / 487.0 |
+| First query (`one_hop`) | — | 1.357 / 1.867 | 0.898 / 1.587 |
+
+Full run wall time is measured from host start until the guest prints
+`FCGUEST_DONE`, so it includes microVM boot and the guest's work; the
+host then stops the Firecracker process. It does not include shutdown,
+and it is not the snapshot open time.
+
+| Memory | Bare boot | Firecracker warm | Firecracker cold |
+|---|---:|---:|---:|
+| Guest VmRSS after Size M `h-map` open, p50 | — | 61,564 KiB (~60 MiB) | 59,516 KiB |
+| Guest RssAnon after Size M `h-map` open, p50 | — | 1,288 KiB | 260 KiB |
+| Host Firecracker process peak RSS, p50 / p95 | 65,446 / 66,169 KiB | 354,190 / 357,662 KiB | 353,682 / 357,635 KiB |
+
+Guest memory and host process memory are different measurements.
+Guest VmRSS after open (about 58-60 MiB, measured inside the guest) is
+the guest's own resident memory. Host Firecracker process peak RSS
+(about 354,000 KiB, roughly 346 MiB, for runs that loaded the
+snapshot) is the whole microVM process on the host, which includes
+the guest's memory allocation (1024 MiB configured guest memory, of
+which resident pages are counted on the host). The two are not
+additive, and the host figure is not guest memory.
+
+**Comparison with the container results above** (Size M `h-map` open, ms)
+
+| Runtime | Warm open p50 / p95 | Cold open p50 / p95 | Memory after warm open |
+|---|---:|---:|---|
+| Rootless `crun` | 222.5 / 259.4 | 258.8 / 261.7 | 63,224 KiB guest/container VmRSS |
+| gVisor `runsc` | 233.8 / 257.2 | 233.3 / 256.1 | 200,348 KiB guest/container VmRSS |
+| Firecracker microVM | 245.8 / 258.5 | 442.2 / 487.0 | 61,564 KiB guest VmRSS |
+
+**The wiki's takeaways:**
+
+- Warm Size M `h-map` open inside a Firecracker microVM was 245.8 ms p50, about 23 ms above rootless `crun` (222.5 ms) and about 12 ms above gVisor (233.8 ms).
+- Cold Size M `h-map` open was 442.2 ms p50, higher than `crun` cold (258.8 ms) and gVisor cold (233.3 ms). The 10 cold Firecracker opens fell into two groups, roughly 409-433 ms and 451-490 ms, so the median lies between the groups.
+- Guest memory after open was about 60 MiB VmRSS, close to `crun` (~62 MiB) and well below gVisor (~196 MiB).
+- Boot to guest init took about 0.62-0.66 s p50 in this setup.
 
 ### References
 
@@ -416,7 +489,7 @@ merged state.
 | [PR #44](https://github.com/noetl/ehgraph/pull/44), [PR #45](https://github.com/noetl/ehgraph/pull/45), [PR #46](https://github.com/noetl/ehgraph/pull/46) | #43 fixes: fewer whole-graph copies per Cypher write, view-size estimate and pre-build gate, `graph.snapshot.info` reads counters | Merged |
 | [#43: Bolt OOM kill during single Cypher writes at size M](https://github.com/noetl/ehgraph/issues/43) | Memory growth of the cached head view on the write path | Closed |
 | [#32: Graph database evaluation](https://github.com/noetl/ehgraph/issues/32) | Evaluation of graph databases against ehgraph; source of the category comparison in [15.2](ch15-02-model.md#how-ehgraph-v3-compares-with-other-graph-database-categories) | Closed |
-| [Wiki: Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture) | The comparison, the multi-tenant design, the backup model, these numbers, and container OS and isolation runtimes (section 6) | Wiki, `cc84b37`; section 6 at `9076281` |
+| [Wiki: Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture) | The comparison, the multi-tenant design, the backup model, these numbers, and container OS and isolation runtimes (section 6), including the measured Firecracker results | Wiki, `cc84b37`; section 6 at `9076281` and `832f7a0` |
 
 ## Check your understanding
 

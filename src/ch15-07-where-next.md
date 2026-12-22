@@ -209,13 +209,16 @@ query. The host OS and the isolation runtime decide how fast a
 tenant's container or VM is ready, and how strongly tenants are
 separated. This section follows section 6 of the ehgraph wiki page
 [Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture)
-at `9076281`, which records what the ehgraph repo uses today and the
+at `9076281` and `832f7a0`, which records what the ehgraph repo uses today and the
 isolation choices it lists for production. The wiki reports gVisor
 (`runsc` release-20261221.0) measured side by side with rootless
 `crun` on a Linux/amd64 test host; those numbers are in
 [15.6](ch15-06-operations.md#isolation-runtimes-reported-rootless-crun-vs-gvisor-runsc-size-m).
-Firecracker microVMs are not yet measured: the wiki says the setup is
-staged and waiting for `/dev/kvm` access. This book did not re-run or
+The wiki at `832f7a0` also reports Firecracker
+microVMs measured on the same Linux/amd64 test host; those numbers
+are in
+[15.6](ch15-06-operations.md#firecracker-microvms-reported-size-m).
+This book did not re-run or
 re-check any of this in code.
 
 ### Host OS
@@ -264,7 +267,7 @@ one process, not container start times.
    |      runtime boundary: gVisor user-space kernel intercepts
    |        guest syscalls, then uses a small set of host syscalls
    |
-   +--> Tier 3: Firecracker microVM (staged, not yet measured)
+   +--> Tier 3: Firecracker microVM (measured, see 15.6)
           feed: read-only virtio-blk drive or virtiofs
           tenant guest: minimal Linux guest kernel + rootfs
           runtime boundary: KVM hardware virtualization
@@ -274,7 +277,7 @@ one process, not container start times.
 |---|---|---|---|---|---|
 | **Rootless Podman / containerd** (`--read-only`, `--cap-drop ALL`, `--security-opt no-new-privileges`, cgroups v2, `:ro` bind mount) | Linux namespaces, cgroups, seccomp; user namespaces for rootless | Yes, syscalls go to the shared host kernel | Shared host page cache; read-only mapped pages can be shared by every container on the host | Lowest: what the PoC uses today (rootless Podman) | Fastest recycle and lowest memory overhead when tenants share read-only pages; tenants trusted at the kernel level or separated by other controls |
 | **gVisor (`runsc`)** | User-space application kernel that intercepts guest syscalls | No, only a limited set of host syscalls is used by gVisor itself | File access goes through gVisor, so direct sharing of host page-cache pages is limited; some syscall and I/O overhead | Low to moderate: same OCI images and Kubernetes `RuntimeClass`, extra runtime layer | Stronger isolation than plain containers without a VM per tenant; standard `distroless` / `scratch` images |
-| **Firecracker microVMs** | KVM hardware virtualization; each microVM runs its own minimal Linux guest kernel and minimal rootfs | No, the guest kernel is separate from the host kernel | Each guest has its own page cache. Attach the snapshot read-only as a `virtio-blk` read-only drive or via `virtiofs`; whether guests share host-cached pages depends on the host-side cache and DAX setup | Moderate: microVM boot plus guest kernel boot. Firecracker's published design boots a microVM in about 125 ms (roughly 100-150 ms); this is an architectural characteristic of Firecracker, **not** an ehgraph measurement | Strongest kernel/hardware boundary for untrusted multi-tenant workloads; pair with a warm microVM pool and read-only snapshot attachments |
+| **Firecracker microVMs** | KVM hardware virtualization; each microVM runs its own minimal Linux guest kernel and minimal rootfs | No, the guest kernel is separate from the host kernel | Each guest has its own page cache. Attach the snapshot read-only as a `virtio-blk` read-only drive or via `virtiofs`; whether guests share host-cached pages depends on the host-side cache and DAX setup | Moderate: microVM boot plus guest kernel boot. Firecracker's published design boots a microVM in about 125 ms (roughly 100-150 ms); this is an architectural characteristic of Firecracker, **not** an ehgraph measurement; the boot times measured on the Linux/amd64 test host are in the Firecracker results in [15.6](ch15-06-operations.md#firecracker-microvms-reported-size-m) | Strongest kernel/hardware boundary for untrusted multi-tenant workloads; pair with a warm microVM pool and read-only snapshot attachments |
 
 ### How to choose
 
@@ -282,7 +285,7 @@ The wiki's guidance:
 
 - Start with **rootless containers** on Linux: they keep the shared page-cache benefit of read-only mmap snapshots and are what the tenant-container PoC ([PR #47](https://github.com/noetl/ehgraph/pull/47)) runs today.
 - Move to **gVisor** when tenants run untrusted queries and you want to keep containers and Kubernetes scheduling, accepting a small warm open-latency cost and about 3x the resident memory per open (see the measured results in [15.6](ch15-06-operations.md#isolation-runtimes-reported-rootless-crun-vs-gvisor-runsc-size-m)).
-- Use **Firecracker** when tenants must be separated by a hardware virtualization boundary. Keep a warm pool of microVMs, and attach each tenant's snapshot folder read-only. Firecracker numbers for ehgraph are not measured yet.
+- Use **Firecracker** when tenants must be separated by a hardware virtualization boundary. Keep a warm pool of microVMs, and attach each tenant's snapshot folder read-only. The measured Firecracker results are in [15.6](ch15-06-operations.md#firecracker-microvms-reported-size-m).
 - In all three tiers the tenant data stays a read-only snapshot folder, so the backup and restore model in [15.6](ch15-06-operations.md#folder-based-immutable-snapshots-vs-database-exportimport-store_format-3) does not change.
 
 

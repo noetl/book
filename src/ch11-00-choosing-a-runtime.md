@@ -7,10 +7,8 @@ interchangeable. This page puts them side by side, with each cell tied
 to the chapter or source it comes from. Sections 11.1–11.7 then ask
 the earlier question: whether NoETL is the right tool at all, compared
 with a program, an existing tool, an AI agent, an MCP server or a
-microservice. Versions: **CLI v6.4.1**,
-**server v3.161.2** (resource model `as_of` 2026-11-11), worker
-v6.15.0. The distributed tool-kind counts in the table are
-**server v4.1.3**.
+microservice. The versions each column was checked at are listed
+under [Sources](#sources).
 
 ## At a glance
 
@@ -32,8 +30,8 @@ v6.15.0. The distributed tool-kind counts in the table are
 ```admonish warning title="Mind the per-step cost figure"
 "~4.5 s per step" is a 2026-08 measurement of one playbook on prod.
 The resource model warns that several of its figures "predate later
-dispatch fixes". The latency plan (ai-meta PR #556, open) reports
-~0.95 s per step on prod on 2026-11-02 (n = 4). Treat both as dated
+dispatch fixes". A later latency-reduction plan, merged on 2026-11-17,
+reports ~0.95 s per step on prod on 2026-11-02 (n = 4). Treat both as dated
 measurements and measure your own cluster
 ([Chapter 22](ch22-00-orchestration-overhead.md)).
 ```
@@ -53,6 +51,17 @@ measurements and measure your own cluster
    check it against the local differences table
    ([8.1](ch08-01-in-process-interpreter.md)) before trusting a local
    run.
+
+## Sources
+
+- Versions: **CLI v6.4.1**, **server v3.161.2** (resource model
+  `as_of` 2026-11-11), worker v6.15.0. The distributed tool-kind counts
+  in the table are **server v4.1.3**. Later CLI behaviour is tied to
+  the release named in each cell.
+- The ~0.95 s per-step figure (prod, 2026-11-02, n = 4) is from the
+  latency-reduction plan, ai-meta PR
+  [#556](https://github.com/noetl/ai-meta/pull/556)
+  (`docs/rfc/latency-reduction-plan.md`), merged on 2026-11-17.
 
 ## Check your understanding
 

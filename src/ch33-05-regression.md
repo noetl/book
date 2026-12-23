@@ -56,10 +56,6 @@ reported as missing coverage and does not by itself fail the build.
 The README says to set it true in an environment that is supposed to
 have every precondition. Blocked stays not a pass either way.
 
-This page does not quote the machine path, the test user id, or the
-host name baked into the case files. They are in the source. The shape
-does not need them.
-
 ## The self-test must go red
 
 `qa/regression/selftest/vanishing-case.yaml` is not a travel check. Its
@@ -79,9 +75,7 @@ hotel-cards is `kind: python`, and that a local run printed "Tool not
 supported in local execution mode", skipped the step, and still exited
 0. That sentence is the text CLI **v5.3.2** prints for
 `Tool::Unsupported`, and that arm returns `Ok(None)`, so the step does
-not fail the run (`src/playbook_runner.rs` at tag `v5.3.2`, the
-`Unsupported` arm). The suite does not name the CLI it observed. The
-words match that release.
+not fail the run.
 
 At CLI v6.4.1 the local runtime refuses `python` before any step runs
 ([8.2](ch08-02-local-kinds.md)). The suite still does not pin a
@@ -91,29 +85,24 @@ The tier that always runs reads the file: it parses, keeps its catalog
 path, still reaches a terminal step, and still declares its widget
 type. The live tier stays `blocked` until a server endpoint is set.
 
-```admonish warning title="Not re-checked, and one question left open"
-The suite README tells case authors two further rules: a later step
-cannot read a previous step's fields, and an arc `when` must be a
-single comparison because compound booleans are mis-evaluated. CLI
-v5.3.2 calls `render_template` with `context.step_results`
-(`src/playbook_runner.rs`), so the first claim is not the whole story
-of that release. This book has not re-run either claim. The suite's
-practice stands without them: it passes evidence through files, and it
-writes the report from a shell step so the step can exit non-zero when
-the report is red.
+## Rules the suite works around
 
-The profile playbook's `suggest_pois` policy rule stays unverified.
-[Section 33.2](ch33-02-profile-flow.md) marks it. This section does not
-resolve it ([book#95](https://github.com/noetl/book/issues/95)).
-```
+The suite README gives case authors two further rules: a later step
+cannot read a previous step's fields, and an arc `when` must be a
+single comparison because compound booleans are mis-evaluated. Treat
+both as observations about the runtime the authors used, not as
+language rules. The first is at least incomplete for CLI v5.3.2, which
+renders templates with `context.step_results` available. The suite's
+design does not depend on either rule: it passes evidence through
+files, and it writes the report from a shell step so that step can
+exit non-zero when the report is red.
 
 The suite also refuses `kind: sink` for the report. Its comment says
 that, on the runtime they used, a sink of the step context wrote an
 empty file and still exited 0. [Section 8.2](ch08-02-local-kinds.md)
 records that from CLI v6.4.1 the sink writes the most recently
-completed step's result. This book has not re-checked the suite's sink
-observation on that CLI. Writing the report in the shell step is what
-lets the suite fail on the report's contents.
+completed step's result. Either way, writing the report in the shell
+step is what lets the suite fail on the report's contents.
 
 ## What to copy
 
@@ -128,6 +117,27 @@ lets the suite fail on the report's contents.
   refused before the first step.
 - Pin the CLI the suite resolved, and pass evidence through files the
   report actually reads.
+
+## Sources
+
+- The suite, its cases and `qa/regression/lib/qa_report.py` are read
+  at [`noetl/travel`](https://github.com/noetl/travel) commit
+  `cd210d7`.
+- The "Tool not supported in local execution mode" text and the
+  `Ok(None)` return are from `src/playbook_runner.rs` at CLI tag
+  `v5.3.2` (the `Unsupported` arm); the same file calls
+  `render_template` with `context.step_results`. The suite does not
+  name the CLI it observed; the message matches that release.
+- The book has not re-run the README's two step-data and `when` rules,
+  and has not re-checked the suite's sink observation on CLI v6.4.1.
+- The profile playbook's `suggest_pois` policy rule is unverified, as
+  [Section 33.2](ch33-02-profile-flow.md) notes. The question is
+  tracked in
+  [book#95](https://github.com/noetl/book/issues/95); this section
+  does not resolve it.
+- This page does not quote the machine path, test user id or host name
+  baked into the case files. They are in the source; the shape of the
+  suite does not need them.
 
 ## Check your understanding
 

@@ -16,18 +16,15 @@ fused WASM segments, are still designs.
 
 ## What this chapter checked, and against what
 
-- **Code:** `noetl/server` v3.165.5, `noetl/worker` v6.19.2 and
-  `noetl/tools` v4.7.3. Each fix is traced to the release that first
-  shipped it.
-- **Production:** the dated as-built record in `noetl/ops` at `7695b1b`
-  (2026-11-30): the prod manifests, the image ledger and the latency
-  rollout log `ci/manifests/noetl/latency-prod/README.md`. These are a
-  record, not a live read. The ops README itself warns that manifests had
-  drifted from live before 2026-11-15.
-- **Design:** the latency plan `docs/rfc/latency-reduction-plan.md` and
-  §7.0 of `docs/rfc/bot-fleets-vs-shared-account-vm.md` in `noetl/ai-meta`
-  (written 2026-11-13, merged with PR #556 on 2026-11-17). The plan's
-  stages are tracked as ai-meta issues #283 and #557–#562.
+Three kinds of evidence meet in this chapter, and they do not carry the
+same weight. The **code** at named releases (server v3.165.5, worker
+v6.19.2, tools v4.7.3) says what exists and what each flag defaults to;
+each fix is traced to the release that first shipped it. The dated
+**production record** says what the documented deployment turned on and
+what it measured. It is a record, not a live read. The **design**, a
+latency plan and the earlier analysis it grew from, says what was intended
+and what was expected. Where they disagree, the chapter follows the code
+and the record, and says so.
 
 ```admonish warning title="The plan was overtaken within days"
 The plan was written on 2026-11-13 against server v3.161.2. Its claim
@@ -48,8 +45,8 @@ comparing any two of them.
 | When | What was measured | Orchestration per step | Label |
 |---|---|---|---|
 | 2026-08 | travel planner turn, prod | ~4.5 s | MEASURED (resource model, `orchestration_overhead`) |
-| 2026-11-02 | ranch concierge turn, 7 steps, prod, n = 4 | ~0.95 s | MEASURED (ai-meta RFC §7.0.1) |
-| 2026-11-15 | `bench/seq10_noop`, prod, before any fix | 712 ms | MEASURED (ops rollout record, n = 12) |
+| 2026-11-02 | ranch concierge turn, 7 steps, prod, n = 4 | ~0.95 s | MEASURED (the design's baseline) |
+| 2026-11-15 | `bench/seq10_noop`, prod, before any fix | 712 ms | MEASURED (prod rollout record, n = 12) |
 | 2026-11-15 | the same, after the claim index and worker self-drive | 200 ms | MEASURED (same record, n = 12) |
 | 2026-11-16 | the same, after two ingest fixes | 145 ms | MEASURED (same record; n not stated) |
 | — | a fully fused deterministic segment | < 10 ms | TARGET (plan, Stage 4) |
@@ -73,5 +70,23 @@ concierge turn that the plan's worked example used, so its "8.69 s →
 It builds on [Chapter 10](ch10-00-distributed-runtime.md) (server,
 workers, bus and pools), [Chapter 13](ch13-00-ehdb.md) (EHDB) and the
 estimating rule in [21.5](ch21-05-estimating.md).
+
+## Sources
+
+- Code: `noetl/server` v3.165.5, `noetl/worker` v6.19.2 and
+  `noetl/tools` v4.7.3.
+- Production: the dated as-built record in `noetl/ops` at `7695b1b`
+  (2026-11-30): the prod manifests, the image ledger and the latency
+  rollout log `ci/manifests/noetl/latency-prod/README.md`. The ops
+  README itself warns that manifests had drifted from live before
+  2026-11-15.
+- Design: `noetl/ai-meta` `docs/rfc/latency-reduction-plan.md` and §7.0
+  of `docs/rfc/bot-fleets-vs-shared-account-vm.md` (written 2026-11-13,
+  merged with ai-meta PR #556 on 2026-11-17). The 2026-11-02 row
+  (~0.95 s) is the design's baseline, from §7.0.1. The plan's stages are
+  tracked as ai-meta issues #283 and #557–#562; their state is given in
+  the Sources of [22.3](ch22-03-ranked-fixes.md#sources).
+- The 2026-08 figure is the `orchestration_overhead` entry of the
+  resource model published with server v3.165.5 (`as_of` 2026-11-11).
 
 {{#quiz ../quizzes/ch22-00.toml}}

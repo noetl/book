@@ -43,5 +43,5 @@ prompt.distractors = [
   "The event-log mirror was proven to be the sole cause.",
 ]
 answer.answer = "The runs slowed 4–17×; the suspected mirror-queue cause remains an unproven hypothesis."
-context = """At C = 8 the measured wall times rose sharply while tool work stayed around 11 ms per step. Issue #589 suspects the mirror's serial drain, but the page explicitly says that cause is not proven."""
+context = """At C = 8 the measured wall times rose sharply while tool work stayed around 11 ms per step. The leading suspect is the mirror's serial drain, but the page explicitly says that cause is not proven."""
 id = "90891dee-d4c1-4e31-aefc-bed59072bd77"

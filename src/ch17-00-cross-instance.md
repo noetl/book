@@ -22,12 +22,17 @@ peer/<instance>/<path>
 characters. Section [17.1](ch17-01-instance-registry.md) explains where
 that id comes from.
 
-Every code fact on this page was checked against **`noetl/server`
-v3.165.5**, **`noetl/tools` v4.7.3**, **`noetl/worker` v6.19.2** and
-**`noetl/cli` v6.4.5** (the tags current on 2026-12-01), and each
-feature is tied to the release that first shipped it. Prod facts come
-from the as-built manifest in `noetl/ops` at `7695b1b` (2026-12-01),
-which is a record in a repository, not a live read of the cluster.
+The two modes split the work differently. In both, B's catalog decides
+which body the reference means, so the owner stays the authority on
+its own playbooks. With **import**, A fetches that body and runs it on
+A's workers, as if it were a local child. With **delegate**, B runs it
+on B's workers and A waits for the result. Either way the child is
+still held to a pin, so a long execution tree does not see a playbook
+change under it halfway through.
+
+Calling another instance is a trust decision. Remote import and
+delegate are flag-gated and pass through the owner's trust gate.
+Disabled flags or an untrusted peer fail closed.
 
 ## What exists today
 
@@ -36,19 +41,17 @@ which is a record in a repository, not a live read of the cluster.
 | Instance identity (ML-DSA-87) and signed register / discover | server v3.156.0 | Released. On prod the registry is **on and admits nobody** |
 | `remote: import` and `remote: delegate` on `kind: playbook` | server v3.161.0, noetl-tools v4.6.0, worker v6.15.0 | Released, **every flag off by default**, not set on prod |
 | The pin across instances (caller and owner) | server v3.161.0 | Released with the flags above |
-| A cached import never outranks the owner in a new tree | server v3.161.0 (fix `8c25af52`) | Released with the flags above |
+| A cached import never outranks the owner in a new tree | server v3.161.0 | Released with the flags above |
 | Local runtime and `noetl serve` refuse a remote reference by name | cli v6.4.0 | Released, on (no flag) |
 | Held wait for a delegated call (`NOETL_CATALOG_REMOTE_PUSH`) | server v3.163.0, noetl-tools v4.7.0 | Released, flag off, not set on prod |
-| Durable instance inbox (`NOETL_INSTANCE_STORE=postgres`) | server v4.5.0 (server#567) | Released, off by default |
-| Enrollment tokens (`NOETL_INSTANCE_TRUST=enroll`) | server v4.7.0 (server#568) | Released, off by default |
-| Push delivery to `reach: push` instances (`NOETL_INSTANCE_PUSH`) | server v4.8.0 (server#569) | Released, off by default |
-| Discovery and catalog peer lookup hide peers that are not trusted now | server v4.8.1 (server#635) | Released, on whenever the registry is |
+| Durable instance inbox (`NOETL_INSTANCE_STORE=postgres`) | server v4.5.0 | Released, off by default |
+| Enrollment tokens (`NOETL_INSTANCE_TRUST=enroll`) | server v4.7.0 | Released, off by default |
+| Push delivery to `reach: push` instances (`NOETL_INSTANCE_PUSH`) | server v4.8.0 | Released, off by default |
+| Discovery and catalog peer lookup hide peers that are not trusted now | server v4.8.1 | Released, on whenever the registry is |
 
-The last four rows were checked at **`noetl/server` v4.9.0** (`added5b`)
-and are covered in [17.1](ch17-01-instance-registry.md). They extend the
-instance registry and its task board, not the catalog's
-`remote: delegate` path. The book has not checked a prod manifest for
-these flags.
+The last four rows are covered in [17.1](ch17-01-instance-registry.md).
+They extend the instance registry and its task board, not the catalog's
+`remote: delegate` path.
 
 That is why the page badge is PARTIAL. The code is merged and released,
 and a two-runtime kind test proves it. No deployment documented in a
@@ -56,7 +59,7 @@ public record has it switched on.
 
 ```admonish warning title="Prod: the registry is on and trusts nobody"
 The as-built prod manifest (`ci/manifests/noetl/server-rust-embedded-sts-prod.yaml`
-in `noetl/ops` at `7695b1b`) sets `NOETL_INSTANCE_REGISTRY=true` and does
+in `noetl/ops`) sets `NOETL_INSTANCE_REGISTRY=true` and does
 not set `NOETL_INSTANCE_TRUSTED_IDS` or `NOETL_INSTANCE_TRUST`. Trust
 then defaults to an allowlist with no ids (`src/instances/gate.rs`), so
 every signed register, discover or peer call is refused. No
@@ -65,7 +68,7 @@ or `NOETL_CATALOG_REMOTE_*` flag is set in any prod manifest there. The
 ops note `ci/manifests/noetl/latency-prod/README.md` (2026-11-15) says
 the same: "Prod has no `NOETL_CATALOG_REMOTE_*` set, so cross-instance
 calls are not in use." That README also warns the server manifest had
-drifted from the live env before then; the book has no live read.
+drifted from the live env before then.
 ```
 
 ## Where the proof comes from
@@ -85,9 +88,8 @@ checks four things:
    422 (the script accepts 400 or 422), and `delegate` where `NOETL_CATALOG_REMOTE_CALLS` is off
    gives 403 by name.
 
-The RFC (ai-meta `docs/rfc/distributed-playbook-catalog.md` §12.4)
-reports this as **kind 50/50** (MEASURED by the author on a kind cluster,
-2026-11-11, n = 1 run). The book has not re-run it.
+The design's author reports this as **kind 50/50** (MEASURED on a kind
+cluster, 2026-11-11, n = 1 run).
 
 ## The map of this chapter
 
@@ -120,5 +122,24 @@ the inbox, in `src/instances/`) is how a *CLI* instance picks up work. Delegatio
 not use it. It uses the catalog routes `/api/catalog/peer/execute` and
 `/api/catalog/peer/execution`, covered in 17.2.
 ```
+
+## Sources
+
+- Code facts were checked against `noetl/server` v3.165.5,
+  `noetl/tools` v4.7.3, `noetl/worker` v6.19.2 and `noetl/cli` v6.4.5,
+  the tags current on 2026-12-01. Each feature in the table is tied to
+  the release that first shipped it.
+- The cached-import fix is server commit `8c25af52` (v3.161.0).
+- The last four table rows were checked at `noetl/server` v4.9.0
+  (`added5b`): durable inbox server#567 (v4.5.0), enrollment tokens
+  server#568 (v4.7.0), push delivery server#569 (v4.8.0), trusted-peer
+  filtering server#635 (v4.8.1). The book has not checked a prod
+  manifest for these flags.
+- Prod facts come from the as-built manifest in `noetl/ops` at
+  `7695b1b` (2026-12-01). That is a record in a repository, not a live
+  read of the cluster; the book has no live read.
+- The kind 50/50 result is reported in ai-meta
+  `docs/rfc/distributed-playbook-catalog.md` §12.4. The book has not
+  re-run the test.
 
 {{#quiz ../quizzes/ch17-00.toml}}

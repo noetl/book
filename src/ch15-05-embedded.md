@@ -10,8 +10,7 @@ switch is off by default and because the embedded engine is the
 untagged ehgraph rev **`f200516`**.
 
 The same engine runs standalone. The log, the tools, the grants, the
-sessions, and the budgets are the same in both modes
-(`docs/wiki/Embedding.md`). The standalone server is what serves a
+sessions, and the budgets are the same in both modes. The standalone server is what serves a
 domain such as `network`. This page is the embedded path.
 
 ## The mount, and the switches
@@ -69,7 +68,7 @@ checks the declaration, a process-wide claim on the `instance_id` and
 the domain, and the directory lock.
 
 ```admonish warning title="The declaration is not a proof"
-`docs/wiki/Embedding.md` says so, and the server comment repeats it. A
+ehgraph's embedding guide says so, and the server comment repeats it. A
 host that runs two replicas and declares one defeats the check. The
 server's own refusals (shard count, execution affinity, ordinal) are
 the other half, and they only see the configuration they are given.
@@ -155,20 +154,21 @@ re-tested for this page. Until the server moves its pin, the embedded
 graph has no `graph.csr` read or write path. The sources and the
 unchecked details are listed under [Sources](#sources) below.
 
-```admonish note title="Embedding.md still names pin 760f572"
-`docs/wiki/Embedding.md` at `f200516` says noetl-server pins this repo
-at `760f572` (noetl/server#557, 2026-11-07). Server v4.10.1 pins
-**`f200516`** (`Cargo.toml:252`), the revision this chapter describes.
-The page lists what that older pin already contained: GCS backups,
-bounded idempotency keys, memory budgets, compaction left off, and the
-read/write path fixes. Those are in the tree at `f200516`. This chapter
-did not diff `760f572` against `f200516` commit by commit. The server
-pin moves only in a `chore` change, so moving it does not by itself cut
-a server release (`Embedding.md`).
-```
-
 ## Sources
 
+- Embedded and standalone modes share the log, tools, grants, sessions
+  and budgets; the single-writer declaration "is not a proof": ehgraph
+  `docs/wiki/Embedding.md` at `f200516`.
+- Stale pin on the wiki: `docs/wiki/Embedding.md` at `f200516` still
+  says noetl-server pins ehgraph at `760f572` (noetl/server#557,
+  2026-11-07). Server v4.10.1 pins **`f200516`** (`Cargo.toml:252`),
+  the revision this chapter describes. The page lists what that older
+  pin already contained: GCS backups, bounded idempotency keys, memory
+  budgets, compaction left off, and the read/write path fixes. Those are
+  in the tree at `f200516`. This chapter did not diff `760f572` against
+  `f200516` commit by commit. Per the same page, the server pin moves
+  only in a `chore` change, so moving it does not by itself cut a server
+  release.
 - Format 3: ehgraph [PR #51](https://github.com/noetl/ehgraph/pull/51), merged as `fbc9594` on 2026-12-21, and the ehgraph wiki page [Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture) (at `cc84b37`). "Format-2 snapshot" follows the wiki's term for an earlier Arrow-only snapshot without `graph.csr`. `format.rs` at `fbc9594` was not re-read, so this page does not say whether `STORE_FORMAT` 3 applies to every JSON metadata file or only to snapshot manifests, or which files carry which per-file `format` marker.
 
 ## Check your understanding

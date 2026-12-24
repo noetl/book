@@ -7,7 +7,7 @@ a whole execution, with its own dispatch, claims, events and
 completion, on top of whatever work it does. The cost is real and was
 measured. Some of the fixes planned since then have shipped and cut
 that cost, as measured in [Chapter 22](ch22-01-where-time-goes.md).
-The last stage is not built, so it appears below as TARGET.
+The plan's fused-segments stage is not built, so it appears below as TARGET.
 
 ## Measured
 
@@ -35,14 +35,13 @@ measured answer. The hop itself was measured later, on prod
 2.5 s p50 on 2026-11-15 before any fix, and about 1 s p50 once the
 wait and park fixes were on.
 
-Two of the plan's levers have shipped. A **held wait** replaces the
-0–2 s poll per awaited hop, and **slot parking** returns the awaiting
-parent's worker slot while the child runs. Both shipped in server
+Among the plan's levers that shipped are a **held wait**, which replaces
+the 0–2 s poll per awaited hop, and **slot parking**, which returns the
+awaiting parent's worker slot while the child runs. Both shipped in server
 v3.163.0, tools v4.7.0 and worker v6.17.0, off by default, and have
-been enabled on prod since 2026-11-15. With them on, the awaited
-child hop measured about 1 s p50 on prod
-([22.1](ch22-01-where-time-goes.md#a-hop-is-a-whole-execution),
-[22.3](ch22-03-ranked-fixes.md#replace-polling-with-a-held-wait-and-free-the-slot)).
+been enabled on prod since 2026-11-15; the awaited-hop measurement
+with them on is in
+[22.3](ch22-03-ranked-fixes.md#replace-polling-with-a-held-wait-and-free-the-slot).
 
 ```admonish not-yet
 Inlining a pure child hop as a function call inside one compiled

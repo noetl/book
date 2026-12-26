@@ -271,7 +271,7 @@ Does mapping a prebuilt index really make a graph cheaper to open? The
 format-3 benchmarks answer with one graph, **Size M**: 100,009 nodes
 and 999,954 edges. They compare five ways of opening a snapshot, from
 the new mapped path to the earlier Arrow loader, on a Linux/amd64 host
-and a macOS/arm64 host. The numbers are reported by ehgraph and were
+and a macOS/arm64 host. The numbers are MEASURED by ehgraph and were
 not re-run for this book; they describe format-3 snapshots, not the
 `f200516` build the server embeds. Setup, platforms and sources are
 under [Measurement notes and sources](#measurement-notes-and-sources)
@@ -291,6 +291,10 @@ The five open modes, in plain words:
 - `arrow-rebuild`: the earlier direct Arrow loader, used as the baseline.
 
 ### Table 1: Open latency and memory after open
+
+MEASURED by ehgraph: 10 samples per mode and cache state on each test
+host. Benchmarks produced at ehgraph commit `12bb435` (commit
+dated 2026-12-21); the source does not state the run date.
 
 | Open mode | Platform | Cache state | Open + first 1-hop query, p50 (ms) | Speedup vs Arrow baseline (x) | Resident memory VmRSS (MiB) | Private heap RssAnon (MiB) | Peak memory VmHWM (MiB) |
 |---|---|---|---:|---:|---:|---:|---:|
@@ -316,6 +320,10 @@ differential validation on both machines.
 
 ### Table 2: Snapshot creation cost and zero-downtime reload
 
+MEASURED by ehgraph, from the same benchmark set as Table 1
+(benchmarks produced at `12bb435`, commit dated 2026-12-21; run
+date not stated). The sample counts are in the table.
+
 | Measurement | Platform | Arrow-only or baseline value | ehgraph format-3 value | Ratio or note |
 |---|---|---:|---:|---|
 | Snapshot creation time, p50 (ms), 5 samples | Linux/amd64 test host | 2,048.49 | 2,883.56 | 1.41x (cost of writing `graph.csr` + digests) |
@@ -330,7 +338,9 @@ reload iteration, in both modes on both machines.
 
 ### Read-only mount check
 
-`./scripts/ro-mount-check.sh` passed on the Linux/amd64 test host:
+`./scripts/ro-mount-check.sh` passed on the Linux/amd64 test host
+(MEASURED by ehgraph, listed with the PR #51 verification at commit
+`12bb435`, commit dated 2026-12-21; run date not stated):
 
 - **Mapped case:** 13 read-only opens of a format-3 snapshot on a read-only mount; answers equal, bundle metadata byte-identical.
 - **Fallback case:** format-3 and manifest-listed format-2 snapshots opened while a live writer committed between and during the opens (deterministic handshake); files byte-identical by SHA-256, and answers identical across all open paths.
@@ -355,19 +365,40 @@ The same Size M snapshot was opened read-only under rootless `crun`
 `runsc`, on one Linux/amd64 host, 10 runs per runtime and cache
 state. The host, image and container settings are listed under
 [Measurement notes and sources](#measurement-notes-and-sources).
+The tables below are MEASURED by ehgraph, 10 runs per runtime and
+cache state. The source does not state the run date; the results were
+added to the ehgraph wiki on 2026-12-21 (wiki commit `9076281`).
 
 | Measurement | Cache state | Rootless `crun` p50 / p95 (ms) | gVisor `runsc` p50 / p95 (ms) |
 |---|---|---:|---:|
 | Empty container start (`/bin/true`) | n/a | 78 / 86 | 90 / 96 |
 | Full run wall time (start + `csr_open_bench` + `ro_mount_verify` + cleanup) | warm | 641 / 700 | 726.5 / 753 |
 | Full run wall time (start + `csr_open_bench` + `ro_mount_verify` + cleanup) | cold | 669 / 682 | 727.5 / 751 |
-| Size M `h-map` open | warm | 222.5 / 259.4 | 233.8 / 257.2 |
-| Size M `h-map` open | cold | 258.8 / 261.7 | 233.3 / 256.1 |
+| Size M `h-map` open (see note) | warm | 222.5 / 259.4 | 233.8 / 257.2 |
+| Size M `h-map` open (see note) | cold | 258.8 / 261.7 | 233.3 / 256.1 |
 
 | Memory after Size M `h-map` open | Rootless `crun` warm | Rootless `crun` cold | gVisor `runsc` warm | gVisor `runsc` cold |
 |---|---:|---:|---:|---:|
 | Resident memory VmRSS | 63,224 KiB (~62 MiB) | 62,844 KiB | 200,348 KiB (~196 MiB) | 200,848 KiB |
 | Private heap RssAnon | 1,292 KiB | 264 KiB | not reported (`null`) | not reported (`null`) |
+
+**What "open" means in these rows.** The wiki labels the rows "Size M
+`h-map` open" but does not say whether the time includes the first
+query. For rootless `crun`, the p50 values, 222.5 ms warm and 258.8 ms
+cold, are the Table 1 "open + first 1-hop query" p50 values for the
+Linux/amd64 `h-map` rows (222.56 ms and 258.89 ms) cut to one
+decimal, while the open-only p50 values that ehgraph PR #51 reports for
+the same rows (222.31 ms and 258.62 ms) would give 222.3 and 258.6.
+That suggests the rows include the first query, but the `crun` runs
+are separate from the Table 1 runs (the warm p95 is 259.4 ms for
+`crun`, against the 234.26 ms p95 that PR #51 reports for the same metric), so the comparison
+does not settle it. The Firecracker "open" figures below are
+open time alone: the Firecracker table lists the first query
+separately. Where a first-query time is reported, it is small: about
+0.2-0.3 ms p50 for the Linux/amd64 `h-map` rows in PR #51, and
+1.357 ms warm and 0.898 ms cold p50 for Firecracker. So the runtime
+comparisons change little either way, but the columns are not
+certainly the same measurement.
 
 **What the comparison shows.** gVisor adds a small latency cost: about
 12 ms to an empty container start and about 11 ms to the warm Size M
@@ -401,7 +432,8 @@ The runs used Firecracker v1.19.0 with guest kernel `6.1.188+` on the
 same Linux/amd64 host as the container runs, with 2 vCPUs and
 1024 MiB of guest memory per microVM, and the Size M snapshot
 `snap-45-28` (100,009 nodes / 999,954 edges). The verification rerun used 10 warm and
-10 cold runs.
+10 cold runs. The Firecracker figures below are MEASURED by ehgraph
+on 2026-12-21.
 The root drive and the snapshot drive were attached read-only and
 mounted read-only ext4 inside the guest. After the write-denial
 checks, the guest mounted a writable tmpfs on `/tmp`, so the
@@ -450,9 +482,9 @@ the guest's memory allocation (1024 MiB configured guest memory, of
 which resident pages are counted on the host). The two are not
 additive, and the host figure is not guest memory.
 
-**Comparison with the container results above** (Size M `h-map` open, ms)
+**Comparison with the container results above** (Size M `h-map` open, ms; see the note on what "open" means under the isolation-runtime tables)
 
-| Runtime | Warm open p50 / p95 | Cold open p50 / p95 | Memory after warm open |
+| Runtime | Warm open p50 / p95 (ms) | Cold open p50 / p95 (ms) | Memory after warm open |
 |---|---:|---:|---|
 | Rootless `crun` | 222.5 / 259.4 | 258.8 / 261.7 | 63,224 KiB guest/container VmRSS |
 | gVisor `runsc` | 233.8 / 257.2 | 233.3 / 256.1 | 200,348 KiB guest/container VmRSS |
@@ -498,9 +530,9 @@ requests, and were not re-run for this book.
   (`gcs.rs`, and `open_target` on a `gs://` prefix) and has compaction,
   off by default. `docs/wiki/Operations.md` matches the code. The book
   follows the code.
-- **Format-3 snapshots and Size M benchmarks.** ehgraph [PR #51](https://github.com/noetl/ehgraph/pull/51) (benchmarks produced at commit `12bb435`; one further commit, `bd43150`, preceded the merge as `fbc9594` on 2026-12-21) and section 5 of the ehgraph wiki page [Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture) (at `cc84b37`). The folder backup and restore model (digest checks, atomic rename, `RESTORE_INCOMPLETE`) is cited from wiki sections 4 and 6; the code at `fbc9594` was not re-read for this chapter.
-- **Isolation runtimes (`crun` and gVisor).** Section 6 of the same wiki page, at `9076281`. Linux/amd64 test host: Linux Mint 22.3, kernel `7.0.0-44-generic` x86_64, AMD Ryzen 9 9955HX, rootless Podman 4.9.3. Image `ubuntu:26.04` (needed for `GLIBC_2.39`). Container flags: `--network=none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`, snapshot mounts `:ro`. Rootless gVisor ran with `--runtime-flag=ignore-cgroups`. gVisor `runsc` release-20261221.0.
-- **Firecracker.** Section 6 of the same wiki page, at `832f7a0`, which reports the measured Firecracker results. The verification rerun was on 2026-12-21, 9:59-10:00 PM PT.
+- **Format-3 snapshots and Size M benchmarks.** MEASURED by ehgraph; the source does not state the run date. ehgraph [PR #51](https://github.com/noetl/ehgraph/pull/51) (benchmarks produced at commit `12bb435`, commit dated 2026-12-21; one further commit, `bd43150`, preceded the merge as `fbc9594` on 2026-12-21) and section 5 of the ehgraph wiki page [Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture) (at `cc84b37`). The folder backup and restore model (digest checks, atomic rename, `RESTORE_INCOMPLETE`) is cited from wiki sections 4 and 6; the code at `fbc9594` was not re-read for this chapter.
+- **Isolation runtimes (`crun` and gVisor).** MEASURED by ehgraph; the source does not state the run date, and the results were added to the wiki on 2026-12-21. Section 6 of the same wiki page, at `9076281`. Linux/amd64 test host: Linux Mint 22.3, kernel `7.0.0-44-generic` x86_64, AMD Ryzen 9 9955HX, rootless Podman 4.9.3. Image `ubuntu:26.04` (needed for `GLIBC_2.39`). Container flags: `--network=none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`, snapshot mounts `:ro`. Rootless gVisor ran with `--runtime-flag=ignore-cgroups`. gVisor `runsc` release-20261221.0.
+- **Firecracker.** MEASURED by ehgraph. Section 6 of the same wiki page, at `832f7a0`, which reports the measured Firecracker results. The verification rerun was on 2026-12-21, 9:59-10:00 PM PT.
 - **Benchmark binaries.** The wiki does not say which ehgraph commit the binaries for the isolation-runtime and Firecracker benchmarks were built from.
 - **Test gate for the format-3 work, Linux/amd64 test host.** `cargo test --workspace` 447 passed, 0 failed; `ehgraph-backup` with `test-hooks` 75 passed, 0 failed; zero warnings.
 - **Further reading.** [PR #50: warm-pool tenant router](https://github.com/noetl/ehgraph/pull/50) (warm pool, tenant-scoped claims, idle reaper, reload proxying) and [PR #49: S3/object-store snapshot puller](https://github.com/noetl/ehgraph/pull/49) (pulls immutable tenant snapshots with SHA-256 verification) (both open, owner review, as of 2026-12-21); [PR #47: dedicated tenant container PoC](https://github.com/noetl/ehgraph/pull/47) (merged); [#43: Bolt OOM kill during single Cypher writes at size M](https://github.com/noetl/ehgraph/issues/43) and its fixes [PR #44](https://github.com/noetl/ehgraph/pull/44), [PR #45](https://github.com/noetl/ehgraph/pull/45), [PR #46](https://github.com/noetl/ehgraph/pull/46); [#32: Graph database evaluation](https://github.com/noetl/ehgraph/issues/32).

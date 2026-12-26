@@ -374,8 +374,8 @@ added to the ehgraph wiki on 2026-12-21 (wiki commit `9076281`).
 | Empty container start (`/bin/true`) | n/a | 78 / 86 | 90 / 96 |
 | Full run wall time (start + `csr_open_bench` + `ro_mount_verify` + cleanup) | warm | 641 / 700 | 726.5 / 753 |
 | Full run wall time (start + `csr_open_bench` + `ro_mount_verify` + cleanup) | cold | 669 / 682 | 727.5 / 751 |
-| Size M `h-map` open (see note) | warm | 222.5 / 259.4 | 233.8 / 257.2 |
-| Size M `h-map` open (see note) | cold | 258.8 / 261.7 | 233.3 / 256.1 |
+| Size M `h-map` open | warm | 222.5 / 259.4 | 233.8 / 257.2 |
+| Size M `h-map` open | cold | 258.8 / 261.7 | 233.3 / 256.1 |
 
 | Memory after Size M `h-map` open | Rootless `crun` warm | Rootless `crun` cold | gVisor `runsc` warm | gVisor `runsc` cold |
 |---|---:|---:|---:|---:|
@@ -384,21 +384,19 @@ added to the ehgraph wiki on 2026-12-21 (wiki commit `9076281`).
 
 **What "open" means in these rows.** The wiki labels the rows "Size M
 `h-map` open" but does not say whether the time includes the first
-query. For rootless `crun`, the p50 values, 222.5 ms warm and 258.8 ms
-cold, are the Table 1 "open + first 1-hop query" p50 values for the
-Linux/amd64 `h-map` rows (222.56 ms and 258.89 ms) cut to one
-decimal, while the open-only p50 values that ehgraph PR #51 reports for
-the same rows (222.31 ms and 258.62 ms) would give 222.3 and 258.6.
-That suggests the rows include the first query, but the `crun` runs
-are separate from the Table 1 runs (the warm p95 is 259.4 ms for
-`crun`, against the 234.26 ms p95 that PR #51 reports for the same metric), so the comparison
-does not settle it. The Firecracker "open" figures below are
-open time alone: the Firecracker table lists the first query
-separately. Where a first-query time is reported, it is small: about
-0.2-0.3 ms p50 for the Linux/amd64 `h-map` rows in PR #51, and
-1.357 ms warm and 0.898 ms cold p50 for Firecracker. So the runtime
-comparisons change little either way, but the columns are not
-certainly the same measurement.
+query. The raw output of the container runs settles it: the published
+p50 and p95 values for both rootless `crun` and gVisor are the
+benchmark's `open_ms`, the open alone, not `claim_ms` (open plus the
+first 1-hop query). For example, rootless `crun` warm gives
+`open_ms` 222.50 / 259.40 ms and `claim_ms` 222.76 / 259.66 ms, and the
+table shows 222.5 / 259.4. The crun p50 values, 222.5 ms warm and
+258.8 ms cold, happen to be close to Table 1's "open + first 1-hop
+query" p50 values for the Linux/amd64 `h-map` rows (222.56 ms and
+258.89 ms), but those are separate runs. The Firecracker "open" figures
+below are open time alone as well: the Firecracker table lists the
+first query separately. So the runtime comparison below compares open
+time with open time. Table 1 measures open plus the first 1-hop query,
+which adds only about 0.25-0.3 ms p50 in the container runs.
 
 **What the comparison shows.** gVisor adds a small latency cost: about
 12 ms to an empty container start and about 11 ms to the warm Size M
@@ -482,7 +480,7 @@ the guest's memory allocation (1024 MiB configured guest memory, of
 which resident pages are counted on the host). The two are not
 additive, and the host figure is not guest memory.
 
-**Comparison with the container results above** (Size M `h-map` open, ms; see the note on what "open" means under the isolation-runtime tables)
+**Comparison with the container results above** (Size M `h-map` open, ms)
 
 | Runtime | Warm open p50 / p95 (ms) | Cold open p50 / p95 (ms) | Memory after warm open |
 |---|---:|---:|---|
@@ -531,7 +529,7 @@ requests, and were not re-run for this book.
   off by default. `docs/wiki/Operations.md` matches the code. The book
   follows the code.
 - **Format-3 snapshots and Size M benchmarks.** MEASURED by ehgraph; the source does not state the run date. ehgraph [PR #51](https://github.com/noetl/ehgraph/pull/51) (benchmarks produced at commit `12bb435`, commit dated 2026-12-21; one further commit, `bd43150`, preceded the merge as `fbc9594` on 2026-12-21) and section 5 of the ehgraph wiki page [Read-Only Mmap CSR Snapshots and Multi-Tenant Architecture](https://github.com/noetl/ehgraph/wiki/Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture) (at `cc84b37`). The folder backup and restore model (digest checks, atomic rename, `RESTORE_INCOMPLETE`) is cited from wiki sections 4 and 6; the code at `fbc9594` was not re-read for this chapter.
-- **Isolation runtimes (`crun` and gVisor).** MEASURED by ehgraph; the source does not state the run date, and the results were added to the wiki on 2026-12-21. Section 6 of the same wiki page, at `9076281`. Linux/amd64 test host: Linux Mint 22.3, kernel `7.0.0-44-generic` x86_64, AMD Ryzen 9 9955HX, rootless Podman 4.9.3. Image `ubuntu:26.04` (needed for `GLIBC_2.39`). Container flags: `--network=none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`, snapshot mounts `:ro`. Rootless gVisor ran with `--runtime-flag=ignore-cgroups`. gVisor `runsc` release-20261221.0.
+- **Isolation runtimes (`crun` and gVisor).** MEASURED by ehgraph; the source does not state the run date, and the results were added to the wiki on 2026-12-21. Section 6 of the same wiki page, at `9076281`. The split between `open_ms` and `claim_ms` cited in the note on what open means comes from the runs' raw benchmark output, which is not published. Linux/amd64 test host: Linux Mint 22.3, kernel `7.0.0-44-generic` x86_64, AMD Ryzen 9 9955HX, rootless Podman 4.9.3. Image `ubuntu:26.04` (needed for `GLIBC_2.39`). Container flags: `--network=none --read-only --tmpfs /tmp --cap-drop ALL --security-opt no-new-privileges`, snapshot mounts `:ro`. Rootless gVisor ran with `--runtime-flag=ignore-cgroups`. gVisor `runsc` release-20261221.0.
 - **Firecracker.** MEASURED by ehgraph. Section 6 of the same wiki page, at `832f7a0`, which reports the measured Firecracker results. The verification rerun was on 2026-12-21, 9:59-10:00 PM PT.
 - **Benchmark binaries.** The wiki does not say which ehgraph commit the binaries for the isolation-runtime and Firecracker benchmarks were built from.
 - **Test gate for the format-3 work, Linux/amd64 test host.** `cargo test --workspace` 447 passed, 0 failed; `ehgraph-backup` with `test-hooks` 75 passed, 0 failed; zero warnings.

@@ -139,7 +139,8 @@ the files and maps `graph.csr` into memory read-only, and it can answer
 queries straight away. The index is small next to the data it
 describes: at Size M (100,009 nodes / 999,954 edges), `graph.csr` is
 16.80 MB, 9.4% of the Arrow bytes (`nodes.arrow` 19.68 MB,
-`edges.arrow` 158.56 MB).
+`edges.arrow` 158.56 MB) (MEASURED by ehgraph, one Size M fixture, produced at PR #51
+commit `12bb435`, commit dated 2026-12-21).
 
 ```text
 Format 2 snapshot (before)              Format 3 snapshot
@@ -195,7 +196,9 @@ checked are listed under [Sources](#sources) at the end of this page.
 The measured open times, memory, snapshot creation cost and reload
 swap are in
 [15.6](ch15-06-operations.md#size-m-benchmarks-reported-by-pr-51-store_format-3).
-In short: on a Linux/amd64 host, a warm mapped open of the Size M
+In short (MEASURED by ehgraph, Linux/amd64 test host, 10 samples per
+mode and cache state; benchmarks produced at ehgraph commit `12bb435`,
+commit dated 2026-12-21; run date not stated): a warm mapped open of the Size M
 snapshot plus the first 1-hop query took 222.56 ms p50, against
 4,074.45 ms for the earlier Arrow loader, and used 61.9 MiB resident,
 of which 1.3 MiB was private heap.
@@ -211,19 +214,21 @@ a graph becomes ready to query, and what unit is backed up.
 
 The comparison is **qualitative**. The idle-memory figures for other
 products are quoted from ehgraph's
-[Graph DB Evaluation Report](https://github.com/noetl/ehgraph/wiki/Graph-DB-Evaluation-Report);
+[Graph DB Evaluation Report](https://github.com/noetl/ehgraph/wiki/Graph-DB-Evaluation-Report)
+(MEASURED in that report's revision 6 benchmark rerun on its
+amd64 and arm64 hosts, 2026-12-13, one run per configuration and host);
 they were not measured in the format-3 benchmarks, and the only
 numbers measured for format 3 are ehgraph's own, in
 [15.6](ch15-06-operations.md#size-m-benchmarks-reported-by-pr-51-store_format-3).
 
 | Architecture | Example products | Tenant isolation model | Memory while a tenant is idle | Getting a graph ready to query | Backup and restore unit | Fit for many tenants of very different sizes |
 |---|---|---|---|---|---|---|
-| **ehgraph v3 read-only mmap CSR snapshots** | ehgraph | One immutable snapshot folder per tenant; a reader maps only the tenant it serves | None for the tenant's graph: the folder sits in object storage until a reader claims it | Map `graph.csr` read-only: ~0.22 s warm p50 open + first 1-hop query on Linux/amd64 at Size M | A folder of immutable files (copy + digest check) | Strong: memory is used only by active tenants, and one snapshot format serves small and large tenants |
+| **ehgraph v3 read-only mmap CSR snapshots** | ehgraph | One immutable snapshot folder per tenant; a reader maps only the tenant it serves | None for the tenant's graph: the folder sits in object storage until a reader claims it | Map `graph.csr` read-only: ~0.22 s warm p50 open + first 1-hop query on Linux/amd64 at Size M (MEASURED by ehgraph, 10 samples; benchmarks produced at `12bb435`, commit dated 2026-12-21; run date not stated) | A folder of immutable files (copy + digest check) | Strong: memory is used only by active tenants, and one snapshot format serves small and large tenants |
 | **Monolithic graph servers** | Neo4j (CE single instance; EE Raft cluster) | One database or instance per tenant, or labels inside a shared database | The server keeps its heap and page cache reserved (Neo4j CE: about 3.6 GiB idle at Size M; Graph DB Evaluation Report section 3.8, quoted from the wiki) | Server stays running with the store open | Database dump / backup command, then restore or import | Weak to medium: each always-on server pays its baseline memory even when its tenants are idle |
 | **Multi-model graph servers** | ArcadeDB | Separate database per tenant on one server | Server process stays resident (ArcadeDB: about 86-90 MiB idle at Size M) | Server stays running | Database export / backup, then import | Medium: several databases per server, but tenants share one process and its memory |
 | **RDBMS graph extensions** | PostgreSQL + Apache AGE + pgvector | Schema or database per tenant inside one cluster | The cluster stays running; graph traversals run as SQL joins or recursive queries | Cluster stays running; indexes live in tables | `pg_dump` / `pg_restore`, base backup + WAL | Medium: mature operations, but shared buffers and connections are sized for the peak, and graph hops cost joins |
 | **In-memory graph modules** | Memgraph, FalkorDB | One instance or graph per tenant | Instance stays resident (Memgraph: about 0.5 GiB idle at Size M) | Load the graph into memory | Snapshot / dump files, or persistence files | Medium: fast queries, but memory is held for every loaded tenant |
-| **Arrow rebuild baseline (the earlier loader)** | ehgraph before format 3 (`arrow-rebuild` mode in 15.6 Table 1, not `v2-rebuild`) | One snapshot folder per tenant | None once released | Read Arrow and rebuild the graph in private heap: ~4.1 s open + first 1-hop query and 3,184.7 MiB resident (about 3.1 GiB) in 15.6 Table 1 at Size M | A folder of immutable files | Medium: same folder model, but each open is slow and memory-heavy |
+| **Arrow rebuild baseline (the earlier loader)** | ehgraph before format 3 (`arrow-rebuild` mode in 15.6 Table 1, not `v2-rebuild`) | One snapshot folder per tenant | None once released | Read Arrow and rebuild the graph in private heap: ~4.1 s open + first 1-hop query and 3,184.7 MiB resident (about 3.1 GiB) in 15.6 Table 1 at Size M (MEASURED by ehgraph, same benchmark set) | A folder of immutable files | Medium: same folder model, but each open is slow and memory-heavy |
 
 The format-3 row mixes two statuses. The snapshot format, its open
 time and memory, and the folder as the backup unit are

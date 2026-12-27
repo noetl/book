@@ -28,6 +28,7 @@ not written yet have not added their terms.
 | `cmdbus-writer` | The worker binary in host mode, run as a StatefulSet: it hosts the EHDB command bus (and usually the event bus) | [10.3](ch10-03-bus-and-pools.md) |
 | command bus | The durable log of commands per pool and shard, with a claim coordinator; EHDB, not NATS | [10.3](ch10-03-bus-and-pools.md) |
 | context | A named CLI configuration (`noetl context`) that can pin a runtime and server | [Ch. 8](ch08-00-local-runtime.md) |
+| CSR index (`graph.csr`) | ehgraph's compressed sparse row adjacency index: the neighbours of each node sit together in one array. A format-3 snapshot stores the finished index as the immutable file `graph.csr`, which a reader maps read-only | [15.2](ch15-02-model.md#read-only-mmap-csr-snapshots-store_format-3) |
 | drive pass | One run of the orchestrator: playbook + folded state in, next commands out; by default a `__orchestrate__` command on the system pool | [10.2](ch10-02-server.md) |
 | durable inbox | The instance task board written through to `noetl.instance_tasks` so it survives a restart (`NOETL_INSTANCE_STORE=postgres`, off by default; server v4.5.0) | [17.1](ch17-01-instance-registry.md) |
 | EHDB | NoETL's append-only storage engine; the command and event buses and the server's event-log tier | [Ch. 13](ch13-00-ehdb.md) |
@@ -39,6 +40,7 @@ not written yet have not added their terms.
 | exclusive / inclusive | Routing modes: first matching arc vs every matching arc (default exclusive) | [6.1](ch06-01-next-and-routers.md) |
 | `expect` | An ehgraph conditional commit: the write applies only while the named element versions, and the graph version if given, still hold | [15.4](ch15-04-transactions.md) |
 | exposed playbook | A playbook that opts in with `metadata.expose.mcp` or `expose.agent` and a hand-written input schema; nothing is exposed by default | [18.3](ch18-03-playbook-as-mcp.md) |
+| format-3 snapshot | An ehgraph snapshot folder (`STORE_FORMAT` 3) that adds `graph.csr` to `meta.json`, `nodes.arrow` and `edges.arrow`, so a reader maps the index read-only instead of rebuilding the graph from Arrow. Merged in standalone ehgraph; not in the `f200516` build the server embeds | [15.2](ch15-02-model.md#read-only-mmap-csr-snapshots-store_format-3) |
 | gated kind | A kind refused unless a server flag turns it on (`agent`, `mcp`) | [5.1](ch05-01-tool-kinds.md) |
 | gateway | The client-facing gatekeeper: authenticates, authorizes, proxies to the server and streams results back | [10.1](ch10-01-gateway.md) |
 | graph version | The monotonic per-namespace head of an ehgraph change log. One committing batch is one version | [15.2](ch15-02-model.md) |
@@ -72,6 +74,7 @@ not written yet have not added their terms.
 | session graph | An ehgraph scope loaded once into memory and pinned at a graph version until refresh, close, or expiry | [15.2](ch15-02-model.md) |
 | `set:` | Server-side step mutations, persisted as a `ctx.updated` event | [4.2](ch04-02-workload-and-templating.md) |
 | slot | A worker's unit of concurrency; a command holds one from claim until its tool returns | [Ch. 5](ch05-00-tools.md) |
+| snapshot puller | The planned part of ehgraph's multi-tenant design that pulls immutable tenant snapshot folders from object storage and checks their SHA-256 digests. Not merged (ehgraph PR #49, open on 2026-12-21) | [15.7](ch15-07-where-next.md#multi-tenant-cloud-setup-mixed-tenant-sizes-warm-pool-atomic-reload) |
 | soft deactivation | What ehgraph `DELETE` and `graph.deactivate` do: the element stays, inactive, with its history and versions | [15.2](ch15-02-model.md) |
 | spool | Store-and-forward buffer (local_disk in the daemon) that keeps messages while the downstream is down | [9.2](ch09-02-spool-and-trail.md) |
 | `start` | The step every server execution begins with; the validator requires it | [4.3](ch04-03-steps.md) |
@@ -84,6 +87,7 @@ not written yet have not added their terms.
 | tool / kind | What a step runs; `kind` names the tool (`http`, `python`, …) | [Ch. 5](ch05-00-tools.md) |
 | tool source | Where a `kind: agent` model's tools come from: `mcp_servers:`, `agents:`, or `tools:` bound to playbooks | [18.2](ch18-02-kind-agent.md) |
 | unsealed tail | Records in the active part, on the local disk only until it seals | [13.6](ch13-06-durability.md) |
+| warm-pool router | The planned router in ehgraph's multi-tenant design that sends each tenant's sessions to a container in a warm pool of stateless readers, using a tenant-scoped claim token. Not merged (ehgraph PR #50, open on 2026-12-21) | [15.7](ch15-07-where-next.md#multi-tenant-cloud-setup-mixed-tenant-sizes-warm-pool-atomic-reload) |
 | workbook | Named, reusable tool definitions a step references with `kind: workbook` | [4.5](ch04-05-workbook.md) |
 | worker-local drive | The worker that completes a step runs the drive pass itself and claims the next same-pool command; off by default, on in prod since 2026-11-15 | [22.1](ch22-01-where-time-goes.md) |
 | workload | A playbook's inputs, read as `{{ workload.<key> }}`, overridable per run | [4.2](ch04-02-workload-and-templating.md) |

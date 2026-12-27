@@ -152,8 +152,9 @@ claimed that tenant. An idle tenant needs no running process.
  and version
 
  Reload: a new version is published, the container maps B, then swaps
- A -> B atomically (0.24 microseconds p50, Linux/amd64 test host); in-flight
- queries finish on A.
+ A -> B atomically (0.24 microseconds p50, Linux/amd64 test host;
+ MEASURED by ehgraph, see 15.6 Table 2); in-flight queries finish on
+ A.
 
  Idle timeout: a claimed container is released back to the warm pool
  (like Container 3). A released tenant keeps no graph in memory.
@@ -161,9 +162,9 @@ claimed that tenant. An idle tenant needs no running process.
 
 **Why this helps when tenants differ in size**
 
-- **Memory follows active tenants.** A claimed container holds only its own tenant's mapped snapshot. At Size M the mapped open (warm, Linux/amd64 test host) used about 62 MiB resident (VmRSS 61.9 MiB), of which about 1.3 MiB was private heap (RssAnon); the rest is shareable, file-backed pages ([15.6](ch15-06-operations.md#size-m-benchmarks-reported-by-pr-51-store_format-3), Table 1).
+- **Memory follows active tenants.** A claimed container holds only its own tenant's mapped snapshot. At Size M the mapped open (warm, Linux/amd64 test host) used about 62 MiB resident (VmRSS 61.9 MiB), of which about 1.3 MiB was private heap (RssAnon) (MEASURED by ehgraph, 10 samples; benchmarks produced at `12bb435`, commit dated 2026-12-21; run date not stated); the rest is shareable, file-backed pages ([15.6](ch15-06-operations.md#size-m-benchmarks-reported-by-pr-51-store_format-3), Table 1).
 - **No shared heap between tenants.** Each tenant runs in its own container with its own lease token. In a test of the router, still under review, a lease for one tenant was refused (401) on another tenant's container. The tenant-container proof of concept that the router builds on opens LadybugDB files, not `graph.csr`.
-- **Refresh without downtime.** A new snapshot version is mapped next to the old one and swapped in with one atomic pointer change (0.24 microseconds p50 on the Linux/amd64 test host, Table 2 in [15.6](ch15-06-operations.md#table-2-snapshot-creation-cost-and-zero-downtime-reload)). Queries already running finish on the old version.
+- **Refresh without downtime.** A new snapshot version is mapped next to the old one and swapped in with one atomic pointer change (MEASURED by ehgraph: 0.24 microseconds p50 on the Linux/amd64 test host, 20 iterations, Table 2 in [15.6](ch15-06-operations.md#table-2-snapshot-creation-cost-and-zero-downtime-reload)). Queries already running finish on the old version.
 
 **Contrast with an always-on shared multi-tenant database server**
 
@@ -215,7 +216,8 @@ separated. This section describes what ehgraph uses today and the
 isolation choices its design notes list for production. The runtime
 comparisons behind it are measured: gVisor (`runsc`) side by side
 with rootless `crun`, and Firecracker microVMs, all on the same
-Linux/amd64 host, reported in
+Linux/amd64 host, MEASURED by ehgraph (10 runs per runtime and
+cache state; dates, where stated, in 15.6) and shown in
 [15.6](ch15-06-operations.md#isolation-runtimes-reported-rootless-crun-vs-gvisor-runsc-size-m)
 and
 [15.6](ch15-06-operations.md#firecracker-microvms-reported-size-m).
@@ -234,7 +236,9 @@ tenant warm-up, because Linux gives:
 
 The Size M measurements show the effect of the platform. A warm mapped
 open plus the first 1-hop query took 222.56 ms p50 on the Linux/amd64
-host and 863.77 ms p50 on the macOS/arm64 host; most of that gap comes
+host and 863.77 ms p50 on the macOS/arm64 host (MEASURED by ehgraph,
+10 samples per host; benchmarks produced at `12bb435`, commit dated
+2026-12-21; run date not stated); most of that gap comes
 from the digest check, about 90 ms warm on Linux against about 600 ms
 on macOS. These are snapshot open times inside one process, not
 container start times.
@@ -250,7 +254,7 @@ are:
 
 | Image | Where | Base image | Notes |
 |---|---|---|---|
-| Tenant container PoC | `poc/tenant-container/Dockerfile` | `python:3.13-slim` | Current PoC (LadybugDB + DuckDB + Polars). Image size 626.4 MB, cold start to `/v1/health` 200 in 564 ms (rootless Podman, 2026-12-18, as reported in the PoC README cited by the wiki). The floating `3.13-slim` tag pointed to Debian trixie when checked on 2026-12-21. |
+| Tenant container PoC | `poc/tenant-container/Dockerfile` | `python:3.13-slim` | Current PoC (LadybugDB + DuckDB + Polars). Image size 626.4 MB, cold start to `/v1/health` 200 in 564 ms (MEASURED, rootless Podman, 2026-12-18, as reported in the PoC README cited by the wiki; n not stated). The floating `3.13-slim` tag pointed to Debian trixie when checked on 2026-12-21. |
 | `ehgraph-server` | root `Dockerfile` | `debian:bookworm-slim` (build stage `rust:1.99.1-bookworm`) | Native Rust server image today. |
 | Recommended for native Rust ehgraph in tenant readers | not in the repo yet | `gcr.io/distroless/cc-debian12:nonroot` (glibc), or `scratch` with a static musl binary | Minimal image, no interpreter start-up, runs as non-root, no shell. A recommendation; not yet built or measured for ehgraph. |
 
@@ -288,7 +292,7 @@ are:
 ### How to choose
 
 Warm open time barely separates the three runtimes: in the Size M
-measurements, warm mapped opens stayed within about 23 ms of each
+measurements (MEASURED by ehgraph, Linux/amd64 test host, 10 runs per runtime and cache state; dates, where stated, in 15.6), warm mapped opens stayed within about 23 ms of each
 other. The runtimes differ in memory per open, in cold-open and boot
 cost, and in the strength of the boundary
 ([15.6](ch15-06-operations.md#firecracker-microvms-reported-size-m)).

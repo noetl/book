@@ -1,0 +1,59 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """On the owner B, `NOETL_CATALOG_REMOTE_SERVE=true` is set, but `NOETL_CATALOG_REMOTE_SERVE_ALLOW` is empty. What happens to a trusted peer's delegated execute?"""
+prompt.distractors = [
+  "B runs any path, because an empty allowlist means no restriction.",
+  "B runs the path only if the peer is in the trust list and the path is a peer import.",
+  "B answers 404, because the serve routes are not mounted.",
+]
+answer.answer = "B refuses it with 403. With no glob, nothing is served, and B logs that every peer execute is refused."
+context = """The allowlist fails closed: serving needs the serve flag on and a matching glob. Trust decides who may ask; the allowlist decides what B will run."""
+id = "5d0c8a51-6b2e-4f0a-9c37-2e8b41d7a901"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which value turns on `NOETL_CATALOG_REMOTE_CALLS`?"""
+prompt.distractors = [
+  "`TRUE`",
+  "`1`",
+  "`yes`",
+]
+answer.answer = "`true`, optionally surrounded by spaces."
+context = """The catalog remote flags compare the trimmed value with exactly `true`. They are gates, so the shared boolean parse added in server v4.9.0 does not apply to them. The flags are read once, so a change needs a restart."""
+id = "7a1e3c92-0d44-4b8f-8e15-6c2f90ab3d12"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why must trust be set on both A and B?"""
+prompt.distractors = [
+  "Because each server signs with the other's key.",
+  "Because the serve allowlist is copied between the two servers.",
+  "Because only the caller checks trust, and the owner inherits it.",
+]
+answer.answer = "B must trust A to admit A's signed requests, and A must trust B to admit B's registration so A can find B."
+context = """B registers with A through its `NOETL_CATALOG_PEERS`. A admits that only if B is trusted on A. B admits A's `catalog.resolve`, `catalog.execute` and `catalog.execution` only if A is trusted on B."""
+id = "2b9f6d07-8c31-4a5e-b6d2-91e4f7c05a38"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Does the serve allowlist limit which playbooks a trusted peer can import from B?"""
+prompt.distractors = [
+  "Yes. Import and delegate both check `NOETL_CATALOG_REMOTE_SERVE_ALLOW`.",
+  "Yes, but only when `NOETL_CATALOG_REMOTE_SERVE` is off.",
+  "No, because import does not check trust either.",
+]
+answer.answer = "No. The resolve route that import uses checks the caller's trust, not the serve allowlist."
+context = """The allowlist limits what B runs for a peer, not what B shows. A trusted peer can import a playbook whose path no glob matches, but cannot have B run it. Resolve still never answers credential rows or rows stored under `peer/`."""
+id = "9c4a2e18-5f70-4d63-a8b1-3d7e6c2b4f50"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A has `NOETL_CATALOG_REMOTE_CALLS=true` and pinning active, but catalog discovery is not running. What happens to a `remote: delegate` call?"""
+prompt.distractors = [
+  "It runs locally on A, as if `remote:` were absent.",
+  "It is refused with 422, because the mode is unknown.",
+  "It is queued until discovery starts.",
+]
+answer.answer = "It is refused with 403, saying delegation needs `NOETL_CATALOG_DISCOVERY` (the peer key and registry)."
+context = """Delegation needs the peer key and the registry that discovery sets up. When discovery is not running, the remote routes are not mounted either. Import-mode remote pins still apply, but an unpinned reference cannot be located unless a cached import can stand in."""
+id = "4e7b1a63-2d95-4c08-9f4a-8b6c0e1d7a25"

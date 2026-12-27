@@ -22,7 +22,8 @@ in `src/services/catalog_remote.rs`, `src/services/catalog_cas.rs` and
 `src/tools/playbook.rs`.
 
 ```admonish warning title="Off by default, off on prod"
-Neither mode does anything until the caller sets
+The remote pins, home-instance resolution and
+`remote: delegate` do nothing until the caller sets
 `NOETL_CATALOG_REMOTE_CALLS=true` (on top of `NOETL_CATALOG_CAS` and
 `NOETL_CATALOG_PINNING`). Delegation also needs `NOETL_CATALOG_DISCOVERY`
 on the caller, and `NOETL_CATALOG_REMOTE_SERVE` with a matching

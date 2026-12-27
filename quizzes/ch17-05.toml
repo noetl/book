@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which runtime can follow a `noetl://<instance>/…` reference to another instance?"""
+prompt.distractors = [
+  "The local runtime, when `remote: delegate` is set on the step.",
+  "`noetl serve`, because it exposes playbooks over HTTP.",
+  "Any runtime, because the reference is resolved as a file path.",
+]
+answer.answer = "The distributed runtime: a server with its workers, once the flags it needs are on."
+context = """Only a distributed server's playbook execution uses an instance key, a peer registry and a catalog to resolve such a reference. The capability shipped in server v3.161.0, noetl-tools v4.6.0 and worker v6.15.0, behind flags that are off by default."""
+id = "6f2d9b40-1a83-4e57-b0c6-5a9d3e8f2c71"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What does `noetl run` do with a step whose path is `peer/<instance>/xc/target`, since cli v6.4.0?"""
+prompt.distractors = [
+  "It looks for a file named `peer/<instance>/xc/target` and fails if it is missing.",
+  "It imports the playbook from the named instance.",
+  "It skips the step and continues.",
+]
+answer.answer = "It stops the step with an error saying the path names a playbook on another NoETL instance."
+context = """`refuse_remote_reference` checks the rendered path before it is resolved as a file. Before v6.4.0 the same path failed as a missing file, which hid the real problem."""
+id = "8a5c0e27-3b16-4f92-8d40-7e1b6a9c5d03"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why does the local runtime's refusal not make cross-instance execution REAL?"""
+prompt.distractors = [
+  "Because the refusal is behind a flag that is off by default.",
+  "Because the refusal was removed after cli v6.4.0.",
+  "Because the distributed runtime refuses remote references too.",
+]
+answer.answer = "Because it is a refusal, not a capability: the local runtime still cannot call another instance."
+context = """The refusal is on with no flag, and it is real as a refusal. Calling another instance from the local runtime or `noetl serve` is TARGET. The distributed capability is released but off by default, so the chapter is PARTIAL."""
+id = "1d8e4f95-7c20-4b36-a5e9-0f3a2d6b8c14"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """In the example, the step sets `remote: delegate`. Does that change what the local runtime does?"""
+prompt.distractors = [
+  "Yes. `remote: delegate` makes the local runtime forward the call to a server.",
+  "Yes. The local runtime refuses the step because of `remote: delegate`, not because of the path.",
+  "Yes. `remote: delegate` turns the path into a local file lookup.",
+]
+answer.answer = "No. The local tool does not read `remote:` and warns that it is ignored; the path alone decides the refusal."
+context = """Run with CLI v9.27.0, the example warns that `remote` is not read by the local `kind: playbook` tool, then fails because the path names a playbook on another NoETL instance."""
+id = "3c6a8d12-9e54-4f70-b2a8-6d0c1e5f7b49"

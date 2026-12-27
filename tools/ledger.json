@@ -312,12 +312,12 @@
     "verified": "server v3.165.5 src/services/catalog_remote.rs and catalog_cas.rs; noetl/ops kind test at `7695b1b`"
   },
   "ch17-04-flags-and-allowlist.md": {
-    "landed": "",
-    "verified": "stub facts checked at server v3.165.5 src/services/catalog_remote.rs, catalog_peer.rs, catalog_cas.rs and src/instances/"
+    "landed": "pending (#27)",
+    "verified": "server v3.165.5 src/services/catalog_remote.rs, catalog_peer.rs, catalog_cas.rs, orchestrate-core glob_match (catalog_remote.rs, catalog_cas.rs and glob_match unchanged through v4.11.7); gate parse at server v4.9.0 and v4.11.7 env_flag.rs; instance trust at server v4.9.0; noetl/ops kind test and prod manifest at `7695b1b`, prod manifest also at `7f30dee`"
   },
   "ch17-05-runtimes.md": {
-    "landed": "",
-    "verified": "stub facts checked at CLI v6.4.5 src/playbook_runner.rs; local refusal example run with CLI v6.4.1 and, on 2026-12-15, CLI v9.26.0"
+    "landed": "pending (#27)",
+    "verified": "CLI v6.4.5 and v9.27.0 src/playbook_runner.rs refuse_remote_reference, first released cli v6.4.0 (`388dd4b`); CLI v9.27.0 src/serve/mod.rs, src/subscribe/mod.rs and dispatch.rs, src/instance/mod.rs, src/lib.rs (exec alias), src/bundle/compile.rs; first releases server v3.161.0, noetl-tools v4.6.0, worker v6.15.0; local refusal example run with CLI v9.27.0 on 2026-12-27"
   },
   "ch17-06-still-target.md": {
     "landed": "",

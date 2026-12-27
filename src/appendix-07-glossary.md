@@ -66,11 +66,13 @@ not written yet have not added their terms.
 | push delivery | The control plane POSTing a new task to a `reach: push` instance's endpoint; the pull inbox stays the fallback (`NOETL_INSTANCE_PUSH`, off by default; server v4.8.0) | [17.1](ch17-01-instance-registry.md) |
 | read model | A picture projected from a record kept elsewhere. The designs call ehgraph never authoritative | [15.7](ch15-07-where-next.md) |
 | read replica | An ehgraph follower that would tail the change log and serve reads. Stage 1, and refused at open today | [15.7](ch15-07-where-next.md) |
+| remote reference | A `kind: playbook` path that names a playbook another NoETL instance holds, written `noetl://<instance>/<path>` or `peer/<instance>/<path>` | [17.0](ch17-00-cross-instance.md) |
 | resource model | `noetl.ai/dsl/resource-model.json`: NoETL's labelled, dated figures for time, slots, limits and fuel | [Ch. 21](ch21-00-resource-model.md) |
 | resource-model label | MEASURED, DEPLOYED, DEFAULT, GUIDANCE, TARGET or NOT_YET_MEASURED: what kind of number a figure is | [21.1](ch21-01-labels.md) |
 | result store | Where a step result above 100 KiB is spilled; the event then carries a reference | [5.3](ch05-03-results-and-references.md) |
 | reverse index | A second row kind inside a catalog dataset, keyed by a U+0001 sentinel, so a reverse query adds no dataset | [16.3](ch16-03-datasets.md) |
 | seal | Closing the active part into an immutable part (8 MiB, 1024 records, or an optional age) | [13.2](ch13-02-append-log.md) |
+| serve allowlist | The comma-separated path globs in `NOETL_CATALOG_REMOTE_SERVE_ALLOW`: an owner runs a delegated playbook for a peer only when the serve flag is on and a glob matches the path. Empty means nothing is served | [17.4](ch17-04-flags-and-allowlist.md) |
 | session graph | An ehgraph scope loaded once into memory and pinned at a graph version until refresh, close, or expiry | [15.2](ch15-02-model.md) |
 | `set:` | Server-side step mutations, persisted as a `ctx.updated` event | [4.2](ch04-02-workload-and-templating.md) |
 | slot | A worker's unit of concurrency; a command holds one from claim until its tool returns | [Ch. 5](ch05-00-tools.md) |

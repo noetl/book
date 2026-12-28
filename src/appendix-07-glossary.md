@@ -19,6 +19,7 @@ not written yet have not added their terms.
 | business catalog | Domain data read by a playbook step from an external store. The `noetl/catalog` repository says it does not hold that data | [16.1](ch16-01-two-catalogs.md) |
 | business data | Domain data in your own stores, touched only by playbook steps | [3.4](ch03-04-two-catalogs.md) |
 | callback origin | A `scheme://host[:port]` an agent task's `callback_url` may target; unlisted (or none set) means the callback is refused and the caller polls | [18.4](ch18-04-playbook-as-agent.md) |
+| caller pin | The row in `noetl.execution_remote_pin` on A that records what a remote reference first resolved to in a root's tree, so every later call in that tree gets the same digest, in both modes | [17.3](ch17-03-pins-across-instances.md) |
 | catalog dataset | One of `c1`–`c4`, the four EHDB logs `noetl/catalog` appends to, beside ehdb's `d7_catalog` | [16.3](ch16-03-datasets.md) |
 | catalog repository | `noetl/catalog` at git `473b2d5`: internal-object model and API over EHDB, workspace 0.1.0, pinned to ehdb v0.4.5, no release tag at that commit (the repository later tagged v1.0.0 through v1.7.0) | [16](ch16-00-distributed-catalog.md) |
 | chain store | Each execution's events linked by `prev_event_id`, read by following links | [13.7](ch13-07-chain-store.md) |
@@ -45,6 +46,7 @@ not written yet have not added their terms.
 | gateway | The client-facing gatekeeper: authenticates, authorizes, proxies to the server and streams results back | [10.1](ch10-01-gateway.md) |
 | graph version | The monotonic per-namespace head of an ehgraph change log. One committing batch is one version | [15.2](ch15-02-model.md) |
 | hand-off | One dispatch-and-claim round trip between steps; the default path pays two per step (the drive, then the next command) | [22.1](ch22-01-where-time-goes.md) |
+| held wait | A long poll held open until the awaited execution finishes or a time limit passes. For a delegated call, the flag-gated wait in which A sends one signed request that B holds until the run is terminal or 10 s pass, instead of A polling every 2 s; still a request A starts, not B pushing completion | [17.2](ch17-02-import-vs-delegate.md) |
 | hop | One `kind: playbook` call; costs a whole child execution | [Ch. 7](ch07-02-what-a-hop-costs.md) |
 | hosted agent loop | The worker driving a `kind: agent` loop itself so playbook-bound tools run as child executions; behind `NOETL_WORKER_AGENT_PLAYBOOK_TOOLS`, off by default | [18.2](ch18-02-kind-agent.md) |
 | house parse | The server's shared reading of a default-off operational `NOETL_*` flag: `1/true/yes/on` true, `0/false/no/off` false, trimmed and case-insensitive (`OffFlag`, server v4.9.0). Gates keep their own parse | [10.2](ch10-02-server.md#how-a-default-off-flag-is-read-v490) |
@@ -59,6 +61,7 @@ not written yet have not added their terms.
 | orchestration pass | The server's evaluation of arcs, triggered by a completion event | [Ch. 6](ch06-00-control-flow.md) |
 | orchestration per step | A step's wall time minus its tool time: the overhead figure the latency work measures | [22.1](ch22-01-where-time-goes.md) |
 | orchestrator | `orchestrate-core`'s engine: playbook + events in, next commands out; runs as WASM on a worker by default | [3.1](ch03-01-declarative-orchestration.md) |
+| owner pin | The row in `noetl.catalog_remote_origin` on B that gives every delegated run from one calling root on A one watermark on B, taken at A's first delegated call from that root | [17.3](ch17-03-pins-across-instances.md) |
 | playbook | A YAML document (`kind: Playbook`, `apiVersion: noetl.io/v2`) describing a workflow of steps | [Ch. 4](ch04-00-anatomy-of-a-playbook.md) |
 | policy rules | `spec.policy.rules` on a tool-list sub-task: continue, retry, jump, break, fail | [6.5](ch06-05-errors-timeouts-retries.md) |
 | pool | A set of workers claiming one subject family, `commands.<pool>.>`; chosen per execution (`shared`, `system`, `subscription`) | [10.3](ch10-03-bus-and-pools.md) |

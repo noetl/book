@@ -30,8 +30,8 @@ prompt.distractors = [
   "Only `dedup` is supported; the batch route returns 404.",
   "Only the batch route is supported; `dedup` is ignored.",
 ]
-answer.answer = "No. Either form is refused with 422."
-context = """At server v3.165.5 remote delegation is not batchable. The server refuses `remote: delegate` with `dedup`, and it refuses delegation through the batch execute route."""
+answer.answer = "No. With dedup on POST /api/execute it is refused with 422; in a batch, the item fails and the batch reply is 200."
+context = """At server v3.165.5 and v4.11.8 remote delegation is not batchable. With `dedup` on POST /api/execute the server refuses it with 422. Through POST /api/execute/batch the delegated item comes back with status error, and the batch reply is 200."""
 id = "c9cb4477-c7c8-4ea6-aa61-60a4e3514130"
 
 [[questions]]
@@ -43,7 +43,7 @@ prompt.distractors = [
   "A polls only A's database; no signed cross-instance request is made.",
 ]
 answer.answer = "A holds the worker slot and, by default, turns each 2-second poll into one signed request to B."
-context = """Noetl-tools defaults `poll_interval` to 2 s. A delegated await is not a fresh local child, so the server does not park it; the slot stays held for B's run."""
+context = """Noetl-tools defaults `poll_interval` to 2 s. A delegated await is not a fresh local child, so the server does not park it; the slot stays held for as long as the step waits on B."""
 id = "215babe3-0066-4f95-a7d9-06c77f95a720"
 
 [[questions]]

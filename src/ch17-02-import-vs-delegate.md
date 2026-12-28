@@ -56,7 +56,7 @@ workflow:
       remote: delegate                  # or: import (the default)
       return_result: true               # wait, and hand back the child's result
       result_step: call_leaf            # which child step's result to return
-      timeout: 240                      # seconds the step will wait
+      timeout: 240                      # wait limit; see What waiting costs below
     next: [ { step: end } ]
   - step: end
     tool: { kind: noop }
@@ -169,8 +169,11 @@ The details matter:
 - **A naming itself is an error.** A delegate reference to A's own id,
   or to `local`, is refused with 422 ("call it without remote:
   delegate").
-- **Not batchable.** `remote: delegate` with `dedup`, or through the
-  batch execute route, is refused with 422.
+- **Not batchable.** `remote: delegate` with `dedup` on
+  `POST /api/execute` is refused with 422. Through the batch execute
+  route, `POST /api/execute/batch`, the delegated item fails with the
+  same message, but the batch reply is 200 with that item marked
+  `error` (17.6).
 
 ### What A records
 
@@ -224,10 +227,18 @@ Two more costs are easy to miss:
   await, and frees its slot, only for a *fresh local* child
   (`fresh_local` in `execute.rs`). A delegated call is never parked,
   even with `NOETL_PLAYBOOK_AWAIT_PARK` on, so A's worker slot is held
-  for the whole of B's run.
-- **The step has its own deadline.** `timeout` is **DEFAULT 180 s**
-  with `return_result: true` and 300 s otherwise. If it passes, A's step
-  fails with a timeout. B's run is not told and keeps going (17.6).
+  for as long as the step waits on B.
+- **The step has its own deadline.** The wait is **DEFAULT 180 s**
+  with `return_result: true` and 300 s with the legacy `return_step`.
+  With neither, the step does not wait: it returns once B has started
+  the run. At noetl-tools v4.7.3 a delegated await, which is never
+  parked, ignores the `timeout` key of a single `tool:` block for the
+  wait, because that key is lifted out before the tool sees it; the
+  example above therefore waits 180 s, not 240 s. From noetl-tools
+  v6.0.2 (`f921e73`, first pinned by worker v7.0.0) the key is
+  honoured. If the wait runs out, the step fails with a timeout under
+  `return_result`; under `return_step` the tool returns a result with
+  `status: "timeout"`. B's run is not told and keeps going (17.6).
 
 ```admonish partial title="A held wait exists, behind three flags"
 Server **v3.163.0** (commit `765147ff`, ai-meta#559) and noetl-tools

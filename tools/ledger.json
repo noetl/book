@@ -305,7 +305,7 @@
   },
   "ch17-02-import-vs-delegate.md": {
     "landed": "pending (#27)",
-    "verified": "server v3.165.5 src/services/catalog_remote.rs, catalog_peer.rs, catalog_cas.rs and src/handlers/execute.rs; tools v4.7.3 src/tools/playbook.rs; worker v6.19.2"
+    "verified": "server v3.165.5 src/services/catalog_remote.rs, catalog_peer.rs, catalog_cas.rs and src/handlers/execute.rs; tools v4.7.3 src/tools/playbook.rs; worker v6.19.2; batch reply for a delegated item checked at server v3.165.5 and v4.11.8; blocking-wait timeout at noetl-tools v4.7.3 and v6.7.0"
   },
   "ch17-03-pins-across-instances.md": {
     "landed": "pending (#27)",
@@ -320,8 +320,8 @@
     "verified": "CLI v6.4.5 and v9.27.0 src/playbook_runner.rs refuse_remote_reference, first released cli v6.4.0 (`388dd4b`); CLI v9.27.0 src/serve/mod.rs, src/subscribe/mod.rs and dispatch.rs, src/instance/mod.rs, src/lib.rs (exec alias), src/bundle/compile.rs; first releases server v3.161.0, noetl-tools v4.6.0, worker v6.15.0; local refusal example run with CLI v9.27.0 on 2026-12-27"
   },
   "ch17-06-still-target.md": {
-    "landed": "",
-    "verified": "stub gap audit against server v3.165.5 and tools v4.7.3"
+    "landed": "pending (#27)",
+    "verified": "server v3.165.5 src/services/catalog_remote.rs (unchanged through v4.11.8) and src/handlers/execute.rs (cited refusal and execute_batch same at v4.11.8); cancel and instance graph at server v4.11.8; push delivery at server v4.9.0; noetl-tools v4.7.3 and v6.7.0 src/tools/playbook.rs; CLI v6.4.5 and v9.28.0 refuse_remote_reference; ai-meta RFC distributed-playbook-catalog.md sections 12.3 and 12.5; noetl/ops as-built record `7695b1b`"
   },
   "ch18-00-mcp-and-agents.md": {
     "landed": "pending (#28)",

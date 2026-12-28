@@ -1,0 +1,59 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Server v3.163.0 added a held wait for delegated calls. Why is push completion from B still TARGET?"""
+prompt.distractors = [
+  "Because the held wait was removed after server v3.163.0.",
+  "Because the held wait only works for imported playbooks.",
+  "Because server v4.8.0 push delivery replaced it and is off on prod.",
+]
+answer.answer = "Because the held wait is still a request that A starts: B holds A's signed request for up to 10 s, but B never tells A on its own that the run ended."
+context = """With the worker's execution-wait flag on and NOETL_CATALOG_REMOTE_PUSH on A and on B, A sends one signed request with wait_secs and B holds it until the run is terminal or 10 s pass. That cuts polling, but it is not B pushing completion to A. The held wait is PARTIAL. Server v4.8.0 push delivery pushes a new task from the instance task board to a reach: push instance, not a delegated completion."""
+id = "6f2b9d41-3a87-4c15-b6e0-9a4d7c2e8f13"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A's parent execution is cancelled while a step is waiting on a delegated run on B. What happens to B's run?"""
+prompt.distractors = [
+  "B's run is cancelled too, because A forwards the cancel through the signed catalog.execution request.",
+  "B's run is cancelled when A's next poll sees the parent is cancelled.",
+  "B's run is paused until A resumes it.",
+]
+answer.answer = "B's run keeps going. A's cancel writes a cancellation event for the execution on A, and nothing carries it to B."
+context = """A delegated run is a separate execution in B's database. The remote path has no cancel that follows A's catalog_remote_call row to B. The same is true when A's step times out: B is not told."""
+id = "2c7e5a90-8d14-4b63-a1f5-7e3b9c0d6a28"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """When does B take the watermark that becomes its owner pin for calls from one root on A?"""
+prompt.distractors = [
+  "At the moment A's root started, converted to B's clock.",
+  "At each delegated call, so every call sees B's newest versions.",
+  "When B registers with A through NOETL_CATALOG_PEERS.",
+]
+answer.answer = "At A's first delegated call from that root. Nothing aligns the two instances' clocks, so a version B registers between A's root start and that first call is visible to the delegated run."
+context = """B's catalog ids come from B's database and cannot be compared with A's watermark. The owner pin is B's own watermark at the first catalog.execute from (A, origin_root), and later calls from the same root reuse it."""
+id = "9b4d1f68-5e23-4a70-8c96-1d7a3e5b2f40"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Why can a retried `remote: delegate` call run twice on B?"""
+prompt.distractors = [
+  "Because B reuses A's call id, and the retry is treated as a new root.",
+  "Because the owner pin is dropped when A's request fails.",
+  "Because the batch execute route splits a delegated call into two runs.",
+]
+answer.answer = "Because each attempt on A mints a fresh call id and B dedupes on nothing: origin_call_id is nullable and not unique, and B starts the run before it answers."
+context = """If A's signed request fails after B has started the run, A's step sees an error while B keeps going. A retry makes B run the same digest again, so a delegated call is at-least-once on retry. The pins keep the digest the same; they do not make it run once."""
+id = "4e8a2c75-1f96-4d38-b0a7-5c2e6d9f3b81"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """What happens to a `remote: delegate` request that arrives through `POST /api/execute/batch`?"""
+prompt.distractors = [
+  "It runs on B once for each batch item.",
+  "It is imported on A instead, because batches cannot delegate.",
+  "It is refused with 403, because batch delegation is switched off by a flag.",
+]
+answer.answer = "The delegated item fails with the message that a delegated call takes no dedup and is not batchable, and the batch reply is 200."
+context = """The batch handler catches each item error, marks that item status error and still returns 200. Only dedup on the single POST /api/execute route gets 422. Batching delegated calls is TARGET."""
+id = "7d3f6b12-4c85-4e29-9a61-8b0d2f4a7c53"

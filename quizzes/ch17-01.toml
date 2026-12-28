@@ -1,0 +1,47 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """How is an instance id formed, and why is it called self-certifying?"""
+prompt.distractors = [
+  "It is assigned by the control plane when the instance first registers.",
+  "It is the host name plus a random suffix, signed by the operator.",
+  "It is the SHA-256 of the secret seed, so only the operator can compute it.",
+]
+answer.answer = "It is ni- followed by the hex of the first 16 bytes of SHA-256 of the public key, so whoever holds the matching key owns the id."
+context = """The key is ML-DSA-87. The id is derived from the public key, and a signed request is refused with 401 if its instance_id does not match the key that signed it."""
+id = "1a6c3e58-7b42-4f09-8d25-3e9f0a6c4b72"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """`NOETL_INSTANCE_TRUST` is unset and `NOETL_INSTANCE_TRUSTED_IDS` is empty. Which signed requests does the gate admit?"""
+prompt.distractors = [
+  "Every request with a valid signature, because an empty list means no restriction.",
+  "Only requests from instances on the same host.",
+  "Every request, but only until the first id is added to the list.",
+]
+answer.answer = "None. With trust unset, the allowlist decides, and an empty allowlist trusts nobody, so a valid signer that is not trusted gets 403."
+context = """Trust is checked last, after the signature and the payload header, so a 403 still proves the caller holds the key. This is the prod state recorded in noetl/ops: the registry is on and admits nobody."""
+id = "8c5b7d20-2e64-4a91-b3f8-6d1a9e0c5f37"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """How does push delivery (server v4.8.0) relate to the pull inbox?"""
+prompt.distractors = [
+  "It replaces the pull inbox, so a reach: push instance no longer claims tasks.",
+  "It pushes a delegated execution's completion from B to A.",
+  "It sends the task to any endpoint the instance names, following redirects.",
+]
+answer.answer = "It is an accelerator, never the only path: a push not answered 2xx releases the claim at once, and the task goes back to the pull inbox."
+context = """Push needs NOETL_INSTANCE_PUSH exactly true and the endpoint's origin in NOETL_INSTANCE_PUSH_ORIGINS. Redirects are not followed. It delivers a new task from the task board; it is not part of remote: delegate completion."""
+id = "3f9d0a46-6c18-4b52-a7e3-2b8c5d1f9e60"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """With `NOETL_INSTANCE_STORE=postgres`, a submit cannot be written to `noetl.instance_tasks`. What does the submitter get?"""
+prompt.distractors = [
+  "A success, and the task is kept in memory only.",
+  "A 409, because the task counts as a replay.",
+  "A 403, because the durable store could not confirm trust.",
+]
+answer.answer = "A 503, which is retryable, and the task never ran anywhere."
+context = """A submit is written as a pending row, then rewritten as accepted, and only then acknowledged and claimable. No process restores a pending row, so a failed write cannot leave a task that runs later."""
+id = "5b2e8f13-9a70-4c46-8e1d-0f6a3c7b2d95"

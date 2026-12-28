@@ -71,6 +71,74 @@ The `python` refusal shown below is the v6.4.1 behavior. A v9.25.0 or later CLI
 no longer refuses a `python` step.
 ```
 
+````admonish note title="From CLI v9.28.0: sixteen kinds, including object_store"
+`object_store` joined the list in **v9.28.0** (cli#196), which
+builds on `noetl-tools` 6.7.0 (noetl/tools#150). At **v9.28.0** the
+local runtime accepts sixteen kinds (`RuntimeCapabilities::local()`,
+`executor/src/playbook.rs`). Like `auth`, `provider` and `sink`, it is
+CLI-only: the server refuses it, and
+`noetl dsl validate --runtime distributed` reports it as an error.
+
+A local `kind: object_store` step works with buckets and objects on
+Google Cloud Storage (`provider: gcs`) and on S3 or an S3-compatible
+store such as MinIO or RustFS (`provider: s3`). The provider is always
+written out; it is never guessed. There are eight operations, with no
+aliases: `bucket_create`, `bucket_list`, `bucket_delete`, `object_put`,
+`object_get`, `object_head`, `object_list` and `object_delete`.
+
+```yaml
+keychain:
+  - { name: tenant_a, credential: tenant_a_s3 }
+workflow:
+  - step: start
+    tool:
+      kind: object_store
+      provider: s3
+      endpoint: https://minio.example.com
+      region: us-east-1
+      operation: object_put
+      bucket: reports
+      key: "{{ workload.day }}/report.json"
+      content: "{{ workload.report }}"     # or file_path: ./report.json
+      auth: tenant_a
+```
+
+- **Running and checking.** `noetl run -r local` runs the step, and
+  `noetl dsl validate --runtime local` checks its keys. An unknown key,
+  or one the chosen provider or operation does not use, is an error
+  before the first step runs, with or without `--strict`. Templated
+  values are checked when the step runs.
+- **Credentials.** `auth:` is an alias (`tenant_a`, or
+  `{credential: tenant_a}`), looked up in the local credential store and
+  then in the root `keychain:`, or a map of literal or templated values,
+  such as `"{{ keychain.minio.access_key_id }}"`. Without `auth` the
+  tool uses ambient credentials (Google Application Default Credentials,
+  or the `AWS_*` key variables). A blank `auth`, and an alias that does
+  not resolve, are errors; neither falls back to ambient credentials.
+  The same release fixes how such templates are found: local-only tools
+  were replaced by a placeholder before the `{{ keychain.* }}` scan, so
+  a templated `auth:` on one of them was not resolved. From v9.28.0 the
+  loader records those references for `provider`, `auth`, `sink` and
+  `object_store` before the replacement (cli#196).
+- **Local emulators.** For `gcs`, `STORAGE_EMULATOR_HOST` supplies the
+  endpoint when the step sets none, and those requests are anonymous;
+  `auth` is checked for its shape, but an `auth:` alias is not looked
+  up.
+  For `s3`, set `endpoint:`, for example `http://127.0.0.1:9000`, with
+  the emulator's access key and secret in `auth:`.
+- **Text stays text.** A key such as `"007"` is sent as written. The
+  exception is `auth` or `content` given as one lone `{{ expression }}`
+  that holds a map or a list: that becomes the map or list.
+- **Not for production yet.** The tools reference does not claim real
+  GCS or AWS S3 as supported for production until recorded runs against
+  the real services are approved.
+
+The field reference is `docs/object-store.md` in noetl/tools v6.7.0,
+and the CLI README at v9.28.0 has the section "Object storage:
+`kind: object_store`". The book's examples stay pinned to CLI v9.27.0,
+so CI does not run this kind.
+````
+
 ```admonish note title="From CLI v9.22.0 to v9.26.0: keychain, shell and http keys, result shapes"
 These releases changed what a local step can do and what it returns
 (cli README at v9.26.0, `docs/keychain.md`):

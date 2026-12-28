@@ -257,3 +257,5 @@ These are trust and route-exposure gates. They keep their own exact
 parsing: the shared boolean parse added in v4.9.0
 ([10.2](ch10-02-server.md#how-a-default-off-flag-is-read-v490)) does not
 apply to them.
+
+{{#quiz ../quizzes/ch17-01.toml}}

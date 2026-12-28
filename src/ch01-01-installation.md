@@ -8,8 +8,10 @@ you the same program, but they do **not** all give you the same
 version, so check what you got before you follow an example.
 
 The book's examples are tested against the CLI version pinned in
-`examples/NOETL_CLI_VERSION`, currently **v9.27.0**, the latest CLI
-release (see [Appendix E](appendix-05-status-ledger.md)). The package
+`examples/NOETL_CLI_VERSION`, currently **v9.27.0** (see
+[Appendix E](appendix-05-status-ledger.md)). The latest CLI release is
+**v9.28.0**, which adds the local-only `kind: object_store`
+([8.2](ch08-02-local-kinds.md)). The package
 channels can lag behind that. Installed on a clean machine on
 **2026-11-14**, they gave these versions:
 
@@ -115,8 +117,9 @@ lists the options of the `run` command the next chapters use.
   example. The results above are from its run of 2026-11-14, when the
   newest release was v6.4.0. The only change in v6.4.1 is the local
   `sink` fix ([8.2](ch08-02-local-kinds.md)).
-- The latest CLI release is v9.27.0 (2026-12-20), the version pinned
-  in `examples/NOETL_CLI_VERSION`.
+- The latest CLI release is v9.28.0 (2026-12-28, noetl/cli#196), which
+  adds the local-only `kind: object_store`. The version pinned in
+  `examples/NOETL_CLI_VERSION` is v9.27.0 (2026-12-20).
 - PyPI: as of 2026-11-14 the newest release there was 5.3.2, uploaded
   2026-10-17.
 - Homebrew: until 2026-11-15 the tap's own instructions said only

@@ -105,6 +105,8 @@ before the first step runs, with the list
 ([Chapter 8](ch08-00-local-runtime.md)). Three of those, `auth`,
 `provider` and `sink`, are local-only: the server's parser does not
 accept them.
+From CLI v9.28.0, `object_store` is a fourth local-only kind
+([8.2](ch08-02-local-kinds.md)).
 
 Even a kind both runtimes accept can take **different fields**. The
 sharpest case is `shell`:

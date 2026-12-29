@@ -223,8 +223,10 @@ reload and `kind: wasm` are not in this repository's README, wiki
 staging pages or design spec, so they are listed and not written.
 
 **Ch. 17 Cross-Instance Execution** · PARTIAL · P5 · outlined
-2026-12-01; 17.0, 17.2 and 17.3 written. Checked at server v3.165.5,
-tools v4.7.3, worker v6.19.2 and cli v6.4.5. Instance identity and the
+2026-12-01; 17.0–17.6 written (17.6 merged 2026-12-28 in #171), each
+with a quiz. Checked at server v3.165.5,
+tools v4.7.3, worker v6.19.2 and cli v6.4.5; 17.1 at server v4.9.0;
+later re-checks for each page are in Appendix E. Instance identity and the
 peer registry (server v3.156.0; on prod it is on and admits nobody);
 `remote: import` vs `remote: delegate` (server v3.161.0, tools v4.6.0,
 worker v6.15.0; released, flags off, proven on two kind runtimes); pins

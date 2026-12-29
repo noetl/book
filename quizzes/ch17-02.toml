@@ -24,18 +24,6 @@ id = "c5fb0d3d-6e5c-444e-abeb-1d688c1360a2"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """Can a delegated call use `dedup` or the batch execute route?"""
-prompt.distractors = [
-  "Yes; both are supported when B's allowlist matches.",
-  "Only `dedup` is supported; the batch route returns 404.",
-  "Only the batch route is supported; `dedup` is ignored.",
-]
-answer.answer = "No. With dedup on POST /api/execute it is refused with 422; in a batch, the item fails and the batch reply is 200."
-context = """At server v3.165.5 and v4.11.8 remote delegation is not batchable. With `dedup` on POST /api/execute the server refuses it with 422. Through POST /api/execute/batch the delegated item comes back with status error, and the batch reply is 200."""
-id = "c9cb4477-c7c8-4ea6-aa61-60a4e3514130"
-
-[[questions]]
-type = "MultipleChoice"
 prompt.prompt = """What does the default wait for a delegated child cost on A?"""
 prompt.distractors = [
   "B pushes one completion message, and A releases the worker slot immediately.",

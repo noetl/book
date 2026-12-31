@@ -43,6 +43,7 @@ not written yet have not added their terms.
 | exclusive / inclusive | Routing modes: first matching arc vs every matching arc (default exclusive) | [6.1](ch06-01-next-and-routers.md) |
 | `expect` | An ehgraph conditional commit: the write applies only while the named element versions, and the graph version if given, still hold | [15.4](ch15-04-transactions.md) |
 | exposed playbook | A playbook that opts in with `metadata.expose.mcp` or `expose.agent` and a hand-written input schema; nothing is exposed by default | [18.3](ch18-03-playbook-as-mcp.md) |
+| extraction (catalog) | Reading one document for the edges and attributes it declares. Runs as part of registration: always during ingest, and through the API only when the request sets `extract` to true. Never decides whether the document is accepted | [16.5](ch16-05-ingest.md) |
 | format-3 snapshot | An ehgraph snapshot folder (`STORE_FORMAT` 3) that adds `graph.csr` to `meta.json`, `nodes.arrow` and `edges.arrow`, so a reader maps the index read-only instead of rebuilding the graph from Arrow. Merged in standalone ehgraph; not in the `f200516` build the server embeds | [15.2](ch15-02-model.md#read-only-mmap-csr-snapshots-store_format-3) |
 | gated kind | A kind refused unless a server flag turns it on (`agent`, `mcp`) | [5.1](ch05-01-tool-kinds.md) |
 | gateway | The client-facing gatekeeper: authenticates, authorizes, proxies to the server and streams results back | [10.1](ch10-01-gateway.md) |
@@ -52,6 +53,7 @@ not written yet have not added their terms.
 | hop | One `kind: playbook` call; costs a whole child execution | [Ch. 7](ch07-02-what-a-hop-costs.md) |
 | hosted agent loop | The worker driving a `kind: agent` loop itself so playbook-bound tools run as child executions; behind `NOETL_WORKER_AGENT_PLAYBOOK_TOOLS`, off by default | [18.2](ch18-02-kind-agent.md) |
 | house parse | The server's shared reading of a default-off operational `NOETL_*` flag: `1/true/yes/on` true, `0/false/no/off` false, trimmed and case-insensitive (`OffFlag`, server v4.9.0). Gates keep their own parse | [10.2](ch10-02-server.md#how-a-default-off-flag-is-read-v490) |
+| ingest (catalog) | Walking a directory or a git ref and registering each YAML document that has a `kind` and a `metadata.path`, with extraction | [16.5](ch16-05-ingest.md) |
 | internal catalog | NoETL's own objects (playbooks, …) behind `/api/catalog/*` | [3.4](ch03-04-two-catalogs.md) |
 | keychain alias | The name a playbook uses for a credential; resolved by the worker at run time | [4.4](ch04-04-keychain.md) |
 | label | A sub-task's name in a tool list; later items read its result as `{{ <label>.field }}` | [5.2](ch05-02-ordered-tool-list.md) |

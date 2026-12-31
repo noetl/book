@@ -1,0 +1,59 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A deployment starts `catalog-server` without setting `NOETL_INTERNAL_API_TOKEN`. What happens to requests?"""
+prompt.distractors = [
+  "Writes are allowed, because no token is required.",
+  "Reads and writes are both refused with 403.",
+  "The server refuses to start.",
+]
+answer.answer = "Writes get a 503, and reads are answered."
+context = """A missing token means the write path is not configured, and it never means \"allow\". 403 is for a caller whose header is missing or wrong once a token is configured. Reads need no token either way."""
+id = "7c0e5b92-1f3d-4a68-b7d4-e92a60c81f35"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """`by-attribute?name=uses_credential.shop_reader` returns 200 with `count: 0`. What have you learned?"""
+prompt.distractors = [
+  "Nothing uses the credential, so it is safe to rotate.",
+  "The credential does not exist, or the reply would have been a 404.",
+  "The matches are on a later page.",
+]
+answer.answer = "The catalog has no live record of a playbook that uses it. A subscription may still use it, or a playbook may use it only inside an ordered tool list."
+context = """This lookup covers playbooks. A subscription's credential is a `requires` edge, so ask `relations-to/shop_reader` as well. The API returns whole sets, so there is no later page. A misspelled name also gives an empty set and not a 404, and extraction misses credentials that a playbook uses only in tool lists or nested steps."""
+id = "2a94d7e1-68bc-4f05-93ae-5d17f0b3c846"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Version 1 of an object is registered, archived and then restored. What does `GET /api/catalog/objects/{path}` return?"""
+prompt.distractors = [
+  "`latest` and `versions` both show version 1.",
+  "404, because an archive cannot be undone.",
+  "`versions` shows version 1, and `latest` is empty.",
+]
+answer.answer = "`latest` is version 1, and `versions` leaves it out."
+context = """`latest` replays every operation, so the restore cancels the archive. `versions` keeps only the last operation on each version and shows the version only if that was a registration. Use `latest` to decide whether an object is live."""
+id = "b1f6038c-d925-4e7a-8c41-06e3a9d5724f"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """You register an object with `extract: true`, and its `content` is not valid YAML. What does the API do?"""
+prompt.distractors = [
+  "It replies 400 and stores nothing.",
+  "It stores the object and lists the parse error in the reply.",
+  "It replies 500, because extraction failed.",
+]
+answer.answer = "It registers the object and reports 0 relations and 0 attributes."
+context = """Extraction adds information to a registration and never decides whether to accept it. The reply looks the same as for a valid document that refers to nothing. Bulk ingest is different: it skips a file it cannot parse and says so."""
+id = "e58a2c47-03d6-49b1-a2f8-7b9c14e06d93"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A playbook is archived. Which answers still include it?"""
+prompt.distractors = [
+  "None. An archive removes the object from every answer.",
+  "Only the object listing for its type.",
+  "All of them, until the maintenance pass runs.",
+]
+answer.answer = "`by-attribute` and `relations-to`, because the archive does not touch the attribute and relation logs."
+context = """Archiving appends to the entity log and updates the type listing when no live version is left. The path's attributes and edges stay until somebody unsets or retracts them."""
+id = "4d73f9b0-ae12-4c86-9e5b-c8206f71a3d4"

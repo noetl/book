@@ -19,7 +19,7 @@ this table is stale.
 
 <!-- ledger:start -->
 
-**114 pages written, 69 not yet written** (of 183 in `SUMMARY.md`).
+**116 pages written, 67 not yet written** (of 183 in `SUMMARY.md`).
 
 | Page | Badge | Status | Verified against | Landed |
 |---|---|---|---|---|
@@ -104,8 +104,8 @@ this table is stale.
 | &nbsp;&nbsp;&nbsp;&nbsp;[Two Catalogs](ch16-01-two-catalogs.md) | **PARTIAL** | written | noetl/catalog 473b2d5 README; noetl_types.rs seed; catalog-extract credential comment; design spec sections 1.1, 2.10, 4.1, 12; attribute.rs and store.rs lang fold; constraints.rs tool-kind tests; 875/650 row counts from resource_type.rs, noetl_types.rs and wiki comments, count date not stated | 2026-12-01 (Ch. 16 outline); number labels 2026-12-30 |
 | &nbsp;&nbsp;&nbsp;&nbsp;[The Model](ch16-02-model.md) | **PARTIAL** | written | noetl/catalog 473b2d5 catalog-model (resource_type.rs, entity.rs, attribute.rs, relation.rs, constraints.rs, noetl_types.rs), catalog-store store.rs and datasets.rs, catalog-api handlers.rs, catalog-extract and catalog-ingest; design/catalog-model.md sections 4, 10, 12; v1.1.0 (0d68521) and v1.2.0 (77889e8) catalog-model and gap_characterization tests; ehdb v0.4.5 and v0.15.1 registry.rs | 2026-12-30 (Ch. 16 follow-up) |
 | &nbsp;&nbsp;&nbsp;&nbsp;[Four Datasets](ch16-03-datasets.md) | **PARTIAL** | written | catalog-store datasets.rs and AC3 tests at 473b2d5; ehdb v0.4.5 (688924f) lib.rs, registry.rs, engine.rs:1445 and :1454; ehdb v0.15.1 registry.rs still defines d7_catalog; fold ratios from README, wiki, code comments and catalog-store test headers, whose accounts of the origin differ, date not stated | 2026-12-01 (Ch. 16 outline); number labels 2026-12-30 |
-| &nbsp;&nbsp;&nbsp;&nbsp;The HTTP API | PARTIAL | not written | | |
-| &nbsp;&nbsp;&nbsp;&nbsp;Ingest and a New Type | PARTIAL | not written | | |
+| &nbsp;&nbsp;&nbsp;&nbsp;[The HTTP API](ch16-04-api.md) | **PARTIAL** | written | noetl/catalog 473b2d5 catalog-api (lib.rs router, auth.rs, handlers.rs, main.rs), catalog-store store.rs and datasets.rs, catalog-extract, Dockerfile, README route list, removal_and_enumeration test read; ehdb v0.4.5 (688924f) ehdb-core error text; v1.1.0 (0d68521) and v1.2.0 (77889e8) router, handlers, gap_characterization tests, docs/wiki/Ingest-and-API.md and design/unified-catalog.md; read from code, no catalog test run | 2026-12-31 (Ch. 16 follow-up) |
+| &nbsp;&nbsp;&nbsp;&nbsp;[Ingest and a New Type](ch16-05-ingest.md) | **PARTIAL** | written | noetl/catalog 473b2d5 catalog-ingest lib.rs and main.rs, catalog-extract lib.rs, catalog-api ingest handler, catalog-store store.rs, ingest_accounting test read; v1.1.0 (0d68521) and v1.2.0 (77889e8) diffs of the same files and design/unified-catalog.md; fixture and playbook counts from code comments, not re-counted, date not stated; read from code, no catalog test run | 2026-12-31 (Ch. 16 follow-up) |
 | &nbsp;&nbsp;&nbsp;&nbsp;What the EHDB Pin Requires | PARTIAL | not written | | |
 | &nbsp;&nbsp;&nbsp;&nbsp;Not in These Sources | — | not written | | |
 | [Cross-Instance Execution: "Run It on B"](ch17-00-cross-instance.md) | **PARTIAL** | written | server v3.165.5, tools v4.7.3, worker v6.19.2, CLI v6.4.5; first-release commits; noetl/ops as-built record `7695b1b`; kind result reported 2026-11-11; v4.5.0-v4.8.1 rows at server v4.9.0 (`added5b`) | 2026-12-02 (#116); v4.5.0-v4.8.1 rows 2026-12-06 (#123) |

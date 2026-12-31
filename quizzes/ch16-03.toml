@@ -24,14 +24,14 @@ id = "30b8cba2-acee-44bc-861f-9c7b1707c20a"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """A reverse attribute lookup under one synthetic key used `.last()`. The README's planted result after one unset was 0 of 48. What was wrong with that answer?"""
+prompt.prompt = """A reverse attribute lookup under one synthetic key used `.last()`. The catalog repository reports that, after one unset, the answer was 0 of 48. What was wrong with that answer?"""
 prompt.distractors = [
   "The query should have returned an error string.",
   "48 is larger than a page, so the API truncated it.",
   "The sentinel key collided with a real path.",
 ]
 answer.answer = "It was a plausible empty set. The README says 48 objects still carried the attribute."
-context = """Those ratios are the README's account of a defect. This chapter did not re-run the fold."""
+context = """The repository's accounts of where the ratio came from differ: the README describes folds that were not yet keyed correctly, while the wiki and a test header describe a mistake planted to prove the tests catch it. The page does not choose between them, and this chapter did not re-run the fold."""
 id = "004a7033-b214-41bc-b98f-da70d1703b75"
 
 [[questions]]

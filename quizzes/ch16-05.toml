@@ -1,0 +1,59 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """You ingest a document with `kind: Dashboard`, a type the catalog has never seen. Its `workflow:` has a step with a `kind: playbook` tool. What is recorded?"""
+prompt.distractors = [
+  "Nothing. An unknown kind is skipped.",
+  "The object only. An unknown kind yields no references.",
+  "The object, the edge, and `uses_tool.playbook`.",
+]
+answer.answer = "The object and an `invokes` edge, but no `uses_tool.playbook`."
+context = """Every kind except `subscription` is searched for references the way a playbook is, whatever the comment in the code says. Tool and credential facts are collected only when the kind is `playbook`."""
+id = "93c5e1a7-7d40-4b2f-8f69-1ae0d4b7c258"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """A playbook file has no `metadata.version`. You ingest it, edit it, and ingest it again. What does the catalog hold?"""
+prompt.distractors = [
+  "Versions 1 and 2, because each load gets a new version.",
+  "Version 1 with the old content, because versions cannot change.",
+  "Two objects, one for each content checksum.",
+]
+answer.answer = "Version 1, with the new content."
+context = """Ingest takes the version from the document and uses 1 when there is none. It does not allocate versions, although a comment in its code compares it with the server, which does. Registering an existing version again replaces what it returns."""
+id = "0b68d2f4-c917-4a3e-b5d0-f4827e6c19ab"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """An ingest through the API returns `scanned: 0` and `accounts_for_every_file: true`. How should you read it?"""
+prompt.distractors = [
+  "As a healthy run in which every file was registered.",
+  "As proof that the source has no playbooks.",
+  "As a storage error that the API did not report.",
+]
+answer.answer = "As a run that read no files, possibly because the directory path is wrong."
+context = """The check compares `scanned` with registered plus skipped, and 0 equals 0. A directory that does not exist gives this result without an error, and a file that was found but could not be read is not counted. A git ref that does not exist is an error."""
+id = "d6e1974b-52ca-4f83-a07d-38b5c90e2f61"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Your `dashboard` documents name playbooks under `panels:`. What does the catalog need before it records those references?"""
+prompt.distractors = [
+  "A fifth dataset for dashboards.",
+  "A `dashboard` type declared with the right flags.",
+  "Nothing. Extraction finds a playbook path anywhere in a document.",
+]
+answer.answer = "New code in `catalog-extract` that reads `panels:`, and then a fresh ingest of the documents."
+context = """Storing a new type needs no code. Understanding a new place for references does. Extraction runs only at registration, so documents that are already in the catalog have to be ingested again."""
+id = "a7205d3e-8fb9-4166-bc94-6e01d8f35a7c"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """You declared `dashboard` through the API with `executable: false`, and then ran an ingest that registered a dashboard. What does the type say now?"""
+prompt.distractors = [
+  "`executable: false`, because an explicit declaration takes precedence.",
+  "The ingest failed, because the declarations conflict.",
+  "`executable` is unset until somebody declares it again.",
+]
+answer.answer = "`executable: true`. Ingest declares every type outside NoETL's own list that way, and the latest declaration wins."
+context = """Each run declares a type when it first meets it, without looking at earlier declarations. For NoETL's own types the flags come from the seed. Nothing in the catalog acts on the flag today, so the effect is a wrong description."""
+id = "5f8b36c9-2e74-4d1a-9b03-d7c46a1e80f2"

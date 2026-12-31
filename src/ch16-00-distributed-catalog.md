@@ -77,8 +77,8 @@ the differences are listed under Sources.
 - [16.1 Two catalogs](ch16-01-two-catalogs.md) <span class="status status-partial">PARTIAL</span>
 - [16.2 The model](ch16-02-model.md) <span class="status status-partial">PARTIAL</span>
 - [16.3 Four datasets](ch16-03-datasets.md) <span class="status status-partial">PARTIAL</span>
-- [16.4 The HTTP API](ch16-04-api.md) <span class="status status-partial">PARTIAL</span> <span class="status status-stub">STUB</span>
-- [16.5 Ingest and a new type](ch16-05-ingest.md) <span class="status status-partial">PARTIAL</span> <span class="status status-stub">STUB</span>
+- [16.4 The HTTP API](ch16-04-api.md) <span class="status status-partial">PARTIAL</span>
+- [16.5 Ingest and a new type](ch16-05-ingest.md) <span class="status status-partial">PARTIAL</span>
 - [16.6 What the EHDB pin requires](ch16-06-ehdb-pin.md) <span class="status status-partial">PARTIAL</span> <span class="status status-stub">STUB</span>
 - [16.7 Not in these sources](ch16-07-not-in-these-sources.md) <span class="status status-stub">STUB</span>
 

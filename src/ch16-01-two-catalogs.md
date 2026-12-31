@@ -36,7 +36,7 @@ The same page says the business catalog is already the playbook
 pattern, not a component to build: a domain that needs a catalog of
 its data writes playbooks against its own stores. The README counts
 **53** such playbooks under `adiona/playbooks/*.yaml` in the travel
-example.
+example (MEASURED by `noetl/catalog`; count date not stated).
 
 The table above is the repository's rule for its own store. It is not
 a claim that a deployment serves this binary: the repository is still
@@ -55,14 +55,23 @@ row. The function's own comment says the list is a convenience seed,
 not an allowlist: an unknown name is reported, not refused.
 
 Type names are case-normalized: `ResourceType::new` lowercases the
-name. The wiki and a test comment tie this to a production problem:
-catalog rows stored under two spellings of the same type (875 of one,
-650 of the other), to which they attribute a partial query result.
+name. The wiki and the code comments tie this to a production problem:
+the server's `noetl.catalog` table held rows under two spellings of the
+same type, 875 as `Playbook` and 650 as `playbook` (MEASURED on
+production by `noetl/catalog`; count date not stated, recorded at commit
+`473b2d5`, dated 2026-10-07). A case-sensitive query then returned part
+of the set and looked as if it had worked.
 
-A resource type is not a tool kind. The model module says `agent` and
-`mcp` are resource types, and that they are rejected as step tool
-kinds. The catalog's own test only checks that
-those two names are known resource types.
+A resource type is not a tool kind. A resource type says what a catalog
+entry *is*; a tool kind says what a workflow step *runs*. The two lists
+overlap, which is why they are easy to confuse: `playbook` and
+`subscription` are in both.
+The model module says `agent` and `mcp` are resource types, and that
+they are rejected as step tool kinds. The catalog's tests check its own
+half of that: both names are known resource types, and setting
+`uses_tool.agent` or `uses_tool.mcp` as an attribute is refused. The
+server's rule has more to it, since it admits both as step kinds when a
+flag is set ([5.1](ch05-01-tool-kinds.md)).
 
 ## Where the documents disagree about `credential`
 
@@ -91,8 +100,8 @@ use `Attribute::new`.
 
 - [`noetl/catalog`](https://github.com/noetl/catalog) README, `docs/wiki` staging pages and `design/catalog-model.md` at git `473b2d5` (2026-10-07). The two-catalog table, the quoted sentence and the `noetl/travel` example are the README's.
 - The count of **53** travel playbooks is the README's figure; this chapter did not re-count it.
-- Seed types: `noetl_resource_types` in `crates/catalog-model/src/noetl_types.rs`. Lowercasing: `resource_type.rs`. The mixed-case production counts (875 and 650) come from the wiki and a test comment; this chapter did not re-count those rows.
-- Tool kinds: this chapter did not re-read the server's tool-kind enum; the rejection of `agent` and `mcp` as step tool kinds is as the catalog's model module states it.
+- Seed types: `noetl_resource_types` in `crates/catalog-model/src/noetl_types.rs`. Lowercasing: `resource_type.rs`. The mixed-case production counts (875 and 650) come from code comments in `resource_type.rs:60-65` and `noetl_types.rs:167-169` and from the wiki, `docs/wiki/Home.md:82-85`. None of them says when the rows were counted. The wiki page dates its own refresh at 2026-10-06, which is not a count date. This chapter did not re-count those rows.
+- Tool kinds: this chapter did not re-read the server's tool-kind enum; the rejection of `agent` and `mcp` as step tool kinds is as the catalog's model module states it. The overlap compares the seed (`noetl_types.rs:50-89`) with the catalog's copy of the tool-kind list (`constraints.rs:53-79`). The catalog's checks are the tests in `noetl_types.rs:193-204` and `constraints.rs:206-217`. The server flags are in [5.1](ch05-01-tool-kinds.md), at server v4.1.3.
 - `credential`: README, wiki scope table and invariant list, design spec §1.1, §2.10, §4.1 and §12, `crates/catalog-extract/src/lib.rs`, and the unit test in `resource_type.rs`.
 - `lang`: `crates/catalog-model/src/attribute.rs` (`Attribute::new`, `Attribute::localized`) and the `attributes` fold in `crates/catalog-store/src/store.rs`.
 

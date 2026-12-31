@@ -284,16 +284,20 @@
     "verified": "ai-meta RFCs interstate-runtime-bus.md (draft 2026-11-16), firecracker-cells-worker-pool.md, distributed-playbook-catalog.md; ehgraph `f200516` Roadmap.md and ensure_primary; server v3.161.2 src/instances/graph.rs. RFC #586 'written on prod' kept beside the 2026-11-22 graph_written=0 reading. 2026-12-21: multi-tenant setup from ehgraph wiki Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture `cc84b37` section 3; PR #51 (`fbc9594`) and PR #47 merged, PR #49 and PR #50 open; PoC opens LadybugDB graph.lbdb, not graph.csr. 2026-12-21: container OS, base images and isolation tiers from the same wiki page at `9076281` section 6; distroless/scratch base recommended, not built. 2026-12-21: Firecracker microVM results (Size M, tmpfs rerun) from the same wiki page at `832f7a0` section 6, which no longer describes Firecracker as unmeasured; not re-run"
   },
   "ch16-00-distributed-catalog.md": {
-    "landed": "2026-12-01 (Ch. 16 outline)",
-    "verified": "noetl/catalog 473b2d5 README, Cargo.toml, docs/wiki/Home.md, design/catalog-model.md, catalog-api router; no git tags"
+    "landed": "2026-12-01 (Ch. 16 outline); follow-up 2026-12-30",
+    "verified": "noetl/catalog 473b2d5 README, Cargo.toml, docs/wiki/Home.md, design/catalog-model.md, catalog-api router; later releases v1.1.0 (0d68521) and v1.2.0 (77889e8) catalog-model, catalog-api handlers.rs and Cargo.toml ehdb pin"
   },
   "ch16-01-two-catalogs.md": {
-    "landed": "2026-12-01 (Ch. 16 outline)",
-    "verified": "noetl/catalog 473b2d5 README; noetl_types.rs seed; catalog-extract credential comment; design spec sections 1.1, 2.10, 4.1, 12; attribute.rs and store.rs lang fold"
+    "landed": "2026-12-01 (Ch. 16 outline); number labels 2026-12-30",
+    "verified": "noetl/catalog 473b2d5 README; noetl_types.rs seed; catalog-extract credential comment; design spec sections 1.1, 2.10, 4.1, 12; attribute.rs and store.rs lang fold; constraints.rs tool-kind tests; 875/650 row counts from resource_type.rs, noetl_types.rs and wiki comments, count date not stated"
+  },
+  "ch16-02-model.md": {
+    "landed": "2026-12-30 (Ch. 16 follow-up)",
+    "verified": "noetl/catalog 473b2d5 catalog-model (resource_type.rs, entity.rs, attribute.rs, relation.rs, constraints.rs, noetl_types.rs), catalog-store store.rs and datasets.rs, catalog-api handlers.rs, catalog-extract and catalog-ingest; design/catalog-model.md sections 4, 10, 12; v1.1.0 (0d68521) and v1.2.0 (77889e8) catalog-model and gap_characterization tests; ehdb v0.4.5 and v0.15.1 registry.rs"
   },
   "ch16-03-datasets.md": {
-    "landed": "2026-12-01 (Ch. 16 outline)",
-    "verified": "catalog-store datasets.rs and AC3 tests at 473b2d5; ehdb v0.4.5 (688924f) lib.rs, registry.rs, engine.rs:1445 and :1454; ehdb v0.15.1 registry.rs still defines d7_catalog"
+    "landed": "2026-12-01 (Ch. 16 outline); number labels 2026-12-30",
+    "verified": "catalog-store datasets.rs and AC3 tests at 473b2d5; ehdb v0.4.5 (688924f) lib.rs, registry.rs, engine.rs:1445 and :1454; ehdb v0.15.1 registry.rs still defines d7_catalog; fold ratios from README, wiki, code comments and catalog-store test headers, whose accounts of the origin differ, date not stated"
   },
   "ch17-00-cross-instance.md": {
     "landed": "2026-12-02 (#116); v4.5.0-v4.8.1 rows 2026-12-06 (#123)",

@@ -44,12 +44,14 @@ plus a CI gate, the model lands incrementally behind flags, and the
 design spec is the reference.
 
 The chapter is **PARTIAL** because the code it describes is on `main`
-at an untagged commit, with workspace version **0.1.0**, not a tagged
-release. The design's acceptance criterion for wiring the catalog into
-the server (AC10) is also still open: the catalog's own traceability
-test records that `catalog-api` serves `/api/catalog/*` and that
-nothing in `noetl/server` links `catalog-store`. The catalog is
-therefore described here as its own service.
+at an untagged commit, with workspace version **0.1.0**, and that
+commit's README still calls it design phase. (Tagged releases came
+later; Sources says what this chapter checked in them.) The design's
+acceptance criterion for wiring the catalog into the server (AC10) is
+also still open: the catalog's own traceability test records that
+`catalog-api` serves `/api/catalog/*` and that nothing in
+`noetl/server` links `catalog-store`. The catalog is therefore
+described here as its own service.
 
 The store builds against ehdb **v0.4.5**, an older EHDB than the
 **v0.15.1** that [Chapter 13](ch13-00-ehdb.md) describes. Those are
@@ -73,7 +75,7 @@ the differences are listed under Sources.
 ## Sections
 
 - [16.1 Two catalogs](ch16-01-two-catalogs.md) <span class="status status-partial">PARTIAL</span>
-- [16.2 The model](ch16-02-model.md) <span class="status status-partial">PARTIAL</span> <span class="status status-stub">STUB</span>
+- [16.2 The model](ch16-02-model.md) <span class="status status-partial">PARTIAL</span>
 - [16.3 Four datasets](ch16-03-datasets.md) <span class="status status-partial">PARTIAL</span>
 - [16.4 The HTTP API](ch16-04-api.md) <span class="status status-partial">PARTIAL</span> <span class="status status-stub">STUB</span>
 - [16.5 Ingest and a new type](ch16-05-ingest.md) <span class="status status-partial">PARTIAL</span> <span class="status status-stub">STUB</span>

@@ -21,6 +21,8 @@ not written yet have not added their terms.
 | callback origin | A `scheme://host[:port]` an agent task's `callback_url` may target; unlisted (or none set) means the callback is refused and the caller polls | [18.4](ch18-04-playbook-as-agent.md) |
 | caller pin | The row in `noetl.execution_remote_pin` on A that records what a remote reference first resolved to in a root's tree, so every later call in that tree gets the same digest, in both modes | [17.3](ch17-03-pins-across-instances.md) |
 | catalog dataset | One of `c1`–`c4`, the four EHDB logs `noetl/catalog` appends to, beside ehdb's `d7_catalog` | [16.3](ch16-03-datasets.md) |
+| catalog entity | One object in the internal catalog at one version, named by `(resource_type, path, version)` | [16.2](ch16-02-model.md) |
+| catalog relation | A directed edge between two objects in the internal catalog, with a kind (such as `invokes`) and a provenance: `Declared`, `Extracted` or `Observed` | [16.2](ch16-02-model.md) |
 | catalog repository | `noetl/catalog` at git `473b2d5`: internal-object model and API over EHDB, workspace 0.1.0, pinned to ehdb v0.4.5, no release tag at that commit (the repository later tagged v1.0.0 through v1.7.0) | [16](ch16-00-distributed-catalog.md) |
 | chain store | Each execution's events linked by `prev_event_id`, read by following links | [13.7](ch13-07-chain-store.md) |
 | change-log compaction | Folding shipped, sealed ehgraph parts into a snapshot after a backup. Off by default. A compacted manifest is on-disk format 2 | [15.6](ch15-06-operations.md) |
@@ -72,6 +74,7 @@ not written yet have not added their terms.
 | remote reference | A `kind: playbook` path that names a playbook another NoETL instance holds, written `noetl://<instance>/<path>` or `peer/<instance>/<path>` | [17.0](ch17-00-cross-instance.md) |
 | resource model | `noetl.ai/dsl/resource-model.json`: NoETL's labelled, dated figures for time, slots, limits and fuel | [Ch. 21](ch21-00-resource-model.md) |
 | resource-model label | MEASURED, DEPLOYED, DEFAULT, GUIDANCE, TARGET or NOT_YET_MEASURED: what kind of number a figure is | [21.1](ch21-01-labels.md) |
+| resource type | What kind of object a catalog entity is (`playbook`, `credential`, …), declared as a row rather than a schema. Not a tool kind, which is what a step runs | [16.2](ch16-02-model.md) |
 | result store | Where a step result above 100 KiB is spilled; the event then carries a reference | [5.3](ch05-03-results-and-references.md) |
 | reverse index | A second row kind inside a catalog dataset, keyed by a U+0001 sentinel, so a reverse query adds no dataset | [16.3](ch16-03-datasets.md) |
 | seal | Closing the active part into an immutable part (8 MiB, 1024 records, or an optional age) | [13.2](ch13-02-append-log.md) |

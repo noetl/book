@@ -597,20 +597,20 @@ Sources: `noetl/ehgraph` `f200516` (README, `docs/wiki/Cypher.md`, `Transactions
 
 ### CH-16
 
-**The Catalog** · Badge **PARTIAL** · Phase **P5** · Issue [#26](https://github.com/noetl/book/issues/26) · Specified 2026-12-01 (outline); 16.1 and 16.3 written. The issue title is still "The Distributed Playbook Catalog"; this pass could not edit the issue.
+**The Catalog** · Badge **PARTIAL** · Phase **P5** · Issue [#26](https://github.com/noetl/book/issues/26) · Specified 2026-12-01 (outline); 16.1, 16.2 and 16.3 written (16.2 added 2026-12-30). The issue title is still "The Distributed Playbook Catalog"; this pass could not edit the issue.
 
 Files: `src/ch16-*.md` (the opener stays `ch16-00-distributed-catalog.md` so existing links keep resolving)
 
 Acceptance criteria:
 
-1. Facts at `noetl/catalog` git `473b2d5` (2026-10-07, workspace 0.1.0, no git tags) and at the ehdb tag that commit pins (`v0.4.5`, commit `688924f`). The book's EHDB chapter is v0.15.1; the chapter says the pins differ. Where the catalog's README, `docs/wiki` or design spec disagree with the tree, the page follows the code and says so.
+1. Facts at `noetl/catalog` git `473b2d5` (2026-10-07, workspace 0.1.0, no git tag at that commit) and at the ehdb tag that commit pins (`v0.4.5`, commit `688924f`). Later catalog releases are cited only by tag (v1.1.0, v1.2.0) and after what `473b2d5` does. The book's EHDB chapter is v0.15.1; the chapter says the pins differ. Where the catalog's README, `docs/wiki` or design spec disagree with the tree, the page follows the code and says so.
 2. 16.1 the two catalogs, as the README states them, including the `credential` / `catalogued` disagreement (seed `true`; design spec §1.1, §12 and `catalog-extract` say not catalogued).
-3. 16.3 the four datasets `c1`–`c4`, the reverse-index sentinels, the wiki's stale "count is 0", and `d7_catalog` already implemented in ehdb at v0.4.5 and still present at v0.15.1. The planted fold ratios are quoted as the README's account, not re-measured.
-4. 16.2, 16.4, 16.5 and 16.6 stay stubs scoped to the model, the router, ingest, and the design spec's EHDB operational requirements. 16.7 records that content addressing, resolvers, pinning, bloom discovery, hot reload and `kind: wasm` are absent from the permitted catalog sources and are not described.
+3. 16.3 the four datasets `c1`–`c4`, the reverse-index sentinels, the wiki's stale "count is 0", and `d7_catalog` already implemented in ehdb at v0.4.5 and still present at v0.15.1. The four fold ratios are quoted from the catalog repository, labelled MEASURED by `noetl/catalog` with the date not stated, and not re-measured by the book. The page reports the repository's differing accounts of their origin without choosing one: folds not yet keyed correctly (README, code comments), a planted `.last()` (`docs/wiki/Home.md` for all four, `catalog-store` test headers for the first three), and, for 1 of 40, a fold keyed on the shared `index` (the `reverse_edge_index.rs` header).
+4. 16.2 is the written model section: resource types, entities, attributes, relations, provenance (on relations only) and adding a new type, following the code where the model's comments or the design spec differ. 16.4, 16.5 and 16.6 stay stubs scoped to the router, ingest, and the design spec's EHDB operational requirements. 16.7 records that content addressing, resolvers, pinning, bloom discovery, hot reload and `kind: wasm` are absent from the permitted catalog sources and are not described.
 5. `NOETL_CATALOG_MODEL` is cited only as a design-spec name with no reader. `NOETL_INTERNAL_API_TOKEN` is cited for the catalog binary's 503-on-unset write guard.
 6. Meets [CH-ALL](#ch-all) for the written sections. The full chapter stays on #26.
 
-Sources: `noetl/catalog` `473b2d5` (README, `docs/wiki/Home.md`, `design/catalog-model.md`, `Cargo.toml`, `crates/catalog-model`, `crates/catalog-store`, `crates/catalog-api`, `crates/catalog-extract`); `noetl/ehdb` v0.4.5 `crates/ehdb-l0/src/lib.rs`, `registry.rs`, `engine.rs`; the same `registry.rs` at ehdb v0.15.1; the book's [Chapter 13](../../src/ch13-00-ehdb.md)
+Sources: `noetl/catalog` `473b2d5` (README, `docs/wiki/Home.md`, `design/catalog-model.md`, `Cargo.toml`, `crates/catalog-model`, `crates/catalog-store`, `crates/catalog-api`, `crates/catalog-extract`, `crates/catalog-ingest`); `noetl/catalog` v1.1.0 (`0d68521`) and v1.2.0 (`77889e8`) for later releases; `noetl/ehdb` v0.4.5 `crates/ehdb-l0/src/lib.rs`, `registry.rs`, `engine.rs`; the same `registry.rs` at ehdb v0.15.1; the book's [Chapter 13](../../src/ch13-00-ehdb.md)
 
 ### CH-17
 

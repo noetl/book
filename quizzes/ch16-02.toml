@@ -1,0 +1,59 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """You want the catalog to hold a new kind of object, `dashboard`. What does the store need?"""
+prompt.distractors = [
+  "A fifth dataset for dashboards.",
+  "A code change that adds `dashboard` to a list of permitted types.",
+  "A `dashboard_attributes` table, plus a migration.",
+]
+answer.answer = "Nothing new. Declare the type as a row, then register objects of it in the same datasets."
+context = """A resource type is data, and there is no list of permitted names. `catalog-extract` needs new code only if the documents keep their references somewhere it does not already look."""
+id = "6d1f0c3a-84e7-4b52-9c1d-2f7a5be09341"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """The catalog shows an `invokes` edge from playbook A to playbook B, with provenance `Extracted`. What do you know?"""
+prompt.distractors = [
+  "A has called B at least once.",
+  "B exists in the catalog.",
+  "An execution recorded the call, and its id is on the edge.",
+]
+answer.answer = "Some registered version of A named B. The edge does not show that A's latest version still does, that A ever ran, or that B exists."
+context = """Registering a new version only adds edges, so an edge from an older version stays until someone retracts it. Only `Observed` is evidence of execution, and nothing in the repository writes it at `473b2d5`. The store does not check that the target of an edge exists."""
+id = "b82e4d17-3c69-4fa0-a5d8-71c0e6f2942b"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Version 3 of a playbook used Postgres, and version 4 does not. Both were registered with extraction. Does the path still carry `uses_tool.postgres`?"""
+prompt.distractors = [
+  "No. Attributes are stored per version, and version 4 has none.",
+  "No. Registering a version clears the attributes of the previous one.",
+  "Only if version 3 is asked for by number.",
+]
+answer.answer = "Yes, until something unsets it. The store files attributes by path, and registration only sets facts."
+context = """The `Attribute` struct has an `entity_id`, but the store keys attributes by path and keeps the latest value for each name and language."""
+id = "0f95a7c4-d21b-4e38-8b76-c43e19d85f60"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """At `473b2d5`, you register `shop/report` version 1 twice, with different content. What happens?"""
+prompt.distractors = [
+  "The second registration is refused, because versions cannot change.",
+  "The store assigns version 2 to the second one.",
+  "Both contents are returned as version 1.",
+]
+answer.answer = "The second registration replaces what version 1 returns."
+context = """The caller supplies the version, and the store keeps the latest operation for each one. The catalog's tests at v1.2.0 pin this as a known gap; refusing the overwrite is planned."""
+id = "e47c2b90-5fa8-4163-b0e9-986d3a1c7f25"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Which of the model's shapes records how the catalog learned a fact?"""
+prompt.distractors = [
+  "Every shape has a provenance field.",
+  "The attribute, so extracted and hand-set values can be told apart.",
+  "The entity, through `content_sha256`.",
+]
+answer.answer = "The relation, in its `discovered_by` field."
+context = """An attribute has no provenance, so an extracted `uses_tool.postgres` and one set by hand look the same. The checksum describes an entity's content, not where a fact came from."""
+id = "39a8d6e2-70bc-4d95-9f14-5b2c8e07ad13"

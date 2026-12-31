@@ -52,8 +52,9 @@ it in either repository's README.
 ## Reverse rows share the four logs
 
 A second query dimension does not add a dataset. Each reverse index is
-another row kind in an existing log, keyed by a prefix the README and
-the constants both set to the control character U+0001:
+another row kind in an existing log, under a key that starts with the
+control character U+0001. The README lists the first three; the fourth
+is only in the code:
 
 | Dataset | Constant | Synthetic key |
 |---|---|---|
@@ -73,15 +74,31 @@ requested value, with no prefix matching.
 
 Because many rows share one synthetic key, the fold for that key has
 to accumulate a set. Taking only the last row is wrong, and wrong in
-a quiet way. The README records an earlier fold that did exactly
-that: a `.last()` under a shared synthetic key returned **1 of 49**
-objects using one attribute, **0 of 48** after one of them unset it,
-**1 of 53** playbooks, and **1 of 40** callers of one path. The
-handlers and the store comments repeat the 1-of-49 and 0-of-48 pair.
-The README's point is that the wrong answer was a short plausible
-list, including an empty one, rather than an error. The fold the
-README describes as the fix accumulates the set. Those four ratios
-are the README's account of a defect, not a production measurement.
+a quiet way. The catalog's authors report four readings from folds that
+got this wrong: **1 of 49** objects using one attribute, **0 of 48**
+after one of them unset it, **1 of 53** playbooks, and **1 of 40**
+callers of one path (all four MEASURED by `noetl/catalog`; date and
+number of runs not stated, recorded at commit `473b2d5`, dated
+2026-10-07). The README's point is that the wrong answer looked
+successful: a short plausible list, or an empty one, rather than an
+error. The store's actual fold accumulates the set.
+
+The repository gives differing accounts of where the readings came from:
+
+- **A defect that was later corrected.** The README says the folds
+  returned all four before they were keyed correctly. Two code comments
+  say the 1 of 49 was measured on the real corpus before the correction.
+- **A mistake planted on purpose**, to show that the tests catch it. The
+  wiki says all four came from planting a fold that takes `.last()`. The
+  test files say the same for the first three.
+- **A different planted mistake for 1 of 40.** The header of that test
+  file says the fold was changed to group by the key that every caller
+  shares. It does not mention `.last()`.
+
+A defect could have been found first and planted again later, but the
+sources do not say so, and this page does not choose between the
+accounts. None of them says that a production catalog served these
+answers.
 
 ## Two tests, two counts
 
@@ -102,9 +119,10 @@ covers `catalog-model`.
 - Catalog code at [`noetl/catalog`](https://github.com/noetl/catalog) git `473b2d5` (2026-10-07). Dataset constants and key prefixes: `crates/catalog-store/src/datasets.rs`, including the comments on the partition-key split, the `c` prefix and `TYPE_REGISTRY_KEY`.
 - ehdb v0.4.5 (commit `688924f`, the tag in the catalog's `Cargo.toml`): `crates/ehdb-l0/src/registry.rs` (`d7_catalog`) and `crates/ehdb-l0/src/lib.rs` (D1–D10 exports and the "Still OUT" header). At ehdb v0.15.1 the same `registry.rs` still defines `DATASET_D7_CATALOG`. The rest of v0.15.1's `d1`–`d10` list was not audited, and Chapter 13 was not edited.
 - Exact-match index reads: the catalog comment cites ehdb `engine.rs:1489`. At ehdb v0.4.5 the comparison `D::index_key(...) == index_value` is at `engine.rs:1445` and `:1454`. The behaviour is as the comment says; its line number is stale.
-- The four ratios (1 of 49, 0 of 48, 1 of 53, 1 of 40) are the README's; this chapter did not re-run the earlier fold.
+- Sentinels: the README's reverse-index table (`README.md:146-150`) has the `c1`, `c2` and `c3` keys. `TYPE_REGISTRY_KEY` is in `datasets.rs:186`.
+- The four ratios (1 of 49, 0 of 48, 1 of 53, 1 of 40) are in the README (`README.md:130-134`), which says they were returned "before they were keyed correctly"; the header of `crates/catalog-api/tests/api_acceptance.rs` (`:10-14`) says the same. The 1 of 49 "on the real corpus" before the correction is in `crates/catalog-store/src/store.rs:809-811` and `datasets.rs:233`. The planted `.last()` for all four, and what each ratio counts, are in the wiki (`docs/wiki/Home.md:302-317`). In the `catalog-store` tests, `.last()` is named by the headers of `reverse_attribute_index.rs:11-24` (1 of 49, 0 of 48) and `type_index.rs:7-8` (1 of 53), while `reverse_edge_index.rs:22-36` attributes 1 of 40 to the closure in `relations_to` keyed on `index`. None of them gives a measurement date; the wiki page's 2026-10-06 is a refresh date. The accumulating fold is `fold_latest_by` in `crates/catalog-store/src/lib.rs`. This chapter did not re-run any of the faulty folds.
 - AC3 tests: `crates/catalog-model/tests/adding_a_resource_type_costs_no_schema.rs` (expects 0) and `ac3_dataset_count_is_fixed.rs` in `catalog-store` (expects 4).
-- Stale wiki: the staging wiki's home page, `docs/wiki/Home.md` (refreshed 2026-10-06), still says the count is 0 until a later phase. That matches the model test's wording, which only covers `catalog-model`, not the README or the store test on the same commit.
+- Stale wiki: the staging wiki's home page, `docs/wiki/Home.md` (refreshed 2026-10-06), still says the count is 0 until a later phase (line 144). The same page also says the count "is still exactly four" (line 124), so it contradicts itself. The 0 matches the model test's wording, which only covers `catalog-model`, not the README or the store test on the same commit.
 
 ## Check your understanding
 

@@ -1,0 +1,59 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """You have the `content_sha256` of a playbook and nothing else. How do you get the playbook from the catalog at `473b2d5`?"""
+prompt.distractors = [
+  "Pass the checksum to the object route in place of the path.",
+  "Write it as a `sha256:` reference and let the catalog resolve it.",
+  "Look it up in the checksum dataset.",
+]
+answer.answer = "You cannot ask for it directly. Objects are read by path, and listed by type."
+context = """The checksum is stored with every object, so you can compare two documents. Nothing is indexed by it and no route takes it. Lookup by digest is planned in the later design, and is TARGET at v1.2.0."""
+id = "62d8f1b4-a95c-4e07-8b3d-c17e40f9a256"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """An edge in the catalog names version 3 of a playbook. What does that guarantee about a running execution?"""
+prompt.distractors = [
+  "That the run uses version 3 of it until it ends.",
+  "That version 4 cannot be registered during the run.",
+  "That the run reloads the playbook when version 4 appears.",
+]
+answer.answer = "Nothing. It says what the edge points at. The catalog does not run anything."
+context = """A version on an edge fixes one reference. An execution pin holds everything a run calls as it was at the start, and that is the server's work, described at the start of 17.3."""
+id = "b07c3a9e-1f64-4d52-96e8-4a2d85f01c7b"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Catalog v1.1.0 can read the address `gs://bucket/playbook.yaml`. What happens next?"""
+prompt.distractors = [
+  "The catalog downloads the file and registers it.",
+  "The catalog asks other instances whether they hold it.",
+  "The catalog stores the address and fetches it on first use.",
+]
+answer.answer = "Nothing. The address is checked and held in memory. No code in the catalog fetches it."
+context = """v1.1.0 and v1.2.0 add types for references, digests and modules. The store and the API do not use them at v1.2.0. Even the later design says the catalog never fetches a source address."""
+id = "d94e26f7-83b0-4c1a-a5f2-07b6c9e3d815"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """The catalog's datasets use EHDB bloom filters. What do the filters do for the catalog?"""
+prompt.distractors = [
+  "They tell other instances which playbooks this one holds.",
+  "They find documents with the same content.",
+  "They prove that a path exists.",
+]
+answer.answer = "They let EHDB skip files that do not contain the key being looked up."
+context = """A bloom filter answers "no" or "maybe", so it cannot prove that something exists. Here it saves work on a local read. The catalog sends its filters nowhere."""
+id = "4c1f79a0-e2d6-4b83-b9c4-5d80a36e7f12"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """You need a full explanation of hot reload for a pinned playbook. Where does the book have one?"""
+prompt.distractors = [
+  "In 16.3, with the four datasets.",
+  "In 17.3, with pins across instances.",
+  "In 13.3, with the prune floor.",
+]
+answer.answer = "Nowhere yet. 4.1 and Appendices C and D have only table rows."
+context = """Hot reload is a server feature behind `NOETL_CATALOG_HOT_RELOAD`, off by default. The term does not appear in the catalog's sources at `473b2d5`, and this chapter does not fill the gap from memory."""
+id = "f83a50d2-6c97-4e1b-8d04-b2e9714c6fa3"

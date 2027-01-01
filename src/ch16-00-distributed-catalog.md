@@ -60,10 +60,12 @@ different pins; [16.3](ch16-03-datasets.md) and
 retell Chapter 13.
 
 [4.1](ch04-01-header.md) links here for hot reload of a pinned
-playbook. Content addressing, resolvers, bloom-filter discovery, hot
-reload and `kind: wasm` are not part of the catalog's own sources.
-[16.7](ch16-07-not-in-these-sources.md) records that absence. It does
-not describe those mechanisms.
+playbook. The catalog does not provide it. Nor does it look up content
+by digest, resolve remote references, pin an execution, find objects
+through bloom filters or run `kind: wasm` steps. Some of those words do
+occur in its sources, for related but smaller things.
+[16.7](ch16-07-not-in-these-sources.md) keeps the two apart, and says
+where the book covers the server's side.
 
 The pinned tree defines four datasets. Model types added in catalog
 v1.1.0 and v1.2.0 are in-memory types only: at v1.2.0, the store and
@@ -79,8 +81,8 @@ the differences are listed under Sources.
 - [16.3 Four datasets](ch16-03-datasets.md) <span class="status status-partial">PARTIAL</span>
 - [16.4 The HTTP API](ch16-04-api.md) <span class="status status-partial">PARTIAL</span>
 - [16.5 Ingest and a new type](ch16-05-ingest.md) <span class="status status-partial">PARTIAL</span>
-- [16.6 What the EHDB pin requires](ch16-06-ehdb-pin.md) <span class="status status-partial">PARTIAL</span> <span class="status status-stub">STUB</span>
-- [16.7 Not in these sources](ch16-07-not-in-these-sources.md) <span class="status status-stub">STUB</span>
+- [16.6 What the EHDB pin requires](ch16-06-ehdb-pin.md) <span class="status status-partial">PARTIAL</span>
+- [16.7 Not in these sources](ch16-07-not-in-these-sources.md) <span class="status status-partial">PARTIAL</span>
 
 ## Sources
 
@@ -103,7 +105,7 @@ the differences are listed under Sources.
   - The ten new type names are in the seed list. The API reports them as known types, and declaring one takes its flags from the seed.
   - At both tags `Cargo.toml` pins `ehdb-l0` and `ehdb-core` to ehdb **v0.15.1**, not v0.4.5.
   - Later tags exist, from v1.3.0 through v1.7.0 (the latest release, 2026-12-13). This chapter does not cover them.
-- Absent topics: content addressing, resolvers, bloom discovery, hot reload and `kind: wasm` were looked for in the catalog README, `docs/wiki` and the design spec at `473b2d5`, and not found.
+- Mechanisms the catalog does not provide: lookup by content digest, resolvers, execution pinning, bloom-filter discovery, hot reload and running `kind: wasm` steps were searched for across the whole tree at `473b2d5`. None is there. Related things are: the `content_sha256` checksum, references that can name a version, EHDB's own bloom filters, and `wasm` as a tool-kind name. [16.7](ch16-07-not-in-these-sources.md) has the details.
 
 ## Check your understanding
 

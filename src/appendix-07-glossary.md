@@ -42,6 +42,7 @@ not written yet have not added their terms.
 | event log | An execution's append-only record of everything that happened; state is folded from it | [3.2](ch03-02-event-sourcing.md) |
 | exclusive / inclusive | Routing modes: first matching arc vs every matching arc (default exclusive) | [6.1](ch06-01-next-and-routers.md) |
 | `expect` | An ehgraph conditional commit: the write applies only while the named element versions, and the graph version if given, still hold | [15.4](ch15-04-transactions.md) |
+| execution pin | The promise that everything one run calls stays as it was when the run started. The NoETL server's work ([17.3](ch17-03-pins-across-instances.md)), not the `noetl/catalog` repository's; a version named on a catalog relation is not one | [16.7](ch16-07-not-in-these-sources.md) |
 | exposed playbook | A playbook that opts in with `metadata.expose.mcp` or `expose.agent` and a hand-written input schema; nothing is exposed by default | [18.3](ch18-03-playbook-as-mcp.md) |
 | extraction (catalog) | Reading one document for the edges and attributes it declares. Runs as part of registration: always during ingest, and through the API only when the request sets `extract` to true. Never decides whether the document is accepted | [16.5](ch16-05-ingest.md) |
 | format-3 snapshot | An ehgraph snapshot folder (`STORE_FORMAT` 3) that adds `graph.csr` to `meta.json`, `nodes.arrow` and `edges.arrow`, so a reader maps the index read-only instead of rebuilding the graph from Arrow. Merged in standalone ehgraph; not in the `f200516` build the server embeds | [15.2](ch15-02-model.md#read-only-mmap-csr-snapshots-store_format-3) |
@@ -74,6 +75,7 @@ not written yet have not added their terms.
 | read model | A picture projected from a record kept elsewhere. The designs call ehgraph never authoritative | [15.7](ch15-07-where-next.md) |
 | read replica | An ehgraph follower that would tail the change log and serve reads. Stage 1, and refused at open today | [15.7](ch15-07-where-next.md) |
 | remote reference | A `kind: playbook` path that names a playbook another NoETL instance holds, written `noetl://<instance>/<path>` or `peer/<instance>/<path>` | [17.0](ch17-00-cross-instance.md) |
+| resolver (reference) | Code that takes an address such as `noetl://` or `gs://`, works out where the content is and fetches it. `noetl/catalog` has none | [16.7](ch16-07-not-in-these-sources.md) |
 | resource model | `noetl.ai/dsl/resource-model.json`: NoETL's labelled, dated figures for time, slots, limits and fuel | [Ch. 21](ch21-00-resource-model.md) |
 | resource-model label | MEASURED, DEPLOYED, DEFAULT, GUIDANCE, TARGET or NOT_YET_MEASURED: what kind of number a figure is | [21.1](ch21-01-labels.md) |
 | resource type | What kind of object a catalog entity is (`playbook`, `credential`, …), declared as a row rather than a schema. Not a tool kind, which is what a step runs | [16.2](ch16-02-model.md) |
@@ -92,8 +94,10 @@ not written yet have not added their terms.
 | step run | One execution of a step; a step re-run by a back-edge counts once per run when estimating | [21.5](ch21-05-estimating.md) |
 | `step.skipped` | The event recorded for a target not taken, or a step whose guard was false | [6.2](ch06-02-when-guards.md) |
 | subscription | A `kind: Subscription` document: a message source plus the playbook to run per message | [9.1](ch09-01-subscriptions.md) |
+| substrate | EHDB's name for the storage that holds the second, durable copy of each sealed part. For `noetl/catalog` it is a directory on the same volume as the log | [16.6](ch16-06-ehdb-pin.md) |
 | `task_sequence` | The single command a `tool:` list becomes; runs its sub-tasks in order on one worker | [5.2](ch05-02-ordered-tool-list.md) |
 | template | A `{{ … }}` expression in a string; minijinja on the server and (from CLI v9.27.0) locally; token substitution on CLI v9.26.x and earlier | [4.2](ch04-02-workload-and-templating.md) |
+| tick (catalog) | One pass of the catalog store's upkeep: seal parts past the age limit, merge small parts, delete files the manifest does not list. Runs only when asked; nothing calls it on a timer | [16.6](ch16-06-ehdb-pin.md) |
 | tool / kind | What a step runs; `kind` names the tool (`http`, `python`, …) | [Ch. 5](ch05-00-tools.md) |
 | tool source | Where a `kind: agent` model's tools come from: `mcp_servers:`, `agents:`, or `tools:` bound to playbooks | [18.2](ch18-02-kind-agent.md) |
 | unsealed tail | Records in the active part, on the local disk only until it seals | [13.6](ch13-06-durability.md) |

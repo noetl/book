@@ -211,16 +211,21 @@ reading. Read replicas are not built.
 the `noetl/catalog` repository, outlined 2026-12-01. Ch. 17 remains
 the cross-instance chapter.*
 
-**Ch. 16 The Catalog** · PARTIAL · P5 · outlined 2026-12-01; 16.1 and
-16.3 written. The repository `noetl/catalog` at git `473b2d5`
+**Ch. 16 The Catalog** · PARTIAL · P5 · outlined 2026-12-01;
+16.0–16.7 written (16.6 and 16.7 merged 2027-01-01 in #175), each with
+a quiz. The repository `noetl/catalog` at git `473b2d5`
 (workspace 0.1.0, no release tag; README still says design phase).
 16.1 is the internal catalog versus business data, including the
 disagreement over whether `credential` is catalogued. 16.3 is the four
 EHDB datasets `c1`–`c4` and the reverse indexes, beside ehdb's
 existing `d7_catalog`. The crate pins ehdb v0.4.5; Chapter 13 describes
-v0.15.1. Content addressing, resolvers, pinning, bloom discovery, hot
-reload and `kind: wasm` are not in this repository's README, wiki
-staging pages or design spec, so they are listed and not written.
+v0.15.1, and 16.6 is what that pin requires of the catalog. 16.7 is a
+written section on what the catalog does not provide: lookup by content
+digest, reference resolvers, execution pinning, bloom-filter discovery,
+hot reload and running `kind: wasm` steps. It keeps those apart from the
+related things the sources do contain: the `content_sha256` checksum,
+references that can name a version, the `index_key` bloom dimension, and
+`wasm` as a tool-kind name.
 
 **Ch. 17 Cross-Instance Execution** · PARTIAL · P5 · outlined
 2026-12-01; 17.0–17.6 written (17.6 merged 2026-12-28 in #171), each
@@ -236,8 +241,8 @@ allowlist; the CLI and `serve` refuse remote references by name (cli
 v6.4.0); what is still TARGET (push completion from B, cross-instance
 cancel, clock alignment, the ehgraph call edge, batch delegation). The
 per-execution pin it extends is server code behind
-`NOETL_CATALOG_PINNING`. Pinning across instances is this chapter's subject; the Ch. 16
-outline does not document it.
+`NOETL_CATALOG_PINNING`. Pinning across instances is this chapter's subject; Ch. 16
+does not document it (16.7 links to this chapter).
 
 ## Part VI — Interop and Concurrency
 

@@ -80,8 +80,7 @@ nothing can follow a segment that swallows everything after it.
 The maintenance route exists because EHDB does not seal, merge or
 reclaim old parts of a quiet dataset unless its caller asks. The
 catalog server does not start a timer for this; something outside has to
-call `tick`. [16.6](ch16-06-ehdb-pin.md) is where that requirement
-belongs.
+call `tick`. [16.6](ch16-06-ehdb-pin.md) explains that requirement.
 
 ```admonish note title="The server has its own /api/catalog routes"
 `noetl/server` also serves routes under `/api/catalog/*`, over its own catalog ([3.4](ch03-04-two-catalogs.md)). Some names, such as `/api/catalog/restore`, exist in both. This section is about the separate `catalog-server` process, which nothing in `noetl/server` links ([Chapter 16](ch16-00-distributed-catalog.md)).

@@ -78,8 +78,9 @@ list of other catalogs to ask.
 a `wasm` step can be registered, and the fact `uses_tool.wasm` may be
 recorded, so you can find the playbooks that have that fact. Extraction
 misses some uses: it reads only top-level steps, and only the mapping
-form of `tool:`, and the API extracts only when asked ([16.5](ch16-05-ingest.md), [16.4](ch16-04-api.md)). The catalog does not
-store the module as an object of its own type, load it, or run it.
+form of `tool:`, and the API extracts only when asked
+([16.5](ch16-05-ingest.md), [16.4](ch16-04-api.md)). The catalog does
+not store the module as an object of its own type, load it, or run it.
 
 ## What later releases add
 

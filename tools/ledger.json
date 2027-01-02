@@ -284,7 +284,7 @@
     "verified": "ai-meta RFCs interstate-runtime-bus.md (draft 2026-11-16), firecracker-cells-worker-pool.md, distributed-playbook-catalog.md; ehgraph `f200516` Roadmap.md and ensure_primary; server v3.161.2 src/instances/graph.rs. RFC #586 'written on prod' kept beside the 2026-11-22 graph_written=0 reading. 2026-12-21: multi-tenant setup from ehgraph wiki Read-Only-Mmap-CSR-Snapshots-and-Multi-Tenant-Architecture `cc84b37` section 3; PR #51 (`fbc9594`) and PR #47 merged, PR #49 and PR #50 open; PoC opens LadybugDB graph.lbdb, not graph.csr. 2026-12-21: container OS, base images and isolation tiers from the same wiki page at `9076281` section 6; distroless/scratch base recommended, not built. 2026-12-21: Firecracker microVM results (Size M, tmpfs rerun) from the same wiki page at `832f7a0` section 6, which no longer describes Firecracker as unmeasured; not re-run"
   },
   "ch16-00-distributed-catalog.md": {
-    "landed": "2026-12-01 (Ch. 16 outline); follow-up 2026-12-30",
+    "landed": "2026-12-01 (Ch. 16 outline); follow-ups 2026-12-30, 2027-01-01",
     "verified": "noetl/catalog 473b2d5 README, Cargo.toml, docs/wiki/Home.md, design/catalog-model.md, catalog-api router; later releases v1.1.0 (0d68521) and v1.2.0 (77889e8) catalog-model, catalog-api handlers.rs and Cargo.toml ehdb pin"
   },
   "ch16-01-two-catalogs.md": {
@@ -306,6 +306,14 @@
   "ch16-05-ingest.md": {
     "landed": "2026-12-31 (Ch. 16 follow-up)",
     "verified": "noetl/catalog 473b2d5 catalog-ingest lib.rs and main.rs, catalog-extract lib.rs, catalog-api ingest handler, catalog-store store.rs, ingest_accounting test read; v1.1.0 (0d68521) and v1.2.0 (77889e8) diffs of the same files and design/unified-catalog.md; fixture and playbook counts from code comments, not re-counted, date not stated; read from code, no catalog test run"
+  },
+  "ch16-06-ehdb-pin.md": {
+    "landed": "2027-01-01 (Ch. 16 follow-up)",
+    "verified": "noetl/catalog 473b2d5 design/catalog-model.md section 6, docs/wiki/Home.md, catalog-store store.rs and metrics.rs, catalog-api main.rs and handlers.rs, catalog-ingest main.rs, Dockerfile, acceptance, traceability, merge_lifecycle, orphan_reclaim and reopen tests read; ehdb v0.4.5 (688924f) and v0.15.1 ehdb-l0 engine.rs, part.rs, catalog.rs, format_version.rs, bloom.rs, merge.rs; v1.1.0 (0d68521) and v1.2.0 (77889e8) Cargo.toml pin, main.rs and ADR-3; manifest figures from a code comment, date not stated; restart behaviour and the tick's cleanup race read from code, not run"
+  },
+  "ch16-07-not-in-these-sources.md": {
+    "landed": "2027-01-01 (Ch. 16 follow-up)",
+    "verified": "noetl/catalog 473b2d5 whole-tree search for digest, resolver, noetl://, pin, bloom, hot reload and wasm; entity.rs, constraints.rs, noetl_types.rs, catalog-extract, catalog-api router; v1.1.0 (0d68521) ids.rs; v1.2.0 (77889e8) typed/wasm.rs, noetl_types.rs and design/unified-catalog.md; server and worker facts taken from the book's own pages, not re-read"
   },
   "ch17-00-cross-instance.md": {
     "landed": "2026-12-02 (#116); v4.5.0-v4.8.1 rows 2026-12-06 (#123)",

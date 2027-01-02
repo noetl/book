@@ -36,12 +36,12 @@ id = "eb3b0ad4-b143-4360-a95f-41c335bf8cf6"
 
 [[questions]]
 type = "MultipleChoice"
-prompt.prompt = """Where does this chapter put content addressing, resolvers and hot reload?"""
+prompt.prompt = """What does this chapter say about lookup by content digest, resolvers and hot reload?"""
 prompt.distractors = [
-  "In 16.1, as shipped catalog behaviour.",
-  "In 16.3, as the four datasets.",
-  "It copies them from the old acceptance criteria.",
+  "16.1 describes them as shipped catalog behaviour.",
+  "16.3 says the four datasets provide them.",
+  "16.7 explains how the server does each of them.",
 ]
-answer.answer = "In 16.7, as topics absent from the catalog README, wiki staging pages and design spec."
-context = """4.1 still links to this chapter for hot reload. The opener points at 16.7 instead of describing a mechanism the sources do not contain."""
+answer.answer = "16.7 says the catalog does not provide them, and names the related things it does contain."
+context = """The catalog stores a checksum, for example, but cannot look an object up by it. 16.7 keeps such pairs apart and links to where the book covers the server's side. 4.1 links to this chapter for hot reload, which the catalog does not have."""
 id = "5c14ce08-d1dd-466c-99b0-be2f5ff4696b"

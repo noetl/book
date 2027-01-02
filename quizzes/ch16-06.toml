@@ -1,0 +1,59 @@
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """The catalog sets a 5-second age limit on open parts. You register one playbook in a running server and then leave it alone. When is that record sealed?"""
+prompt.distractors = [
+  "About 5 seconds later, by a background task in the server.",
+  "At once, because every append is synced to disk.",
+  "The next time somebody reads the playbook.",
+]
+answer.answer = "Not until something acts on that log after the limit has passed: a call to the tick, or the next write."
+context = """EHDB checks the age after each append and when `tick` is called. One later write to the same log is enough. With no writes, something has to call `tick`, and the server starts no timer, at `473b2d5` or at v1.2.0. Syncing puts the record on disk, but it does not seal the part."""
+id = "3e0a7c52-6b1f-4d98-a2c7-91f5d8e04b36"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Your catalog runs in a container with no volume mounted. You call the tick route every 10 seconds. The container is replaced. What is left?"""
+prompt.distractors = [
+  "Everything that was sealed, because the substrate is remote storage.",
+  "Everything except the records from the last few seconds.",
+  "Only the records that were in the active part.",
+]
+answer.answer = "Nothing. The active parts, the sealed parts and the substrate were all in the same lost directory tree."
+context = """The catalog puts the substrate beside the log, under one root. Sealing makes a second copy on the same volume. A persistent volume is what protects the catalog from a replaced container."""
+id = "c84d19f6-27e3-4a5b-8f60-d3b7a1925ce8"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """At ehdb v0.4.5, a log seals, two more records are written, and the process is killed. The volume survives. What does the catalog show after the restart?"""
+prompt.distractors = [
+  "All records, because each append was synced.",
+  "No records, because the manifest is rebuilt from nothing.",
+  "An error, because the format number no longer matches.",
+]
+answer.answer = "The sealed and copied records, but not the last two."
+context = """A new process at v0.4.5 opens active file number 0. After a seal, the newest records are in a file with a higher number, so they stay on disk unread. v0.15.1 looks for the active file that holds the newest record instead. This is from reading the code, not from a recorded run."""
+id = "79b2e5d0-f413-4c86-9da1-0e68c7f3a24d"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """Two processes built with ehdb v0.4.5 and v0.15.1 are pointed at one store directory. What does `FORMAT_VERSION` do?"""
+prompt.distractors = [
+  "It refuses the second process, because the releases differ.",
+  "It converts the files to the newer layout.",
+  "It makes the processes take turns writing.",
+]
+answer.answer = "It lets both in, because the number is 1 in both releases."
+context = """The number names the file layout, not the ehdb release. It is not a lock either: nothing in ehdb at this pin stops a second writer. Keeping one release and one writer is the operator's job."""
+id = "15f6a83b-d07c-4e29-b4e5-6a92c0d1f7b8"
+
+[[questions]]
+type = "MultipleChoice"
+prompt.prompt = """`catalog_tick_total` has not changed all day. What does that tell you?"""
+prompt.distractors = [
+  "That nothing has called the tick today.",
+  "That the tick is failing.",
+  "That the catalog has lost its newest records.",
+]
+answer.answer = "That no tick in the process that serves the metric sealed a part, merged parts or deleted a file. It does not say whether the tick was called."
+context = """The metric counts the work done by ticks, not the ticks. A part sealed by an ordinary write is not counted either. To know that something calls the route, look at the caller."""
+id = "a2c97e41-5d38-4bf0-8e16-f70b3d95c1a4"

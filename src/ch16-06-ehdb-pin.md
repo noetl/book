@@ -95,9 +95,10 @@ Each test makes the call itself. Together they show that `tick` works
 when called. None shows that anything calls it.
 
 Monitoring will not reveal the gap either. `catalog_tick_total` counts,
-in the process that serves it, the work done: parts sealed, merges performed, and files or stored copies
-deleted. It does not count ticks. A tick with nothing to do leaves it
-unchanged, which looks the same as no tick at all.
+in the process that serves it, the work done: parts sealed, merges
+performed, and files or stored copies deleted. It does not count ticks.
+A tick with nothing to do leaves it unchanged, which looks the same as
+no tick at all.
 
 ## What sealing protects
 
@@ -154,8 +155,9 @@ Leaving the tick out is no way around this, because ordinary writes seal
 too. Any ingest that causes a seal is exposed. Examples are a run that
 writes to one log for longer than 5 s, a run that writes more than 1,024
 records or 8 MiB to it, and, through a running server, a short run that
-starts while the active part already holds a record older than 5 s. Whatever follows the last seal is
-in a file that the next process will not open.
+starts while the active part already holds a record older than 5 s.
+Whatever follows the last seal is in a file that the next process will
+not open.
 
 A tick after the last write helps, because it moves those records into a
 sealed part. So, before a planned stop at this pin (GUIDANCE, derived
